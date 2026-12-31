@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { courseTopics, coursesPage, site } from '../content/site';
+---
+
+<BaseLayout
+  title={coursesPage.title}
+  description={coursesPage.description}
+  path={coursesPage.path}
+>
+  <SiteHeader current="courses" />
+
+  <main id="main">
+    <header class="page-hero wrap" data-reveal>
+      <p class="status status--coming">
+        <span class="status__dot" aria-hidden="true" />
+        Coming soon
+      </p>
+      <h1 class="page-hero__title">Ignisia Courses</h1>
+      <p class="page-hero__lede">
+        Practical, short, interactive courses for people building software on
+        their own.
+      </p>
+      <p class="page-hero__copy">
+        Each course will focus on one job and walk you through it step by
+        step. Courses are in the works: none are open yet, and there are no
+        dates or prices to share.
+      </p>
+    </header>
+
+    <section
+      class="section courses-page wrap"
+      aria-labelledby="topics-title"
+    >
+      <div class="section__head" data-reveal>
+        <h2 id="topics-title" class="section__title">Planned topics</h2>
+        <span class="section__rule" aria-hidden="true"></span>
+      </div>
+
+      <p class="courses-page__lead" data-reveal>
+        Eight courses are planned. Each one will be short, practical and
+        interactive, and each one will leave you able to do a real job when it
+        is done.
+      </p>
+
+      <ol class="course-list" role="list">
+        {
+          courseTopics.map((topic, index) => (
+            <li
+              class="course"
+              data-reveal
+              style={`--reveal-delay: ${Math.min(index, 3) * 40}ms`}
+            >
+              <span class="course__num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 class="course__name">{topic.name}</h3>
+                <p class="course__detail">{topic.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section
+      class="section courses-news wrap"
+      aria-labelledby="news-title"
+    >
+      <div class="news-panel" data-reveal>
+        <div class="section__head">
+          <h2 id="news-title" class="section__title">More news is coming</h2>
+          <span class="section__rule" aria-hidden="true"></span>
+        </div>
+        <p class="news-panel__lead">
+          Courses are still in the works, so there is nothing to buy or sign up
+          for yet. When there is news, it will appear on this page.
+        </p>
+        <p class="news-panel__note">
+          To hear when courses open, send a note to{' '}
+          <span class="courses__contact">{site.contact}</span>. The address is
+          a placeholder until a working inbox is published. There is no form
+          and no mailing list.
+        </p>
+        <a class="text-link" href="/#contact">
+          <span>Go to contact</span>
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 3v10M4 9l4 4 4-4"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

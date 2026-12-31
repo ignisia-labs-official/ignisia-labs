@@ -3,10 +3,12 @@ import { navLinks } from '../content/site';
 
 interface Props {
   home?: boolean;
+  current?: string;
 }
 
-const { home = false } = Astro.props;
-const hrefFor = (hash: string) => (home ? `#${hash}` : `/#${hash}`);
+const { home = false, current } = Astro.props;
+const hrefFor = (link: (typeof navLinks)[number]) =>
+  'path' in link ? link.path : home ? `#${link.hash}` : `/#${link.hash}`;
 ---
 
 <header class="site-header">
@@ -22,7 +24,11 @@ const hrefFor = (hash: string) => (home ? `#${hash}` : `/#${hash}`);
     <nav class="site-nav" aria-label="Primary">
       {
         navLinks.map((link) => (
-          <a class="header-link" href={hrefFor(link.hash)}>
+          <a
+            class="header-link"
+            href={hrefFor(link)}
+            aria-current={current === link.label.toLowerCase() ? 'page' : undefined}
+          >
             {link.label}
           </a>
         ))

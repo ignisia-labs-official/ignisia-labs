@@ -1,5 +1,5 @@
 ---
-import { legalPages, products, site } from '../content/site';
+import { coursesPage, legalPages, products, site } from '../content/site';
 
 interface Props {
   home?: boolean;
@@ -38,6 +38,7 @@ const contactHref = home ? '#contact' : '/#contact';
     <div class="site-footer__bottom">
       <nav class="site-footer__legal" aria-label="Site links">
         <a href={contactHref}>Contact</a>
+        <a href={coursesPage.path}>{coursesPage.label}</a>
         {
           legalPages.map((page) => (
             <a href={page.path}>{page.label}</a>

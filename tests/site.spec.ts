@@ -29,6 +29,57 @@ const pointTitles = [
   'Works on a phone first, and Prepd works offline.',
 ];
 
+const coursesPage = {
+  path: '/courses',
+  title: 'Courses | Ignisia Labs',
+  heading: 'Ignisia Courses',
+  description:
+    'Practical, short, interactive courses for people building software on their own. See the eight planned topics and how to hear when they open.',
+};
+
+const courseTopics = [
+  {
+    name: 'Offline-first web apps',
+    detail:
+      'You will be able to build an app that still works without a signal, stores data on the device and syncs when the connection returns.',
+  },
+  {
+    name: 'The zero-cost stack for a solo builder',
+    detail:
+      'You will be able to choose free hosting, storage and tools for a small app, and know where the limits are.',
+  },
+  {
+    name: 'AI workflows for one-person teams',
+    detail:
+      'You will be able to set up a repeatable AI workflow for drafting, research and code review in a one-person team.',
+  },
+  {
+    name: 'Getting cited by AI search',
+    detail:
+      'You will be able to write clear pages, structured data and crawler files that help AI search find and quote your site.',
+  },
+  {
+    name: 'Payments for small businesses without a merchant account',
+    detail:
+      'You will be able to compare simple payment options for a small business and set up a checkout without a full merchant account.',
+  },
+  {
+    name: 'Marketing a small app with no budget',
+    detail:
+      'You will be able to make a launch plan for a small app, use free channels and write copy that explains the product in one line.',
+  },
+  {
+    name: 'Short video ads made with code',
+    detail:
+      'You will be able to generate frames, text and motion from code, then turn them into a short ad ready to post.',
+  },
+  {
+    name: 'Shipping a real product safely',
+    detail:
+      'You will be able to take a project from a demo to a live product with tests, backups, error checks and a release routine.',
+  },
+];
+
 const legalPages = [
   {
     label: 'Privacy Policy',
@@ -61,32 +112,37 @@ const legalPages = [
 
 const faq = [
   {
-    question: 'Who runs Ignisia Labs?',
+    question: 'How does a small studio run two products at once?',
     answer:
-      'One solo builder runs Ignisia Labs and makes its products. Docket and Prepd are his own apps.',
+      'Ignisia Labs has one solo builder, and he builds and runs Docket and Prepd himself. Both are kept small and focused on one job each, which makes them easier to build, test and look after. The studio stays small on purpose.',
   },
   {
-    question: 'What are Docket and Prepd?',
+    question: 'Is Prepd really free, and why?',
     answer:
-      'Docket is a booking and client payments tool for small businesses. Prepd is a free meal planner. Docket is a product of Ignisia Labs. Prepd is a product of Ignisia Labs.',
+      'Yes. Prepd is free to use with no paywalled features, and it works offline. We keep it free because planning the week, tracking your pantry and making a grocery list should not sit behind a paywall.',
   },
   {
-    question: 'Are the products free?',
+    question: 'What does Docket cost, and who is it for?',
     answer:
-      'Prepd is free to use with no paywalls and works offline. This site does not state a price for Docket.',
+      'Docket is the booking and payment tool for small businesses. This site does not state a price for Docket, so check the Docket site for its current details before you sign up.',
   },
   {
-    question: 'Will there be courses?',
-    answer: `Courses are coming on AI workflows, app development and similar practical software topics. They are not open yet. To hear when they open, use the contact address on this site: ${CONTACT}.`,
-  },
-  {
-    question: 'How can I get in touch?',
-    answer: `Use the contact address on this site: ${CONTACT}. The address is a placeholder until a real inbox is ready.`,
-  },
-  {
-    question: 'Is this site tracking me?',
+    question: 'Do I need an account or an email address to use your tools?',
     answer:
-      'No. This site has no accounts, forms, newsletter, analytics, advertising pixels or tracking scripts of its own. It sets no cookies. Cloudflare Pages may keep basic technical logs to deliver the site and keep it secure.',
+      'Not to use this site. It has no accounts, no forms and no newsletter, so you never need to sign in or leave an email address here. Docket and Prepd are separate sites and explain what they need when you open them.',
+  },
+  {
+    question: 'Will the courses cost money, and can I be told when they open?',
+    answer: `Courses are still in the works, and no prices are set. When there is news, it will appear on the Courses page. To hear when they open, send a note to the contact address on this site: ${CONTACT}. The address is a placeholder until a working inbox is published. There is no form and no mailing list.`,
+  },
+  {
+    question: 'How do you use AI in your work, and do you hide it?',
+    answer:
+      'We use AI tools in our everyday software work, for example to draft text, do research and check code, and we do not hide it. A person still makes the decisions and checks the result. AI workflows are also one of the planned course topics.',
+  },
+  {
+    question: 'Can I ask you to build something for me?',
+    answer: `This site does not offer custom builds. If you have a question or an idea, use the contact address on this site: ${CONTACT}. The address is a placeholder until a working inbox is published.`,
   },
 ];
 
@@ -98,9 +154,18 @@ const viewports = [
 
 const footerLabels = [
   'Contact',
+  'Courses',
   'Privacy Policy',
   'Cookie Policy',
   'Terms of Use',
+];
+
+const footerHrefs = (home: boolean) => [
+  home ? '#contact' : '/#contact',
+  '/courses',
+  '/privacy',
+  '/cookies',
+  '/terms',
 ];
 
 function normalize(text: string) {
@@ -172,6 +237,24 @@ async function getLayout(page: Page) {
     }
     const logoBox = logoElement.getBoundingClientRect();
 
+    const heroLogoElement = document.querySelector('.hero__logo');
+    let heroLogo = null;
+    if (heroLogoElement instanceof HTMLImageElement) {
+      const box = heroLogoElement.getBoundingClientRect();
+      heroLogo = {
+        src: heroLogoElement.getAttribute('src'),
+        alt: heroLogoElement.getAttribute('alt'),
+        naturalWidth: heroLogoElement.naturalWidth,
+        naturalHeight: heroLogoElement.naturalHeight,
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        width: box.width,
+        height: box.height,
+      };
+    }
+
     const navLinks = Array.from(
       document.querySelectorAll('.site-nav .header-link'),
     ).map((element) => {
@@ -179,6 +262,7 @@ async function getLayout(page: Page) {
       return {
         text: (element.textContent ?? '').trim(),
         href: element.getAttribute('href'),
+        current: element.getAttribute('aria-current'),
         left: box.left,
         right: box.right,
         top: box.top,
@@ -205,6 +289,7 @@ async function getLayout(page: Page) {
         width: logoBox.width,
         height: logoBox.height,
       },
+      heroLogo,
       navLinks,
       cards: Array.from(document.querySelectorAll('.product')).map(
         (element) => {
@@ -254,7 +339,7 @@ function expectHeader(layout: Awaited<ReturnType<typeof getLayout>>, home: boole
     'Courses',
   ]);
   expect(layout.navLinks.map((link) => link.href)).toEqual(
-    home ? ['#products', '#courses'] : ['/#products', '/#courses'],
+    home ? ['#products', '/courses'] : ['/#products', '/courses'],
   );
 
   const firstLink = layout.navLinks[0];
@@ -288,6 +373,22 @@ for (const viewport of viewports) {
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
     expectHeader(layout, true);
 
+    expect(layout.heroLogo, 'hero full logo lockup').toBeTruthy();
+    expect(layout.heroLogo!.src).toBe('/brand/logo-full.svg');
+    expect(layout.heroLogo!.alt).toBe('Ignisia Labs');
+    expect(layout.heroLogo!.naturalWidth).toBeGreaterThan(
+      layout.heroLogo!.naturalHeight,
+    );
+    expect(layout.heroLogo!.width).toBeGreaterThan(
+      layout.heroLogo!.height * 4,
+    );
+    expect(layout.heroLogo!.height).toBeGreaterThanOrEqual(48);
+    expect(layout.heroLogo!.height).toBeLessThanOrEqual(96);
+    expect(layout.heroLogo!.height).toBeGreaterThan(layout.logo.height * 1.5);
+    expect(layout.heroLogo!.left).toBeGreaterThanOrEqual(0);
+    expect(layout.heroLogo!.right).toBeLessThanOrEqual(layout.innerWidth);
+    expect(layout.heroLogo!.top).toBeGreaterThan(layout.header.bottom);
+
     const renderedHeadline = await page.locator('h1').innerText();
     expect(normalize(renderedHeadline)).toBe(TAGLINE);
 
@@ -311,10 +412,72 @@ for (const viewport of viewports) {
       });
       const sections = [
         ['header', '.site-header'],
+        ['hero', '.hero'],
         ['footer', '.site-footer'],
         ['courses', '#courses'],
         ['about', '#about'],
         ['faq', '#faq'],
+      ] as const;
+      for (const [name, selector] of sections) {
+        await page.locator(selector).screenshot({
+          path: join(dir, 'sections', `${name}-${viewport.name}.png`),
+        });
+      }
+    }
+
+    expect(problems).toEqual([]);
+    expect(externalRequests).toEqual([]);
+    expect(await page.context().cookies()).toEqual([]);
+  });
+}
+
+for (const viewport of viewports) {
+  test(`${viewport.name}: /courses loads cleanly and stays inside the viewport`, async ({
+    page,
+  }) => {
+    const { problems, externalRequests } = watchForErrors(page);
+    await page.setViewportSize(viewport);
+    const response = await page.goto(coursesPage.path, {
+      waitUntil: 'networkidle',
+    });
+
+    expect(response?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() => document.fonts.check('800 48px Manrope')),
+    ).toBe(true);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(coursesPage.heading);
+
+    const layout = await getLayout(page);
+    expect(layout.overflowing, 'elements past the viewport edge').toEqual([]);
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
+    expect(layout.heroLogo).toBeNull();
+    expectHeader(layout, false);
+    expect(layout.navLinks.map((link) => link.current)).toEqual([
+      null,
+      'page',
+    ]);
+
+    await expect(page.locator('.course')).toHaveCount(courseTopics.length);
+    await expect(page.locator('.page-hero .status')).toHaveText(
+      'Coming soon',
+    );
+
+    if (process.env.CAPTURE_SCREENSHOTS === '1') {
+      await scrollThrough(page);
+      const dir = join(process.cwd(), 'screenshots');
+      await mkdir(join(dir, 'sections'), { recursive: true });
+      await page.screenshot({
+        path: join(dir, `courses-${viewport.name}.png`),
+        fullPage: true,
+      });
+      const sections = [
+        ['courses-hero', '.page-hero'],
+        ['courses-topics', '.courses-page'],
+        ['courses-news', '.courses-news'],
+        ['courses-header', '.site-header'],
+        ['courses-footer', '.site-footer'],
       ] as const;
       for (const [name, selector] of sections) {
         await page.locator(selector).screenshot({
@@ -384,9 +547,9 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
     'Docket',
     'Prepd',
     'What we make',
-    'Courses',
     'About',
     'FAQ',
+    'Courses',
     'Contact',
   ]);
 
@@ -394,10 +557,10 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   expect(summary).toContain('Ignisia Labs is a small studio');
   expect(summary).toContain('Two tools are live today.');
 
-  await expect(page.locator('.hero__mark')).toHaveAttribute(
-    'src',
-    '/brand/mark.svg',
-  );
+  const heroLogo = page.locator('.hero__logo');
+  await expect(heroLogo).toHaveAttribute('src', '/brand/logo-full.svg');
+  await expect(heroLogo).toHaveAttribute('alt', 'Ignisia Labs');
+  await expect(page.locator('.hero__mark')).toHaveCount(0);
   await expect(page.locator('.site-header .brand img')).toHaveAttribute(
     'src',
     '/brand/logo-full.svg',
@@ -411,7 +574,10 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   ).toHaveAttribute('href', '#products');
   await expect(
     page.locator('.site-nav .header-link').nth(1),
-  ).toHaveAttribute('href', '#courses');
+  ).toHaveAttribute('href', '/courses');
+  await expect(page.locator('.site-nav .header-link[aria-current]')).toHaveCount(
+    0,
+  );
 
   await expect(page.locator('.product')).toHaveCount(2);
   await expect(page.locator('.product__copy')).toHaveText(
@@ -431,17 +597,21 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
 
   await expect(page.locator('.value__title')).toHaveText(pointTitles);
 
-  await expect(page.locator('#courses .status')).toHaveText('Coming soon');
-  const coursesText = normalize(await page.locator('#courses').innerText());
-  expect(coursesText).toContain('AI workflows');
-  expect(coursesText).toContain('app development');
-  expect(coursesText).toContain('not open yet');
-  expect(coursesText).toContain(CONTACT);
-  expect(coursesText).toContain('no form');
-  expect(coursesText).toContain('no mailing list');
-  await expect(page.locator('#courses .text-link')).toHaveAttribute(
-    'href',
-    '#contact',
+  // The old full Courses section now lives on /courses. Home keeps a teaser.
+  const teaser = page.locator('#courses');
+  await expect(teaser.locator('.status')).toHaveText('Coming soon');
+  const teaserText = normalize(await teaser.innerText());
+  expect(teaserText).toContain('Short, practical, interactive courses');
+  expect(teaserText).toContain('Eight topics are planned');
+  await expect(teaser.locator('.teaser__panel')).toHaveAttribute(
+    'data-reveal',
+    '',
+  );
+  await expect(teaser.locator('.button')).toHaveAttribute('href', '/courses');
+  await expect(teaser.locator('.button')).toContainText('See the courses');
+  await expect(teaser.locator('.topic-list')).toHaveCount(0);
+  await expect(page.locator('.site-footer__legal a[href^="#courses"]')).toHaveCount(
+    0,
   );
 
   await expect(page.locator('#about .about__lead')).toContainText(
@@ -487,13 +657,19 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
     await footerLegal.evaluateAll((links) =>
       links.map((link) => link.getAttribute('href')),
     ),
-  ).toEqual(['#contact', '/privacy', '/cookies', '/terms']);
+  ).toEqual(footerHrefs(true));
 
   const documentHtml = await page.content();
   expect(documentHtml).not.toContain('\u2014');
 
   const images = page.locator('img');
   await expect(images).toHaveCount(3);
+  await page.locator('.site-footer').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() =>
+    Array.from(document.images).every(
+      (image) => image.complete && image.naturalWidth > 0,
+    ),
+  );
   for (const image of await images.all()) {
     expect((await image.getAttribute('alt'))?.trim()).toBeTruthy();
     expect(
@@ -590,6 +766,147 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   expect(externalRequests).toEqual([]);
 });
 
+test('courses page has accurate content, metadata and links', async ({
+  page,
+}) => {
+  const { problems, externalRequests } = watchForErrors(page);
+  const response = await page.goto(coursesPage.path, {
+    waitUntil: 'networkidle',
+  });
+  expect(response?.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveTitle(coursesPage.title);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveText(coursesPage.heading);
+
+  const headings = await page.locator('h1, h2, h3').allInnerTexts();
+  expect(headings.map(normalize)).toEqual([
+    coursesPage.heading,
+    'Planned topics',
+    ...courseTopics.map((topic) => topic.name),
+    'More news is coming',
+  ]);
+
+  await expect(page.locator('.page-hero .status')).toHaveText('Coming soon');
+  const heroText = normalize(await page.locator('.page-hero').innerText());
+  expect(heroText).toContain(
+    'Practical, short, interactive courses for people building software on their own.',
+  );
+  expect(heroText).toContain('none are open yet');
+  expect(heroText).toContain('no dates or prices');
+
+  await expect(page.locator('.courses-page__lead')).toContainText(
+    'Eight courses are planned.',
+  );
+  await expect(page.locator('.course')).toHaveCount(courseTopics.length);
+  expect(
+    (await page.locator('.course__name').allInnerTexts()).map(normalize),
+  ).toEqual(courseTopics.map((topic) => topic.name));
+  expect(
+    (await page.locator('.course__detail').allInnerTexts()).map(normalize),
+  ).toEqual(courseTopics.map((topic) => topic.detail));
+  for (const topic of courseTopics) {
+    expect(topic.detail).toMatch(/^You will be able to /);
+    expect(topic.detail).not.toContain('\u2014');
+  }
+  expect(
+    await page
+      .locator('.course__num')
+      .evaluateAll((numbers) => numbers.map((number) => number.textContent)),
+  ).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
+
+  const news = normalize(await page.locator('.courses-news').innerText());
+  expect(news).toContain('More news is coming');
+  expect(news).toContain('Courses are still in the works');
+  expect(news).toContain(CONTACT);
+  expect(news).toContain('placeholder until a working inbox is published');
+  expect(news).toContain('no form');
+  expect(news).toContain('no mailing list');
+  await expect(page.locator('.courses-news .text-link')).toHaveAttribute(
+    'href',
+    '/#contact',
+  );
+
+  const bodyText = normalize(await page.locator('main').innerText());
+  expect(bodyText).not.toContain('\u2014');
+  expect(bodyText).not.toMatch(/[$€£]\s?\d/);
+  expect(bodyText.toLowerCase()).not.toContain('enrol now');
+  expect(bodyText.toLowerCase()).not.toContain('sign up today');
+  expect(await page.locator('form').count()).toBe(0);
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator('.site-footer__contact')).toHaveText(CONTACT);
+
+  await expect(page.locator('.site-nav .header-link')).toHaveText([
+    'Products',
+    'Courses',
+  ]);
+  await expect(
+    page.locator('.site-nav .header-link').nth(0),
+  ).toHaveAttribute('href', '/#products');
+  await expect(
+    page.locator('.site-nav .header-link').nth(1),
+  ).toHaveAttribute('href', '/courses');
+  await expect(
+    page.locator('.site-nav .header-link').nth(1),
+  ).toHaveAttribute('aria-current', 'page');
+
+  const footerLegal = page.locator('.site-footer__legal a');
+  await expect(footerLegal).toHaveText(footerLabels);
+  expect(
+    await footerLegal.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual(footerHrefs(false));
+  await expect(page.locator('.site-footer__links a')).toHaveCount(2);
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    coursesPage.description,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${SITE_URL}${coursesPage.path}`,
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    'content',
+    `${SITE_URL}${coursesPage.path}`,
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    coursesPage.title,
+  );
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    coursesPage.description,
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    coursesPage.title,
+  );
+
+  const scripts = await page
+    .locator('script:not([type="application/ld+json"])')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('src')),
+    );
+  expect(scripts).toEqual([null]);
+  await expect(
+    page.locator('script[type="application/ld+json"]'),
+  ).toHaveCount(1);
+
+  const structured = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ??
+      '{}',
+  );
+  const graph: Record<string, unknown>[] = structured['@graph'];
+  expect(graph.map((node) => node['@type'])).toEqual(['Organization']);
+
+  expect(await page.context().cookies()).toEqual([]);
+  expect(problems).toEqual([]);
+  expect(externalRequests).toEqual([]);
+});
+
 test('legal pages have accurate content, metadata and footer links', async ({
   page,
 }) => {
@@ -672,7 +989,7 @@ test('legal pages have accurate content, metadata and footer links', async ({
         .evaluateAll((links) =>
           links.map((link) => link.getAttribute('href')),
         ),
-    ).toEqual(['/#contact', '/privacy', '/cookies', '/terms']);
+    ).toEqual(footerHrefs(false));
     await expect(page.locator('.site-footer__links a')).toHaveCount(2);
     await expect(page.locator('.site-footer__contact')).toHaveText(CONTACT);
     await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
@@ -748,9 +1065,9 @@ test('static assets and crawler files are present', async ({ request }) => {
     expect(response.status(), asset).toBe(200);
   }
 
-  for (const legalPage of legalPages) {
-    const response = await request.get(legalPage.path);
-    expect(response.status(), legalPage.path).toBe(200);
+  for (const path of [coursesPage.path, ...legalPages.map((page) => page.path)]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
   }
 
   const ogImage = await (await request.get('/og-image.png')).body();
@@ -764,10 +1081,12 @@ test('static assets and crawler files are present', async ({ request }) => {
   expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 
   const sitemap = await (await request.get('/sitemap.xml')).text();
-  expect(sitemap).toContain(`<loc>${SITE_URL}/</loc>`);
-  for (const legalPage of legalPages) {
-    expect(sitemap).toContain(`<loc>${SITE_URL}${legalPage.path}</loc>`);
-  }
+  const locations = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
+  expect(locations).toEqual(
+    ['/', coursesPage.path, ...legalPages.map((page) => page.path)].map(
+      (path) => `<loc>${SITE_URL}${path}</loc>`,
+    ),
+  );
 });
 
 test('scroll reveal and reduced motion work', async ({ page, browser }) => {
@@ -781,21 +1100,21 @@ test('scroll reveal and reduced motion work', async ({ page, browser }) => {
   ).toBe(true);
 
   const animations = await page.evaluate(() => {
-    const mark = document.querySelector('.hero__mark');
+    const logo = document.querySelector('.hero__logo');
     const title = document.querySelector('.hero__title');
-    if (!mark || !title) throw new Error('Missing hero elements');
+    if (!logo || !title) throw new Error('Missing hero elements');
     return {
-      mark: getComputedStyle(mark).animationName,
+      logo: getComputedStyle(logo).animationName,
       title: getComputedStyle(title).animationName,
     };
   });
-  expect(animations).toEqual({ mark: 'rise-in', title: 'rise-in' });
+  expect(animations).toEqual({ logo: 'rise-in', title: 'rise-in' });
 
-  const intro = page.locator('#courses .courses__intro');
-  await expect(intro).not.toHaveAttribute('data-revealed', '');
-  await intro.scrollIntoViewIfNeeded();
-  await expect(intro).toHaveAttribute('data-revealed', '');
-  await expect(intro).toHaveCSS('opacity', '1');
+  const teaser = page.locator('#courses .teaser__panel');
+  await expect(teaser).not.toHaveAttribute('data-revealed', '');
+  await teaser.scrollIntoViewIfNeeded();
+  await expect(teaser).toHaveAttribute('data-revealed', '');
+  await expect(teaser).toHaveCSS('opacity', '1');
 
   const product = page.locator('.product').first();
   await product.scrollIntoViewIfNeeded();
@@ -804,6 +1123,13 @@ test('scroll reveal and reduced motion work', async ({ page, browser }) => {
     .locator('.status__dot')
     .evaluate((element) => getComputedStyle(element, '::after').animationName);
   expect(dotAnimation).toBe('dot-ping');
+
+  await page.goto(coursesPage.path, { waitUntil: 'networkidle' });
+  const course = page.locator('.course').first();
+  await expect(course).not.toHaveAttribute('data-revealed', '');
+  await course.scrollIntoViewIfNeeded();
+  await expect(course).toHaveAttribute('data-revealed', '');
+  await expect(course).toHaveCSS('opacity', '1');
 
   const reduced = await browser.newContext({
     baseURL: BASE_ORIGIN,
@@ -820,33 +1146,45 @@ test('scroll reveal and reduced motion work', async ({ page, browser }) => {
   ).toBe(false);
 
   const reducedStyles = await reducedPage.evaluate(() => {
-    const hero = document.querySelector('.hero__mark');
+    const hero = document.querySelector('.hero__logo');
     const title = document.querySelector('.hero__title');
-    const introElement = document.querySelector('#courses .courses__intro');
+    const teaserElement = document.querySelector('#courses .teaser__panel');
     const button = document.querySelector('.product .button');
-    if (!hero || !title || !introElement || !button) {
+    if (!hero || !title || !teaserElement || !button) {
       throw new Error('Missing elements');
     }
-    const introStyle = getComputedStyle(introElement);
+    const teaserStyle = getComputedStyle(teaserElement);
     const buttonStyle = getComputedStyle(button);
     return {
       heroAnimation: getComputedStyle(hero).animationName,
       titleAnimation: getComputedStyle(title).animationName,
-      introOpacity: introStyle.opacity,
-      introAnimation: introStyle.animationName,
+      teaserOpacity: teaserStyle.opacity,
+      teaserAnimation: teaserStyle.animationName,
       buttonTransitionDuration: buttonStyle.transitionDuration,
     };
   });
   expect(reducedStyles.heroAnimation).toBe('none');
   expect(reducedStyles.titleAnimation).toBe('none');
-  expect(reducedStyles.introOpacity).toBe('1');
-  expect(reducedStyles.introAnimation).toBe('none');
+  expect(reducedStyles.teaserOpacity).toBe('1');
+  expect(reducedStyles.teaserAnimation).toBe('none');
   expect(reducedStyles.buttonTransitionDuration).toBe('0s');
 
-  await reducedPage.locator('#courses .courses__intro').scrollIntoViewIfNeeded();
+  await reducedPage.locator('#courses .teaser__panel').scrollIntoViewIfNeeded();
   await expect(
-    reducedPage.locator('#courses .courses__intro'),
+    reducedPage.locator('#courses .teaser__panel'),
   ).toHaveCSS('opacity', '1');
+  await reducedPage.locator('.site-footer').scrollIntoViewIfNeeded();
+  await reducedPage.waitForLoadState('networkidle');
+
+  await reducedPage.goto(coursesPage.path, { waitUntil: 'networkidle' });
+  const reducedCourse = reducedPage.locator('.course').first();
+  await reducedCourse.scrollIntoViewIfNeeded();
+  await expect(reducedCourse).toHaveCSS('opacity', '1');
+  expect(
+    await reducedCourse.evaluate(
+      (element) => getComputedStyle(element).animationName,
+    ),
+  ).toBe('none');
 
   expect(reducedWatch.problems).toEqual([]);
   expect(reducedWatch.externalRequests).toEqual([]);

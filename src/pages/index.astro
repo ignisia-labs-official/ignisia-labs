@@ -8,7 +8,6 @@ import {
   principles,
   products,
   site,
-  topics,
 } from '../content/site';
 
 const faqPage = {
@@ -35,11 +34,11 @@ const faqPage = {
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
       <img
-        class="hero__mark"
-        src="/brand/mark.svg"
-        width="512"
-        height="512"
-        alt="Ignisia Labs flame mark"
+        class="hero__logo"
+        src="/brand/logo-full.svg"
+        width="1265"
+        height="254"
+        alt="Ignisia Labs"
       />
       <h1 id="hero-title" class="hero__title">
         <span class="hero__line">From the first spark</span>{' '}
@@ -141,75 +140,6 @@ const faqPage = {
       </div>
     </section>
 
-    <section
-      id="courses"
-      class="section courses wrap"
-      aria-labelledby="courses-title"
-    >
-      <div class="section__head" data-reveal>
-        <h2 id="courses-title" class="section__title">Courses</h2>
-        <span class="section__rule" aria-hidden="true"></span>
-      </div>
-
-      <div class="courses__panel">
-        <div class="courses__intro" data-reveal>
-          <p class="status status--coming">
-            <span class="status__dot" aria-hidden="true" />
-            Coming soon
-          </p>
-          <p class="courses__lead">
-            We plan to offer courses on topics we care about and use in our own
-            work: AI workflows, app development and similar practical software
-            topics.
-          </p>
-          <p class="courses__note">
-            Courses are not open yet. To hear when they launch, send a note to{' '}
-            <span class="courses__contact">{site.contact}</span>. There is no
-            form and no mailing list.
-          </p>
-          <a class="text-link" href="#contact">
-            <span>Go to contact</span>
-            <svg
-              viewBox="0 0 16 16"
-              width="16"
-              height="16"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M8 3v10M4 9l4 4 4-4"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </a>
-        </div>
-
-        <div
-          class="courses__topics"
-          data-reveal
-          style="--reveal-delay: 70ms"
-        >
-          <p class="courses__label">Planned topics</p>
-          <ul class="topic-list" role="list">
-            {
-              topics.map((topic) => (
-                <li class="topic">
-                  <span class="topic__mark" aria-hidden="true" />
-                  <div>
-                    <p class="topic__name">{topic.name}</p>
-                    <p class="topic__detail">{topic.detail}</p>
-                  </div>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <section id="about" class="section about wrap" aria-labelledby="about-title">
       <div class="section__head" data-reveal>
         <h2 id="about-title" class="section__title">About</h2>
@@ -251,6 +181,49 @@ const faqPage = {
             </details>
           ))
         }
+      </div>
+    </section>
+
+    <section
+      id="courses"
+      class="section teaser wrap"
+      aria-labelledby="courses-title"
+    >
+      <div class="section__head" data-reveal>
+        <h2 id="courses-title" class="section__title">Courses</h2>
+        <span class="section__rule" aria-hidden="true"></span>
+      </div>
+
+      <div class="teaser__panel" data-reveal>
+        <div class="teaser__text">
+          <p class="status status--coming">
+            <span class="status__dot" aria-hidden="true" />
+            Coming soon
+          </p>
+          <p class="teaser__copy">
+            Short, practical, interactive courses for people building software
+            on their own. Eight topics are planned, from offline-first web apps
+            to shipping a real product safely.
+          </p>
+        </div>
+        <a class="button" href="/courses">
+          <span>See the courses</span>
+          <svg
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 8h10M9 4l4 4-4 4"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
       </div>
     </section>
 

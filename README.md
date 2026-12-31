@@ -9,9 +9,10 @@ Two products are live:
 - [Docket](https://docket.ameeksinghv.workers.dev): booking and client payments for small businesses.
 - [Prepd](https://go-prepd.vercel.app): a free meal planner with pantry tracking and an offline mode.
 
-The site has a home page and three legal pages:
+The site has a home page, a courses page and three legal pages:
 
-- `/` with Products, What we make, Courses, About, FAQ and Contact sections.
+- `/` with Products, What we make, About, FAQ, a short Courses teaser and Contact sections.
+- `/courses`: Ignisia Courses with the eight planned topics and a news note.
 - `/privacy`: Privacy Policy.
 - `/cookies`: Cookie Policy.
 - `/terms`: Terms of Use.
@@ -46,7 +47,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` runs a production build first. Playwright then starts `astro preview` and checks the home page and all three legal pages in Chromium at 360, 768 and 1440 px. It checks for console errors, failed requests, third-party requests, cookies, horizontal overflow, the header logo and nav, the page copy, FAQ markup, links, metadata, JSON-LD and required static files. It also checks the scroll reveal and the reduced-motion behaviour.
+`npm test` runs a production build first. Playwright then starts `astro preview` and checks the home page, `/courses` and all three legal pages in Chromium at 360, 768 and 1440 px. It checks for console errors, failed requests, third-party requests, cookies, horizontal overflow, the header and hero logos, the nav, the page copy, course topics, FAQ markup, links, metadata, JSON-LD and required static files. It also checks the scroll reveal and the reduced-motion behaviour.
 
 To save full-page screenshots in the git-ignored `screenshots/` folder:
 
@@ -58,10 +59,10 @@ CAPTURE_SCREENSHOTS=1 npm test
 
 All copy that is likely to change is in [`src/content/site.ts`](src/content/site.ts).
 
-- **Contact address:** change the `site.contact` line. It is rendered in the Contact section, the Courses note, the FAQ and the footer from this one value. The current text, `contact@ignisia.labs (placeholder)`, is a placeholder and not a working inbox. It is plain text, not a `mailto:` link.
+- **Contact address:** change the `site.contact` line. It is rendered in the Contact section, the Courses page note, the FAQ and the footer from this one value. The current text, `contact@ignisia.labs (placeholder)`, is a placeholder and not a working inbox. It is plain text, not a `mailto:` link.
 - **Products:** edit the `products` list to change a name, description, link or the button target.
 - **What we make:** edit the `principles` list.
-- **Courses:** edit the `topics` list and the Courses section in `src/pages/index.astro`.
+- **Courses:** edit the `courseTopics` list and `src/pages/courses.astro`. The title, description and path are in `coursesPage`. The short teaser on the home page is in `src/pages/index.astro`.
 - **About:** edit the `about` object.
 - **FAQ:** edit the `faq` list. The visible questions and answers and the FAQPage JSON-LD use the same list.
 - **Legal pages:** edit the pages in `src/pages/` and the labels, descriptions, titles and paths in the `legal` object. The effective date is `LEGAL_EFFECTIVE_DATE`.
@@ -73,8 +74,8 @@ The legal pages describe this site as it is: a static site on Cloudflare Pages w
 
 The supplied files are kept unchanged in `public/brand/`:
 
-- `logo-full.svg`: full wordmark, used in the header.
-- `mark.svg`: small mark, used in the hero and footer.
+- `logo-full.svg`: full wordmark lockup, used in the header and the hero. The header one is smaller; the hero one is larger on phone and desktop.
+- `mark.svg`: small mark, used in the footer.
 
 Icons and the 1200x630 Open Graph image are generated from those files by `scripts/generate-assets.mjs`:
 
@@ -133,6 +134,7 @@ src/
   layouts/BaseLayout.astro  head tags, metadata, JSON-LD, reveal script
   layouts/LegalLayout.astro shared layout for legal pages
   pages/index.astro   the home page
+  pages/courses.astro Ignisia Courses
   pages/privacy.astro Privacy Policy
   pages/cookies.astro Cookie Policy
   pages/terms.astro   Terms of Use

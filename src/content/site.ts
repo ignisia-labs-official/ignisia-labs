@@ -16,9 +16,17 @@ export const site = {
   contact: 'contact@ignisia.labs (placeholder)',
 } as const;
 
+export const coursesPage = {
+  label: 'Courses',
+  path: '/courses',
+  title: 'Courses | Ignisia Labs',
+  description:
+    'Practical, short, interactive courses for people building software on their own. See the eight planned topics and how to hear when they open.',
+} as const;
+
 export const navLinks = [
   { label: 'Products', hash: 'products' },
-  { label: 'Courses', hash: 'courses' },
+  { label: coursesPage.label, path: coursesPage.path },
 ] as const;
 
 export const products = [
@@ -51,19 +59,46 @@ export const principles = [
   },
 ] as const;
 
-export const topics = [
+export const courseTopics = [
   {
-    name: 'AI workflows',
-    detail: 'Practical ways to use AI tools in everyday software work.',
-  },
-  {
-    name: 'App development',
+    name: 'Offline-first web apps',
     detail:
-      'How small apps are planned, built and shipped, with lessons from our own products.',
+      'You will be able to build an app that still works without a signal, stores data on the device and syncs when the connection returns.',
   },
   {
-    name: 'Practical software topics',
-    detail: 'Other lessons from building and running useful software.',
+    name: 'The zero-cost stack for a solo builder',
+    detail:
+      'You will be able to choose free hosting, storage and tools for a small app, and know where the limits are.',
+  },
+  {
+    name: 'AI workflows for one-person teams',
+    detail:
+      'You will be able to set up a repeatable AI workflow for drafting, research and code review in a one-person team.',
+  },
+  {
+    name: 'Getting cited by AI search',
+    detail:
+      'You will be able to write clear pages, structured data and crawler files that help AI search find and quote your site.',
+  },
+  {
+    name: 'Payments for small businesses without a merchant account',
+    detail:
+      'You will be able to compare simple payment options for a small business and set up a checkout without a full merchant account.',
+  },
+  {
+    name: 'Marketing a small app with no budget',
+    detail:
+      'You will be able to make a launch plan for a small app, use free channels and write copy that explains the product in one line.',
+  },
+  {
+    name: 'Short video ads made with code',
+    detail:
+      'You will be able to generate frames, text and motion from code, then turn them into a short ad ready to post.',
+  },
+  {
+    name: 'Shipping a real product safely',
+    detail:
+      'You will be able to take a project from a demo to a live product with tests, backups, error checks and a release routine.',
   },
 ] as const;
 
@@ -77,32 +112,37 @@ export const about = {
 
 export const faq = [
   {
-    question: 'Who runs Ignisia Labs?',
+    question: 'How does a small studio run two products at once?',
     answer:
-      'One solo builder runs Ignisia Labs and makes its products. Docket and Prepd are his own apps.',
+      'Ignisia Labs has one solo builder, and he builds and runs Docket and Prepd himself. Both are kept small and focused on one job each, which makes them easier to build, test and look after. The studio stays small on purpose.',
   },
   {
-    question: 'What are Docket and Prepd?',
+    question: 'Is Prepd really free, and why?',
     answer:
-      'Docket is a booking and client payments tool for small businesses. Prepd is a free meal planner. Docket is a product of Ignisia Labs. Prepd is a product of Ignisia Labs.',
+      'Yes. Prepd is free to use with no paywalled features, and it works offline. We keep it free because planning the week, tracking your pantry and making a grocery list should not sit behind a paywall.',
   },
   {
-    question: 'Are the products free?',
+    question: 'What does Docket cost, and who is it for?',
     answer:
-      'Prepd is free to use with no paywalls and works offline. This site does not state a price for Docket.',
+      'Docket is the booking and payment tool for small businesses. This site does not state a price for Docket, so check the Docket site for its current details before you sign up.',
   },
   {
-    question: 'Will there be courses?',
-    answer: `Courses are coming on AI workflows, app development and similar practical software topics. They are not open yet. To hear when they open, use the contact address on this site: ${site.contact}.`,
-  },
-  {
-    question: 'How can I get in touch?',
-    answer: `Use the contact address on this site: ${site.contact}. The address is a placeholder until a real inbox is ready.`,
-  },
-  {
-    question: 'Is this site tracking me?',
+    question: 'Do I need an account or an email address to use your tools?',
     answer:
-      'No. This site has no accounts, forms, newsletter, analytics, advertising pixels or tracking scripts of its own. It sets no cookies. Cloudflare Pages may keep basic technical logs to deliver the site and keep it secure.',
+      'Not to use this site. It has no accounts, no forms and no newsletter, so you never need to sign in or leave an email address here. Docket and Prepd are separate sites and explain what they need when you open them.',
+  },
+  {
+    question: 'Will the courses cost money, and can I be told when they open?',
+    answer: `Courses are still in the works, and no prices are set. When there is news, it will appear on the Courses page. To hear when they open, send a note to the contact address on this site: ${site.contact}. The address is a placeholder until a working inbox is published. There is no form and no mailing list.`,
+  },
+  {
+    question: 'How do you use AI in your work, and do you hide it?',
+    answer:
+      'We use AI tools in our everyday software work, for example to draft text, do research and check code, and we do not hide it. A person still makes the decisions and checks the result. AI workflows are also one of the planned course topics.',
+  },
+  {
+    question: 'Can I ask you to build something for me?',
+    answer: `This site does not offer custom builds. If you have a question or an idea, use the contact address on this site: ${site.contact}. The address is a placeholder until a working inbox is published.`,
   },
 ] as const;
 

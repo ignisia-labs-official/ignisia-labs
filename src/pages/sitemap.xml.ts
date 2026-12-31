@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { legalPages, SITE_URL } from '../content/site';
+import { coursesPage, legalPages, SITE_URL } from '../content/site';
 
-const paths = ['/', ...legalPages.map((page) => page.path)];
+const paths = ['/', coursesPage.path, ...legalPages.map((page) => page.path)];
 
 export const GET: APIRoute = () =>
   new Response(

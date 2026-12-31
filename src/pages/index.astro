@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { principles, products, site } from '../content/site';
+
+const [docket, prepd] = products;
+---
+
+<BaseLayout title={site.name} description={site.description}>
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/" aria-label="Ignisia Labs home">
+        <img
+          src="/brand/logo-full.svg"
+          width="1265"
+          height="254"
+          alt="Ignisia Labs"
+        />
+      </a>
+      <nav aria-label="Primary">
+        <a class="header-link" href="#products">Products</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <img
+        class="hero__mark"
+        src="/brand/mark.svg"
+        width="512"
+        height="512"
+        alt="Ignisia Labs flame mark"
+      />
+      <h1 id="hero-title" class="hero__title">
+        <span class="hero__line">From the first spark</span>{' '}
+        <span class="hero__line"
+          >to a finished tool<span class="hero__spark">.</span></span
+        >
+      </h1>
+      <p class="hero__lede">
+        Ignisia Labs is a small studio that makes sharp, simple software. Two
+        tools are live today.
+      </p>
+    </section>
+
+    <section
+      id="products"
+      class="section products wrap"
+      aria-labelledby="products-title"
+    >
+      <div class="section__head">
+        <h2 id="products-title" class="section__title">Products</h2>
+        <span class="section__rule" aria-hidden="true"></span>
+      </div>
+
+      <div class="products__grid">
+        {
+          products.map((product, index) => (
+            <article
+              class:list={['product', { 'product--offset': index === 1 }]}
+              aria-labelledby={`product-${index}`}
+            >
+              <div class="product__top">
+                <h3 id={`product-${index}`} class="product__name">
+                  {product.name}
+                </h3>
+                <p class="status">
+                  <span class="status__dot" aria-hidden="true" />
+                  Live
+                </p>
+              </div>
+              <p class="product__copy">{product.summary}</p>
+              <a
+                class="button"
+                href={product.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>
+                  Open {product.name}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </span>
+                <svg
+                  viewBox="0 0 16 16"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 12L12 4M5.5 4H12V10.5"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section
+      class="section values wrap"
+      aria-labelledby="values-title"
+    >
+      <div class="values__grid">
+        <div class="section__head values__head">
+          <h2 id="values-title" class="section__title">What we make</h2>
+          <span class="section__rule" aria-hidden="true"></span>
+        </div>
+
+        <ul class="values__list" role="list">
+          {
+            principles.map((principle) => (
+              <li class="value">
+                <span class="value__mark" aria-hidden="true" />
+                <div>
+                  <p class="value__title">{principle.title}</p>
+                  <p class="value__detail">{principle.detail}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section
+      id="contact"
+      class="section contact wrap"
+      aria-labelledby="contact-title"
+    >
+      <div class="section__head">
+        <h2 id="contact-title" class="section__title">Contact</h2>
+        <span class="section__rule" aria-hidden="true"></span>
+      </div>
+      <p class="contact__line">
+        Say hello: <span class="contact__address">{site.contact}</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__brand">
+        <img
+          src="/brand/mark.svg"
+          width="512"
+          height="512"
+          alt="Ignisia Labs mark"
+          loading="lazy"
+          decoding="async"
+        />
+        <p>© 2026 Ignisia Labs</p>
+      </div>
+
+      <nav class="site-footer__links" aria-label="Product links">
+        <a href={docket.url} target="_blank" rel="noopener noreferrer">
+          Docket<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href={prepd.url} target="_blank" rel="noopener noreferrer">
+          Prepd<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </nav>
+
+      <p class="site-footer__contact">{site.contact}</p>
+    </div>
+  </footer>
+</BaseLayout>

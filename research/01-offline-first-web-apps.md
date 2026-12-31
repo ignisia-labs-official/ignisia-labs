@@ -177,7 +177,7 @@ What Prepd shows, in our experience:
 
 ## Templates
 
-All seven templates are in `public/templates/offline-first-web-apps/`. Each one works alone. Copy it, fill it in for your product and keep it beside the code.
+All seven templates are in `public/courses/offline-first-web-apps/templates/`. Each one works alone. Copy it, fill it in for your product and keep it beside the code.
 
 | Template | What it is | How to use it |
 |---|---|---|

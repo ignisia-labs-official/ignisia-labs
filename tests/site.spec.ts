@@ -673,7 +673,7 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
-  await expect(page).toHaveTitle('Ignisia Labs');
+  await expect(page).toHaveTitle('Ignisia Labs | Docket, Prepd and free courses');
 
   const headings = await page.locator('h1, h2, h3').allInnerTexts();
   expect(headings.map(normalize)).toEqual([
@@ -858,7 +858,7 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   );
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     'content',
-    'Ignisia Labs',
+    'Ignisia Labs | Docket, Prepd and free courses',
   );
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
     'content',
@@ -894,6 +894,9 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   expect(graph.map((node) => node['@type']).sort()).toEqual([
     'FAQPage',
     'Organization',
+    'SoftwareApplication',
+    'SoftwareApplication',
+    'WebSite',
   ]);
 
   const organization = graph.find(
@@ -1051,7 +1054,10 @@ test('courses library index lists all eight courses with links and metadata', as
       '{}',
   );
   const graph: Record<string, unknown>[] = structured['@graph'];
-  expect(graph.map((node) => node['@type'])).toEqual(['Organization']);
+  expect(graph.map((node) => node['@type'])).toEqual([
+    'Organization',
+    'WebSite',
+  ]);
 
   expect(await page.context().cookies()).toEqual([]);
   expect(problems).toEqual([]);
@@ -1073,7 +1079,7 @@ test('course page shows lessons, works interactively and links its research and 
   );
 
   await expect(page).toHaveTitle(
-    `${firstCourse.title} | Courses | Ignisia Labs`,
+    `${firstCourse.title} | Ignisia Labs`,
   );
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText(firstCourse.title);
@@ -1208,6 +1214,8 @@ test('every course page, research page and template is served from this site', a
     expect(researchResponse.status(), researchPath).toBe(200);
     const researchHtml = await researchResponse.text();
     expect(researchHtml).toContain('Research note');
+    expect((researchHtml.match(/<h1[\s>]/g) ?? []).length, researchPath).toBe(1);
+    expect(researchHtml).not.toMatch(/\/templates\/[a-z0-9-]+\/templates\//);
     expect(researchHtml).toContain('id="sources-list"');
     expect(researchHtml).toContain(
       `<link rel="canonical" href="${SITE_URL}${researchPath}">`,
@@ -1360,7 +1368,10 @@ test('notes page has accurate content, links and metadata', async ({ page }) => 
       '{}',
   );
   const graph: Record<string, unknown>[] = structured['@graph'];
-  expect(graph.map((node) => node['@type'])).toEqual(['Organization']);
+  expect(graph.map((node) => node['@type'])).toEqual([
+    'Organization',
+    'WebSite',
+  ]);
 
   expect(await page.context().cookies()).toEqual([]);
   expect(problems).toEqual([]);
@@ -1507,7 +1518,10 @@ test('legal pages have accurate content, metadata and footer links', async ({
         '{}',
     );
     const graph: Record<string, unknown>[] = structured['@graph'];
-    expect(graph.map((node) => node['@type'])).toEqual(['Organization']);
+    expect(graph.map((node) => node['@type'])).toEqual([
+    'Organization',
+    'WebSite',
+  ]);
     expect(graph[0]).toMatchObject({
       name: 'Ignisia Labs',
       url: `${SITE_URL}/`,
@@ -1597,6 +1611,12 @@ test('static assets, crawler files and sitemap are present', async ({
   expect(ogImage.subarray(1, 4).toString('ascii')).toBe('PNG');
   expect(ogImage.readUInt32BE(16)).toBe(1200);
   expect(ogImage.readUInt32BE(20)).toBe(630);
+
+  const notFound = await request.get('/404.html');
+  expect(notFound.status()).toBe(200);
+  const notFoundHtml = await notFound.text();
+  expect(notFoundHtml).toContain('Page not found');
+  expect(notFoundHtml).toContain('<meta name="robots" content="noindex">');
 
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('User-agent: *');

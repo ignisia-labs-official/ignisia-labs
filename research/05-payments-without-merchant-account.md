@@ -244,7 +244,7 @@ A local bank transfer with manual reconciliation is a valid fallback for high-va
 
 ## Templates
 
-All templates live in `public/templates/payments-without-merchant-account/` and can be downloaded from the course page.
+All templates live in `public/courses/payments-without-merchant-account/templates/` and can be downloaded from the course page.
 
 | File | What it is | How to use it |
 |------|------------|---------------|

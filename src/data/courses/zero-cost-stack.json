@@ -2,6 +2,7 @@
   "slug": "zero-cost-stack",
   "number": 2,
   "title": "The zero-cost stack for a solo builder",
+  "shortTitle": "Zero-cost stack for solo builders",
   "promise": "Ship a real app on free tiers (Cloudflare Workers and D1, Pages, Vercel) with no server bill.",
   "audience": "Solo builders and small product teams who have a web app idea and little or no budget. You know basic JavaScript and are ready to create a few free accounts and deploy a small app. No prior cloud experience is needed. Plan for 4 to 5 hours in total: about 70 minutes of reading, about 90 minutes of exercises, and 2 to 3 hours for the final project and first deploy.",
   "time": "4 to 5 hours",

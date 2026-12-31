@@ -6,12 +6,14 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import SiteFooter from '../../../../components/SiteFooter.astro';
 import SiteHeader from '../../../../components/SiteHeader.astro';
 import { courses, type Course } from '../../../../lib/courses';
+import { SITE_URL } from '../../../../content/site';
 import '../../../../styles/courses.css';
 
 export function getStaticPaths() {
   return courses.map((course) => {
     const file = join(process.cwd(), course.research.path);
-    const markdown = readFileSync(file, 'utf8');
+    // The page template renders the only H1, so drop the leading Markdown H1.
+    const markdown = readFileSync(file, 'utf8').replace(/^\uFEFF?#[^\n]*\r?\n/, '');
     return {
       params: { slug: course.slug },
       props: { course, html: marked.parse(markdown, { async: false, gfm: true }) as string },
@@ -25,12 +27,25 @@ interface Props {
 }
 const { course, html } = Astro.props;
 const basePath = `/courses/${course.slug}/`;
+const shortTitle = course.shortTitle ?? course.title;
+const pageUrl = new URL(`${basePath}research/`, SITE_URL).toString();
+
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Courses', item: `${SITE_URL}/courses` },
+    { '@type': 'ListItem', position: 3, name: course.title, item: new URL(basePath, SITE_URL).toString() },
+    { '@type': 'ListItem', position: 4, name: 'Research note', item: pageUrl },
+  ],
+};
 ---
 
 <BaseLayout
-  title={`Research note: ${course.title} | Courses | Ignisia Labs`}
+  title={`Research: ${shortTitle} | Ignisia Labs`}
   description={`Sources, key ideas and field experience behind the Ignisia Courses course ${course.title}.`}
   path={`${basePath}research/`}
+  structuredData={[breadcrumbs]}
 >
   <SiteHeader current="courses" />
   <main id="main">

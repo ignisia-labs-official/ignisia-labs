@@ -6,6 +6,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SiteFooter from '../../../components/SiteFooter.astro';
 import SiteHeader from '../../../components/SiteHeader.astro';
 import { courses, courseUnits, type Course, type Lesson } from '../../../lib/courses';
+import { SITE_URL } from '../../../content/site';
 import '../../../styles/courses.css';
 
 export function getStaticPaths() {
@@ -50,12 +51,38 @@ function lessonSources(lesson: Lesson): { tag: string; url: string }[] {
   return tags.map((tag) => sourceMap.get(tag)).filter((s): s is SourceRef => Boolean(s));
 }
 const basePath = `/courses/${course.slug}/`;
+const shortTitle = course.shortTitle ?? course.title;
+const pageUrl = new URL(basePath, SITE_URL).toString();
+
+const courseSchema = {
+  '@type': 'Course',
+  name: course.title,
+  description: course.promise,
+  url: pageUrl,
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  provider: {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: 'Ignisia Labs',
+  },
+};
+
+const breadcrumbs = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+    { '@type': 'ListItem', position: 2, name: 'Courses', item: `${SITE_URL}/courses` },
+    { '@type': 'ListItem', position: 3, name: course.title, item: pageUrl },
+  ],
+};
 ---
 
 <BaseLayout
-  title={`${course.title} | Courses | Ignisia Labs`}
+  title={`${shortTitle} | Ignisia Labs`}
   description={course.promise}
   path={basePath}
+  structuredData={[courseSchema, breadcrumbs]}
 >
   <SiteHeader current="courses" />
   <main id="main">
@@ -127,7 +154,7 @@ const basePath = `/courses/${course.slug}/`;
                 </ul>
                 <p class="footnote">Tags like <code>[S1]</code> link to the source for that claim. Each lesson lists its sources, and the full numbered list is in the research note.</p>
               </section>
-              <section class="card" aria-labelledby="borrowed" style="grid-column: 1 / -1;">
+              <section class="card card--wide" aria-labelledby="borrowed">
                 <h2 id="borrowed">What we borrowed from great courses</h2>
                 <ul class="borrowed">
                   {course.borrowed.map((b) => <li><strong>{b.name}:</strong> {b.pattern}</li>)}
@@ -235,7 +262,7 @@ const basePath = `/courses/${course.slug}/`;
 
             <section class="block-card final-project" id="final-project" aria-labelledby="final-title">
               <span class="block-kicker">Final project</span>
-              <h2 id="final-title" style="font-size:1.7rem;">{course.finalProject.title}</h2>
+              <h2 id="final-title">{course.finalProject.title}</h2>
               <div class="brief" set:html={md(course.finalProject.brief)} />
               <h3>Steps</h3>
               <ol>
@@ -255,7 +282,7 @@ const basePath = `/courses/${course.slug}/`;
                   <tbody>
                     {course.finalProject.rubric.map((row, ri) => (
                       <tr>
-                        <td><input type="checkbox" data-rubric-key={`r${ri}`} data-points={row.points} aria-label={`Mark rubric row done: ${row.criterion}`} /></td>
+                        <td><label class="rubric-check"><input type="checkbox" data-rubric-key={`r${ri}`} data-points={row.points} aria-label={`Mark rubric row done: ${row.criterion}`} /></label></td>
                         <td><strong>{row.criterion}</strong></td>
                         <td class="rubric-detail">{row.looksLike}</td>
                         <td>{row.points}</td>
@@ -267,9 +294,9 @@ const basePath = `/courses/${course.slug}/`;
               <p class="rubric-total" data-rubric-total>Self-score: 0 points of {rubricPoints}</p>
             </section>
 
-            <section class="block-card" id="templates" aria-labelledby="templates-title" style="margin-top:2rem;">
+            <section class="block-card" id="templates" aria-labelledby="templates-title">
               <span class="block-kicker">Take these with you</span>
-              <h2 id="templates-title" style="font-size:1.5rem;">Downloadable templates</h2>
+              <h2 id="templates-title">Downloadable templates</h2>
               <p>Every template works on its own. Open it, copy it and fill it in for your own product. Files are plain text, Markdown, CSV or JSON. Nothing to sign up for.</p>
               <ul class="templates-list">
                 {course.templates.map((t) => (
@@ -284,7 +311,7 @@ const basePath = `/courses/${course.slug}/`;
               <p class="footnote">Templates are served from this site under <code>/courses/{course.slug}/templates/</code>. The research note links them too.</p>
             </section>
 
-            <section class="module" id="recap" aria-labelledby="recap-title" style="margin-top:2.6rem;">
+            <section class="module" id="recap" aria-labelledby="recap-title">
               <div class="module-head">
                 <span class="module-num" aria-hidden="true">✓</span>
                 <div><h2 id="recap-title">Recap</h2><p>The whole course in a few lines.</p></div>
@@ -319,9 +346,9 @@ const basePath = `/courses/${course.slug}/`;
               </ul>
             </section>
 
-            <section class="block-card" id="sources" aria-labelledby="sources-title" style="margin-top:1rem;">
+            <section class="block-card" id="sources" aria-labelledby="sources-title">
               <span class="block-kicker">Evidence</span>
-              <h2 id="sources-title" style="font-size:1.4rem;">Research and sources</h2>
+              <h2 id="sources-title">Research and sources</h2>
               <p>This course is built from a public research note with {course.research.sources} numbered sources. Each entry lists the organisation, title, link, what it supports and the date it was read. Claims that could not be sourced are labelled as field experience.</p>
               <p><a class="button secondary small" href={`${basePath}research/`}>Read the research note and all sources</a></p>
               <p class="footnote">Research read on 2026-12-31. Check primary sources before you rely on a price, limit or policy for a live product. The Markdown file is kept in the repository at <code>{course.research.path}</code>.</p>

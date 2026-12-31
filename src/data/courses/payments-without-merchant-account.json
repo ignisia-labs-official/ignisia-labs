@@ -2,6 +2,7 @@
   "slug": "payments-without-merchant-account",
   "number": 5,
   "title": "Payments for small businesses without a merchant account",
+  "shortTitle": "Payments without a merchant account",
   "promise": "Booking tools that take money with one-off checkouts, no stored cards and no card needed to start.",
   "audience": "Small service businesses and solo builders who want to take a deposit or full payment when someone books. You do not need a merchant account, a card terminal or a credit card to take this course.",
   "time": "3 hours",

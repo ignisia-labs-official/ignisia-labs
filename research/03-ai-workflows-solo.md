@@ -216,7 +216,7 @@ This rhythm is our recommendation, not a finding from a study. Test it for two w
 
 ## Templates
 
-All templates are plain text or CSV. They live in `public/templates/ai-workflows-solo/` and are linked from the course page. Every template works on its own.
+All templates are plain text or CSV. They live in `public/courses/ai-workflows-solo/templates/` and are linked from the course page. Every template works on its own.
 
 1. **`agent-brief-template.md`** gives the six-part brief, a done-check section, an evidence request and stop conditions. Use it before every agent task. The worked example in this note can be pasted into it.
 2. **`honesty-rules.md`** is a short rule set for facts, sources, tests, privacy and approvals. Copy the relevant version into the project instruction file or the content brief. It works as a pre-post check for any public writing, and it shows which rules need a real access control instead of a prompt line.

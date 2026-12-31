@@ -206,7 +206,7 @@ Write the previous known-good deploy, the feature flags or routes you can disabl
 
 ## Templates
 
-All seven templates are in `public/templates/ship-safely/`. Each works alone. Copy it, fill it in for your own product and keep it with the release notes.
+All seven templates are in `public/courses/ship-safely/templates/`. Each works alone. Copy it, fill it in for your own product and keep it with the release notes.
 
 | Template | What it is | How to use it |
 |---|---|---|

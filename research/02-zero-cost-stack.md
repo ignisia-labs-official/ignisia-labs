@@ -30,7 +30,7 @@ The goal is not to stay on free plans forever. The goal is to avoid a server bil
 
 "Free" describes the price at your current use. It does not describe a resource. Each service has meters: requests per day, CPU time per request, rows read per day, storage in GB, builds per month, deployments per day, data transfer per month and so on [S1][S3][S8][S13].
 
-Write each meter on one line and attach three numbers: the allowance, your expected use and your action if you cross it. The [free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/zero-cost-stack/free-tier-limits-tracker.csv) template is built for this.
+Write each meter on one line and attach three numbers: the allowance, your expected use and your action if you cross it. The [free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/free-tier-limits-tracker.csv) template is built for this.
 
 ### 2. Daily limits and monthly limits fail in different ways
 
@@ -230,23 +230,23 @@ Follow these steps in order. Each step has a template in the Templates section.
 
 3. **Pick a default architecture.** For most small apps, start with static pages at build time, a small Worker API only for private data and one D1 database. Add R2, Cloudflare's object storage for files, only when users upload files. Add Vercel when its preview workflow or framework support helps you more than a second host adds complexity.
 
-4. **Read the current pricing and limits pages.** Open the official pages listed in Sources. Record the figures you use in the [free-tier-cost-model.csv](/courses/zero-cost-stack/templates/zero-cost-stack/free-tier-cost-model.csv) with the URL and the read date. Do not use a blog's price table as your primary source.
+4. **Read the current pricing and limits pages.** Open the official pages listed in Sources. Record the figures you use in the [free-tier-cost-model.csv](/courses/zero-cost-stack/templates/free-tier-cost-model.csv) with the URL and the read date. Do not use a blog's price table as your primary source.
 
-5. **Fill in the limits tracker.** For each meter, write the free allowance, the reset period, where to check usage and your action at 70 percent. The [free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/zero-cost-stack/free-tier-limits-tracker.csv) already lists the main meters with figures read on 2026-12-31.
+5. **Fill in the limits tracker.** For each meter, write the free allowance, the reset period, where to check usage and your action at 70 percent. The [free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/free-tier-limits-tracker.csv) already lists the main meters with figures read on 2026-12-31.
 
 6. **Build a month 1, month 6 and month 12 forecast.** Use ranges, not single numbers. Show the number of requests, rows scanned, rows written and gigabytes stored. Estimate the bill for each period. If the estimate is 0 USD, write which meter is closest to its limit.
 
-7. **Write the architecture decision record.** State the chosen host, the rejected options, the free limits that could bite, the ceiling you will pay and the exit plan. Copy [architecture-decision-record.md](/courses/zero-cost-stack/templates/zero-cost-stack/architecture-decision-record.md).
+7. **Write the architecture decision record.** State the chosen host, the rejected options, the free limits that could bite, the ceiling you will pay and the exit plan. Copy [architecture-decision-record.md](/courses/zero-cost-stack/templates/architecture-decision-record.md).
 
 8. **Design for static first, then add the API.** Build pages as static files. Keep health checks and public assets away from the database. Cache responses that never change. Use the smallest SQL result you need.
 
-9. **Create and test the database locally.** Model your tables after [d1-schema-example.sql](/courses/zero-cost-stack/templates/zero-cost-stack/d1-schema-example.sql). Add indexes for columns you filter or sort by. Run `wrangler dev`, apply the schema locally and inspect query plans with `EXPLAIN QUERY PLAN` to confirm index use. Then run the real query and read `meta.rows_read` to measure rows actually read [S3]. Local D1 data is separate from production [S5].
+9. **Create and test the database locally.** Model your tables after [d1-schema-example.sql](/courses/zero-cost-stack/templates/d1-schema-example.sql). Add indexes for columns you filter or sort by. Run `wrangler dev`, apply the schema locally and inspect query plans with `EXPLAIN QUERY PLAN` to confirm index use. Then run the real query and read `meta.rows_read` to measure rows actually read [S3]. Local D1 data is separate from production [S5].
 
-10. **Ship to Cloudflare.** Create a free Cloudflare account and run `npx wrangler login`. Create the database with `npx wrangler d1 create <database-name>`, copy the printed `database_id` into your Wrangler config, apply the schema with `npx wrangler d1 execute <database-name> --remote --file=./schema.sql`, then run `npx wrangler deploy` [S20]. Replace every placeholder. The config file name (TOML or JSONC) depends on your setup. For a static-first site, follow the Workers Static Assets get started guide [S19]. For command details, see the Wrangler commands page [S20]. Set secrets in the host dashboard, not in code. Run the [worker-api-example.js](/courses/zero-cost-stack/templates/zero-cost-stack/worker-api-example.js) pattern or your own API and check response sizes.
+10. **Ship to Cloudflare.** Create a free Cloudflare account and run `npx wrangler login`. Create the database with `npx wrangler d1 create <database-name>`, copy the printed `database_id` into your Wrangler config, apply the schema with `npx wrangler d1 execute <database-name> --remote --file=./schema.sql`, then run `npx wrangler deploy` [S20]. Replace every placeholder. The config file name (TOML or JSONC) depends on your setup. For a static-first site, follow the Workers Static Assets get started guide [S19]. For command details, see the Wrangler commands page [S20]. Set secrets in the host dashboard, not in code. Run the [worker-api-example.js](/courses/zero-cost-stack/templates/worker-api-example.js) pattern or your own API and check response sizes.
 
 11. **Export and restore before launch.** Export the remote D1 database with `npx wrangler d1 export <database-name> --remote --output=./backup.sql` [S6]. Import it into a local or preview database and check row counts. Remember that Time Travel on Free keeps only 7 days [S4][S7].
 
-12. **Launch with a review date.** Run [deploy-checklist.md](/courses/zero-cost-stack/templates/zero-cost-stack/deploy-checklist.md) before the first public link. Put a monthly reminder in your calendar and run [monthly-cost-review.md](/courses/zero-cost-stack/templates/zero-cost-stack/monthly-cost-review.md). When a meter passes 70 percent, take the action you wrote down before the limit becomes an outage.
+12. **Launch with a review date.** Run [deploy-checklist.md](/courses/zero-cost-stack/templates/deploy-checklist.md) before the first public link. Put a monthly reminder in your calendar and run [monthly-cost-review.md](/courses/zero-cost-stack/templates/monthly-cost-review.md). When a meter passes 70 percent, take the action you wrote down before the limit becomes an outage.
 
 ## Field experience and case studies
 
@@ -262,21 +262,21 @@ These notes come from our own work at Ignisia Labs. They are not third-party res
 
 ## Templates
 
-All templates are in `public/templates/zero-cost-stack/` and are linked on the course page. Each works on its own.
+All templates are in `public/courses/zero-cost-stack/templates/` and are linked on the course page. Each works on its own.
 
-1. **[free-tier-cost-model.csv](/courses/zero-cost-stack/templates/zero-cost-stack/free-tier-cost-model.csv):** a spreadsheet-ready cost model with the main meters, free allowances, official source links and columns for month 1, month 6 and month 12 use. Replace the example rows with your own service list and forecast.
+1. **[free-tier-cost-model.csv](/courses/zero-cost-stack/templates/free-tier-cost-model.csv):** a spreadsheet-ready cost model with the main meters, free allowances, official source links and columns for month 1, month 6 and month 12 use. Replace the example rows with your own service list and forecast.
 
-2. **[free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/zero-cost-stack/free-tier-limits-tracker.csv):** a monthly tracker for allowances, current use, percent used, where to check and the action at 70 percent. Fill in the usage columns and set a review date.
+2. **[free-tier-limits-tracker.csv](/courses/zero-cost-stack/templates/free-tier-limits-tracker.csv):** a monthly tracker for allowances, current use, percent used, where to check and the action at 70 percent. Fill in the usage columns and set a review date.
 
-3. **[architecture-decision-record.md](/courses/zero-cost-stack/templates/zero-cost-stack/architecture-decision-record.md):** a one-page record of the problem, options, decision, consequences, cost ceiling and exit plan. Fill it in before you create accounts, not after.
+3. **[architecture-decision-record.md](/courses/zero-cost-stack/templates/architecture-decision-record.md):** a one-page record of the problem, options, decision, consequences, cost ceiling and exit plan. Fill it in before you create accounts, not after.
 
-4. **[d1-schema-example.sql](/courses/zero-cost-stack/templates/zero-cost-stack/d1-schema-example.sql):** a small D1 schema with lists, items, indexes, a seed row and query-plan checks. Use `EXPLAIN QUERY PLAN` to confirm index use, then read `meta.rows_read` from the real query or the D1 dashboard to measure rows read. Copy it as a starting point and rename the tables for your product.
+4. **[d1-schema-example.sql](/courses/zero-cost-stack/templates/d1-schema-example.sql):** a small D1 schema with lists, items, indexes, a seed row and query-plan checks. Use `EXPLAIN QUERY PLAN` to confirm index use, then read `meta.rows_read` from the real query or the D1 dashboard to measure rows read. Copy it as a starting point and rename the tables for your product.
 
-5. **[worker-api-example.js](/courses/zero-cost-stack/templates/zero-cost-stack/worker-api-example.js):** a Cloudflare Worker API with a D1 binding, health check, owner-key header, validation, parameterised queries and JSON responses. Read the comments before deploying; it has no login and needs authentication and rate limits for real use.
+5. **[worker-api-example.js](/courses/zero-cost-stack/templates/worker-api-example.js):** a Cloudflare Worker API with a D1 binding, health check, owner-key header, validation, parameterised queries and JSON responses. Read the comments before deploying; it has no login and needs authentication and rate limits for real use.
 
-6. **[deploy-checklist.md](/courses/zero-cost-stack/templates/zero-cost-stack/deploy-checklist.md):** a pre-launch checklist for cost, build, Worker, database, files, pipeline and monitoring. Tick every row or write why it does not apply.
+6. **[deploy-checklist.md](/courses/zero-cost-stack/templates/deploy-checklist.md):** a pre-launch checklist for cost, build, Worker, database, files, pipeline and monitoring. Tick every row or write why it does not apply.
 
-7. **[monthly-cost-review.md](/courses/zero-cost-stack/templates/zero-cost-stack/monthly-cost-review.md):** a 20 to 30 minute monthly review with a bill table, usage questions, actions and a one-change commitment. Run it on the same day each month.
+7. **[monthly-cost-review.md](/courses/zero-cost-stack/templates/monthly-cost-review.md):** a 20 to 30 minute monthly review with a bill table, usage questions, actions and a one-change commitment. Run it on the same day each month.
 
 ## Sources
 

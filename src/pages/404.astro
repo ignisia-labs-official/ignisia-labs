@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { coursesPage, notesPage } from '../content/site';
+---
+
+<BaseLayout
+  title="Page not found | Ignisia Labs"
+  description="This page does not exist on the Ignisia Labs site. Use the links to go back to the home page, the courses or the notes."
+  path="/404"
+  noindex
+>
+  <SiteHeader />
+
+  <main id="main">
+    <section class="page-hero wrap" aria-labelledby="not-found-title">
+      <p class="status">
+        <span class="status__dot" aria-hidden="true" />
+        404
+      </p>
+      <h1 id="not-found-title" class="page-hero__title">Page not found</h1>
+      <p class="page-hero__copy">
+        This address has no page on the Ignisia Labs site. Check the link, or
+        use one of these:
+      </p>
+      <div class="not-found__actions">
+        <a class="button" href="/"><span>Go to the home page</span></a>
+        <a class="button button--ghost" href={coursesPage.path}>
+          <span>Browse the courses</span>
+        </a>
+        <a class="button button--ghost" href={notesPage.path}>
+          <span>Read the notes</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

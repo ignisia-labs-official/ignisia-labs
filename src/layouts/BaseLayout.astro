@@ -7,9 +7,16 @@ interface Props {
   description: string;
   path?: string;
   structuredData?: Record<string, unknown>[];
+  noindex?: boolean;
 }
 
-const { title, description, path = '/', structuredData = [] } = Astro.props;
+const {
+  title,
+  description,
+  path = '/',
+  structuredData = [],
+  noindex = false,
+} = Astro.props;
 
 const canonicalUrl = new URL(path, SITE_URL).toString();
 const siteUrl = new URL('/', SITE_URL).toString();
@@ -26,9 +33,18 @@ const organization = {
   sameAs: [],
 };
 
+const website = {
+  '@type': 'WebSite',
+  '@id': `${siteUrl}#website`,
+  name: site.name,
+  url: siteUrl,
+  inLanguage: 'en',
+  publisher: { '@id': `${siteUrl}#organization` },
+};
+
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
-  '@graph': [organization, ...structuredData],
+  '@graph': [organization, website, ...structuredData],
 }).replace(/</g, '\\u003c');
 ---
 
@@ -43,9 +59,10 @@ const jsonLd = JSON.stringify({
     />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
+    {noindex && <meta name="robots" content="noindex" />}
 
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

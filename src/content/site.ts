@@ -10,8 +10,9 @@ export const site = {
   name: 'Ignisia Labs',
   url: SITE_URL,
   tagline: 'From the first spark to a finished tool.',
+  homeTitle: 'Ignisia Labs | Docket, Prepd and free courses',
   description:
-    'Ignisia Labs is a small software studio. Docket handles bookings and client payments for small businesses. Prepd is a free meal planner. Ignisia Courses is a free library of interactive courses.',
+    'Ignisia Labs is a small software studio. We make Docket for bookings and client payments, Prepd, a free meal planner, and free courses for solo builders.',
   // Studio contact email. Used in the Contact section, the footer, the Courses
   // page, the Notes page, the FAQ and the legal pages from this one value.
   contact: 'goprepd.official@gmail.com',

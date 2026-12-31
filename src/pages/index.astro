@@ -22,13 +22,47 @@ const faqPage = {
     },
   })),
 };
+
+// Product facts match the visible copy and the FAQ word for word.
+const applications = [
+  {
+    '@type': 'SoftwareApplication',
+    name: products[0].name,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Web',
+    url: products[0].url,
+    description: products[0].summary,
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'USD',
+      lowPrice: '9',
+      highPrice: '70',
+      offerCount: 2,
+      description: '$9 per month or $70 per year, with a 14-day free trial.',
+    },
+  },
+  {
+    '@type': 'SoftwareApplication',
+    name: products[1].name,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Web',
+    url: products[1].url,
+    description: products[1].summary,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      description: 'Free to use with no paywall.',
+    },
+  },
+];
 ---
 
 <BaseLayout
-  title={site.name}
+  title={site.homeTitle}
   description={site.description}
   path="/"
-  structuredData={[faqPage]}
+  structuredData={[...applications, faqPage]}
 >
   <SiteHeader home />
 

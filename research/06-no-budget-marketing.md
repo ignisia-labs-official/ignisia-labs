@@ -249,7 +249,7 @@ We have not run a controlled experiment that proves which channel works best for
 
 ## Templates
 
-All templates are in `public/templates/no-budget-marketing/`. Each one works on its own. Open it, copy it and fill it in for your own app.
+All templates are in `public/courses/no-budget-marketing/templates/`. Each one works on its own. Open it, copy it and fill it in for your own app.
 
 1. **`channel-fit-scorecard.csv`**: score Reddit, Quora, Threads, Pinterest, comparison lists and one extra channel of your choice. It has columns for buyer presence, real questions, rules fit, your staying power, honest examples, total score, links and notes. Use it in Step 2 to pick one main channel.
 2. **`reddit-post-brief.md`**: a fill-in brief for one native Reddit post. It prompts for the factual title, context, useful content, disclosure, limits, question and a rules check. Use it before you post so you do not write an advert by accident.

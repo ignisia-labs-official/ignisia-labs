@@ -344,7 +344,7 @@ These are field lessons, not a substitute for checking each platform's current p
 
 ## Templates
 
-All eight templates are standalone. Open the one you need, copy it and fill it in for your own ad. They live in `public/templates/code-made-video-ads/`.
+All eight templates are standalone. Open the one you need, copy it and fill it in for your own ad. They live in `public/courses/code-made-video-ads/templates/`.
 
 | File | What it is for |
 |---|---|

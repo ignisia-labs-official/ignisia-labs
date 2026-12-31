@@ -846,6 +846,12 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
     'content',
     /.+/,
   );
+  await expect(
+    page.locator('head meta[name="google-site-verification"]'),
+  ).toHaveAttribute(
+    'content',
+    'wi35HdNkTbAKnbXn3YPhPClCXAeUoveByfl23wsBa6k',
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     `${SITE_URL}/`,

@@ -43,8 +43,8 @@ const products = [
   {
     name: 'Docket',
     summary:
-      'Booking and client payments for small businesses. A booking page, a dashboard and a pay-first flow, live at docket.ameeksinghv.workers.dev.',
-    url: 'https://docket.ameeksinghv.workers.dev',
+      'Booking and client payments for small businesses. A booking page, a dashboard and a pay-first flow, live at docket.ignisialabs.workers.dev.',
+    url: 'https://docket.ignisialabs.workers.dev',
   },
   {
     name: 'Prepd',

@@ -6,7 +6,7 @@ Tagline: From the first spark to a finished tool.
 
 Two products are live:
 
-- [Docket](https://docket.ameeksinghv.workers.dev): booking and client payments for small businesses.
+- [Docket](https://docket.ignisialabs.workers.dev): booking and client payments for small businesses.
 - [Prepd](https://go-prepd.vercel.app): a free meal planner with pantry tracking and an offline mode.
 
 The site has a home page, a course library, a notes page and three legal pages:

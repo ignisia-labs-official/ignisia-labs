@@ -1,0 +1,133 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { legal, site } from '../content/site';
+
+const page = legal.terms;
+---
+
+<LegalLayout
+  title={page.title}
+  description={page.description}
+  path={page.path}
+  heading="Terms of Use"
+  intro="These terms explain the rules for using this website. By using the site, you agree to them."
+>
+  <section class="legal-section" data-reveal>
+    <h2>About these terms</h2>
+    <p>
+      Ignisia Labs is a small software studio. These terms cover this website
+      at ignisia-labs.pages.dev only. Docket, Prepd and other websites may have
+      their own terms.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>The site is provided as is</h2>
+    <p>
+      This website is provided on an "as is" and "as available" basis. We work
+      to keep it useful and up to date, but we do not promise that it will
+      always be available, complete, current or free of errors.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Allowed use</h2>
+    <p>
+      You may read this website, share links to it and print pages for your own
+      personal, non-commercial use. You may not:
+    </p>
+    <ul>
+      <li>use the site in a way that breaks the law;</li>
+      <li>
+        try to gain access to systems, areas or data you are not allowed to
+        use;
+      </li>
+      <li>upload or send anything harmful;</li>
+      <li>
+        copy or scrape the site in a way that places an unreasonable load on
+        it; or
+      </li>
+      <li>misrepresent your connection with Ignisia Labs.</li>
+    </ul>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Intellectual property</h2>
+    <p>
+      Unless stated otherwise, Ignisia Labs owns or has permission to use the
+      text, design, layout, graphics, logo and brand names on this website.
+      Docket and Prepd are product names of Ignisia Labs.
+    </p>
+    <p>
+      You may share links to this website and refer to our products by name.
+      You may not copy, republish or sell the content, or use the Ignisia Labs
+      name or logo in a way that suggests we sponsor or approve your product or
+      service, without our written permission.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Product names and links to other sites</h2>
+    <p>
+      Docket is a booking and client payments tool for small businesses. Prepd
+      is a free meal planner. Both are products of Ignisia Labs. This website
+      describes them for general information. Your use of Docket or Prepd is
+      separate from these terms. Prepd is free to use with no paywalls. This
+      website does not state a price for Docket. Product features and
+      availability may change.
+    </p>
+    <p>
+      This website links to Docket, Prepd and other sites we do not control.
+      Those sites have their own terms and privacy policies. We are not
+      responsible for their content, availability, products or practices, and a
+      link is not an endorsement.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>No warranty</h2>
+    <p>
+      To the fullest extent allowed by law, we make no warranties or
+      conditions, express or implied, about the site or its content. This
+      includes accuracy, fitness for a particular purpose and uninterrupted or
+      error-free operation. Some places do not allow certain warranties to be
+      excluded, so parts of this section may not apply to you.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Limitation of liability</h2>
+    <p>
+      To the fullest extent allowed by law, Ignisia Labs is not liable for
+      indirect, incidental, special or consequential loss, or for loss of data,
+      profit or business, that results from using or being unable to use this
+      site or from relying on its content. Nothing in these terms limits
+      liability that cannot be limited or excluded by law, including rights
+      you have under consumer protection laws where you live.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Changes to the site and these terms</h2>
+    <p>
+      We may change the site or these terms at any time. When we change these
+      terms, we will update the effective date at the top. If you keep using
+      the site after a change, you accept the updated terms.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>General</h2>
+    <p>
+      If any part of these terms is found not to be enforceable, the rest still
+      applies. Our failure to enforce a term is not a waiver of it.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Contact</h2>
+    <p>Questions about these terms can go to:</p>
+    <p class="legal-contact">{site.contact}</p>
+    <p>This contact detail is a placeholder until a working inbox is published.</p>
+  </section>
+</LegalLayout>

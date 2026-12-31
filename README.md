@@ -1,6 +1,6 @@
 # Ignisia Labs
 
-The one-page website for Ignisia Labs, a small software studio.
+The website for Ignisia Labs, a small software studio.
 
 Tagline: From the first spark to a finished tool.
 
@@ -9,14 +9,22 @@ Two products are live:
 - [Docket](https://docket.ameeksinghv.workers.dev): booking and client payments for small businesses.
 - [Prepd](https://go-prepd.vercel.app): a free meal planner with pantry tracking and an offline mode.
 
+The site has a home page and three legal pages:
+
+- `/` with Products, What we make, Courses, About, FAQ and Contact sections.
+- `/privacy`: Privacy Policy.
+- `/cookies`: Cookie Policy.
+- `/terms`: Terms of Use.
+
 ## Stack
 
 - Astro 7 with TypeScript, built as a static site with no server adapter.
-- Plain CSS. No UI framework, no client-side JavaScript, no tracking scripts.
+- Plain CSS. No UI framework and no tracking scripts.
 - Manrope variable font, self-hosted from `public/fonts/`. Licensed under the SIL Open Font License 1.1; see `public/fonts/Manrope-LICENSE.txt`.
-- Playwright for a small browser test suite.
+- One small inline script for scroll reveals. It does nothing when `prefers-reduced-motion` is set, and all content stays visible without JavaScript.
+- Playwright for the browser test suite.
 
-`npm run build` writes plain HTML, CSS and static assets to `dist/`. Cloudflare Pages can serve that folder directly.
+`npm run build` writes plain HTML, CSS and static assets to `dist/`. Cloudflare Pages serves that folder directly.
 
 ## Run locally
 
@@ -38,7 +46,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` runs a production build first. Playwright then starts `astro preview` and checks the built page in Chromium at 360, 768 and 1440 px. It checks for console errors, failed requests, horizontal overflow, the page copy, links, metadata and required static files.
+`npm test` runs a production build first. Playwright then starts `astro preview` and checks the home page and all three legal pages in Chromium at 360, 768 and 1440 px. It checks for console errors, failed requests, third-party requests, cookies, horizontal overflow, the header logo and nav, the page copy, FAQ markup, links, metadata, JSON-LD and required static files. It also checks the scroll reveal and the reduced-motion behaviour.
 
 To save full-page screenshots in the git-ignored `screenshots/` folder:
 
@@ -50,10 +58,16 @@ CAPTURE_SCREENSHOTS=1 npm test
 
 All copy that is likely to change is in [`src/content/site.ts`](src/content/site.ts).
 
-- **Contact address:** change the `site.contact` line. It is rendered in the Contact section and the footer from this one value. The current text, `contact@ignisia.labs (placeholder)`, is a placeholder and not a working inbox. It is plain text, not a `mailto:` link.
+- **Contact address:** change the `site.contact` line. It is rendered in the Contact section, the Courses note, the FAQ and the footer from this one value. The current text, `contact@ignisia.labs (placeholder)`, is a placeholder and not a working inbox. It is plain text, not a `mailto:` link.
 - **Products:** edit the `products` list to change a name, description, link or the button target.
-- **Studio URL:** `SITE_URL` is set to `https://ignisia-labs.pages.dev`, the default Cloudflare Pages address for this project name. Change it if the final address is different, then run `npm run build`. Canonical, Open Graph, Twitter, JSON-LD, `robots.txt` and `sitemap.xml` all use this value.
 - **What we make:** edit the `principles` list.
+- **Courses:** edit the `topics` list and the Courses section in `src/pages/index.astro`.
+- **About:** edit the `about` object.
+- **FAQ:** edit the `faq` list. The visible questions and answers and the FAQPage JSON-LD use the same list.
+- **Legal pages:** edit the pages in `src/pages/` and the labels, descriptions, titles and paths in the `legal` object. The effective date is `LEGAL_EFFECTIVE_DATE`.
+- **Studio URL:** `SITE_URL` is set to `https://ignisia-labs.pages.dev`, the live Cloudflare Pages address. Change it if the final address is different, then run `npm run build`. Canonical, Open Graph, Twitter, JSON-LD, `robots.txt` and `sitemap.xml` all use this value.
+
+The legal pages describe this site as it is: a static site on Cloudflare Pages with no accounts, forms, newsletter, analytics, advertising pixels or tracking scripts. Update the policies if those facts change.
 
 ## Brand assets
 
@@ -91,7 +105,7 @@ No environment variables, backend, database or Functions are needed.
    - Node version: 22 (the `.nvmrc` file requests this automatically)
 4. Save and deploy.
 
-Every push to `main` will then produce a new deployment.
+Every push to `main` produces a new deployment. The project is live at https://ignisia-labs.pages.dev.
 
 ### Option B: Upload a build directly
 
@@ -114,12 +128,17 @@ public/
 scripts/
   generate-assets.mjs regenerates icons and the OG image
 src/
-  content/site.ts     copy, links, contact placeholder, site URL
-  layouts/BaseLayout.astro  head tags, metadata, JSON-LD
-  pages/index.astro   the page
+  components/         shared header and footer
+  content/site.ts     copy, links, contact placeholder, site URL, legal metadata
+  layouts/BaseLayout.astro  head tags, metadata, JSON-LD, reveal script
+  layouts/LegalLayout.astro shared layout for legal pages
+  pages/index.astro   the home page
+  pages/privacy.astro Privacy Policy
+  pages/cookies.astro Cookie Policy
+  pages/terms.astro   Terms of Use
   pages/robots.txt.ts
   pages/sitemap.xml.ts
-  styles/global.css   design tokens and responsive styles
+  styles/global.css   design tokens, motion and responsive styles
 tests/
   site.spec.ts        Playwright checks
 ```

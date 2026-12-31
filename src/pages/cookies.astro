@@ -1,0 +1,85 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { legal, site } from '../content/site';
+
+const page = legal.cookies;
+---
+
+<LegalLayout
+  title={page.title}
+  description={page.description}
+  path={page.path}
+  heading="Cookie Policy"
+  intro="This policy explains how this website uses cookies and browser storage, and what our host may process."
+>
+  <section class="legal-section" data-reveal>
+    <h2>The short version</h2>
+    <p>
+      This website sets no cookies. We do not use analytics, advertising
+      pixels, social plugins or tracking scripts. We do not use local storage
+      or session storage. There is no cookie banner because there are no
+      cookies to accept.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>What Cloudflare Pages may process</h2>
+    <p>
+      This website is hosted on Cloudflare Pages. As part of delivering and
+      protecting the site, Cloudflare may process basic technical data in its
+      logs. This can include your IP address, request time, the page you
+      requested and your user agent (browser and device details).
+    </p>
+    <p>
+      Cloudflare uses this data for security, abuse prevention and reliable
+      delivery. This is standard hosting data, not a cookie set by this
+      website. This website does not read or write cookies as part of that
+      process.
+    </p>
+    <p>
+      Cloudflare handles these logs under its own privacy policy and terms.
+      Read the{' '}
+      <a
+        href="https://www.cloudflare.com/privacypolicy/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Cloudflare privacy policy<span class="sr-only">
+          (opens in a new tab)</span
+        ></a
+      >.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Links to other sites</h2>
+    <p>
+      When you follow a link to Docket, Prepd or another site, that site may
+      set cookies or use its own storage. Those sites are not covered by this
+      policy. This website does not set cookies when you click a link.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Your choices</h2>
+    <p>
+      You can block or delete cookies in your browser settings. Blocking
+      cookies will not change how this website works, because this website does
+      not use cookies. Your browser may also let you clear site data.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Changes to this policy</h2>
+    <p>
+      We may update this policy when the site changes. The effective date at
+      the top shows when this version took effect.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Contact</h2>
+    <p>Questions about this policy can go to:</p>
+    <p class="legal-contact">{site.contact}</p>
+    <p>This contact detail is a placeholder until a working inbox is published.</p>
+  </section>
+</LegalLayout>

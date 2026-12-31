@@ -5,25 +5,31 @@ import { site, SITE_URL } from '../content/site';
 interface Props {
   title: string;
   description: string;
+  path?: string;
+  structuredData?: Record<string, unknown>[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, path = '/', structuredData = [] } = Astro.props;
 
-const canonicalUrl = new URL('/', SITE_URL).toString();
+const canonicalUrl = new URL(path, SITE_URL).toString();
+const siteUrl = new URL('/', SITE_URL).toString();
 const ogImageUrl = new URL('/og-image.png', SITE_URL).toString();
 const logoUrl = new URL('/apple-touch-icon.png', SITE_URL).toString();
 
 const organization = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
+  '@id': `${siteUrl}#organization`,
   name: site.name,
-  url: canonicalUrl,
+  url: siteUrl,
   logo: logoUrl,
   description: site.description,
   sameAs: [],
 };
 
-const jsonLd = JSON.stringify(organization).replace(/</g, '\\u003c');
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [organization, ...structuredData],
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -79,5 +85,34 @@ const jsonLd = JSON.stringify(organization).replace(/</g, '\\u003c');
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script is:inline>
+      (() => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (reduce.matches || !('IntersectionObserver' in window)) return;
+
+        const root = document.documentElement;
+        const items = document.querySelectorAll('[data-reveal]');
+        root.classList.add('js-reveal');
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.setAttribute('data-revealed', '');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -6% 0px', threshold: 0.05 },
+        );
+
+        items.forEach((item) => observer.observe(item));
+
+        reduce.addEventListener('change', (event) => {
+          if (!event.matches) return;
+          root.classList.remove('js-reveal');
+          observer.disconnect();
+        });
+      })();
+    </script>
   </body>
 </html>

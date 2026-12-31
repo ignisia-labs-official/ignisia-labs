@@ -1,0 +1,50 @@
+---
+import { legalPages, products, site } from '../content/site';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const [docket, prepd] = products;
+const contactHref = home ? '#contact' : '/#contact';
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <img
+          src="/brand/mark.svg"
+          width="512"
+          height="512"
+          alt="Ignisia Labs mark"
+          loading="lazy"
+          decoding="async"
+        />
+        <p>© 2026 Ignisia Labs</p>
+      </div>
+
+      <nav class="site-footer__links" aria-label="Product links">
+        <a href={docket.url} target="_blank" rel="noopener noreferrer">
+          Docket<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href={prepd.url} target="_blank" rel="noopener noreferrer">
+          Prepd<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <nav class="site-footer__legal" aria-label="Site links">
+        <a href={contactHref}>Contact</a>
+        {
+          legalPages.map((page) => (
+            <a href={page.path}>{page.label}</a>
+          ))
+        }
+      </nav>
+      <p class="site-footer__contact">{site.contact}</p>
+    </div>
+  </div>
+</footer>

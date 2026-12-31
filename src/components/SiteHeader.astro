@@ -1,0 +1,32 @@
+---
+import { navLinks } from '../content/site';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const hrefFor = (hash: string) => (home ? `#${hash}` : `/#${hash}`);
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/" aria-label="Ignisia Labs home">
+      <img
+        src="/brand/logo-full.svg"
+        width="1265"
+        height="254"
+        alt="Ignisia Labs"
+      />
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      {
+        navLinks.map((link) => (
+          <a class="header-link" href={hrefFor(link.hash)}>
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

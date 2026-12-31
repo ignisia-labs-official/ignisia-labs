@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "The one-page site for Ignisia Labs, a small software studio.",
+  "description": "The website for Ignisia Labs, a small software studio.",
   "engines": {
     "node": ">=22.23.4"
   },

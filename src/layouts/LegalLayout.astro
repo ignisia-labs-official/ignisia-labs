@@ -1,0 +1,46 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { LEGAL_EFFECTIVE_DATE } from '../content/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading: string;
+  intro: string;
+  structuredData?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  path,
+  heading,
+  intro,
+  structuredData = [],
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  structuredData={structuredData}
+>
+  <SiteHeader />
+  <main id="main">
+    <article class="legal wrap">
+      <header class="legal__header" data-reveal>
+        <h1 class="legal__title">{heading}</h1>
+        <p class="legal__date">Effective date: {LEGAL_EFFECTIVE_DATE}</p>
+        <p class="legal__intro">{intro}</p>
+      </header>
+      <div class="legal__body">
+        <slot />
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

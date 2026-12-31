@@ -1,0 +1,23 @@
+Service,Plan,Meter,Free allowance (read 2026-12-31),Unit,Overage or next-plan rate (USD),Rate source,Our month 1 use,Our month 6 use,Our month 12 use,Estimated month 12 cost (USD),Notes
+Cloudflare Workers,Free,Requests,100000,per day,Paid plan starts at 5 USD per month minimum,https://developers.cloudflare.com/workers/platform/pricing/,,,,,Replace with your own traffic forecast.
+Cloudflare Workers,Free,CPU time,10,milliseconds per invocation,Paid: 30000000 CPU-ms included then 0.02 per million CPU-ms,https://developers.cloudflare.com/workers/platform/pricing/,,,,,Keep one request well under 10 ms of CPU.
+Cloudflare D1,Workers Free,Rows read,5000000,per day,Paid: first 25 billion rows per month included then 0.001 per million rows,https://developers.cloudflare.com/d1/platform/pricing/,,,,,A full scan counts every row scanned.
+Cloudflare D1,Workers Free,Rows written,100000,per day,Paid: first 50 million rows per month included then 1.00 per million rows,https://developers.cloudflare.com/d1/platform/pricing/,,,,,Indexed columns add writes.
+Cloudflare D1,Workers Free,Storage,5,GB total,Paid: first 5 GB included then 0.75 per GB-month,https://developers.cloudflare.com/d1/platform/pricing/,,,,,Free database size cap is 500 MB each.
+Cloudflare Pages,Free,Static asset requests,Unlimited,requests,Free on every plan,https://developers.cloudflare.com/pages/functions/pricing/,,,,,Static means no Function is invoked.
+Cloudflare Pages,Free,Builds,500,per month,Pro is 25 USD per month for 5000 builds,https://www.cloudflare.com/developer-platform/pages,,,,,One build at a time on Free; 20 minute timeout.
+Cloudflare Pages Functions,Free,Requests,Shared with Workers 100000,per day,Counts toward Workers plan quota,https://developers.cloudflare.com/pages/functions/pricing/,,,,,Do not add this to Workers again. It is the same quota.
+Cloudflare R2,Free,Storage,10,GB-month,Standard 0.0185 per GB-month (new PAYG from 2027-01-01; existing from 2027-03-15),https://developers.cloudflare.com/r2/pricing/,,,,,Was 0.015 per GB-month before the change.
+Cloudflare R2,Free,Class A operations,1000000,per month,Standard 4.50 per million requests,https://developers.cloudflare.com/r2/pricing/,,,,,Writes and list operations.
+Cloudflare R2,Free,Class B operations,10000000,per month,Standard 0.36 per million requests,https://developers.cloudflare.com/r2/pricing/,,,,,Reads.
+Cloudflare R2,All plans,Egress,0,USD,Free,https://developers.cloudflare.com/r2/pricing/,,,,,No egress charge. Check current pricing page.
+Vercel,Hobby,Fast Data Transfer,100,GB per month,Upgrade to Pro at 20 USD per seat per month,https://vercel.com/docs/plans/hobby,,,,,Hobby usage is subject to fair use guidelines.
+Vercel,Hobby,Function Invocations,1000000,per month,Pro is usage-based,https://vercel.com/docs/plans/hobby,,,,,Included once per month.
+Vercel,Hobby,Active CPU,4,CPU-hours per month,Pro is usage-based,https://vercel.com/docs/plans/hobby,,,,,Not the same as wall-clock duration.
+Vercel,Hobby,Provisioned Memory,360,GB-hours per month,Pro is usage-based,https://vercel.com/docs/plans/hobby,,,,,Check Fluid compute usage.
+Vercel,Hobby,CDN Requests,1000000,per month,Pro is usage-based,https://vercel.com/docs/plans/hobby,,,,,Fast Data Transfer is separate.
+GitHub Actions,GitHub Free,Included compute usage,12,USD per month,Usage blocked after included amount if no payment method,https://docs.github.com/en/billing/concepts/product-billing/github-actions,,,,,At 0.006 USD per Linux 2-core minute this is about 2000 minutes.
+GitHub Actions,GitHub Free,Artifact storage,500,MB,0.25 per GB-month beyond allowance,https://docs.github.com/en/billing/concepts/product-billing/github-actions,,,,,Shared with GitHub Packages storage.
+GitHub Actions,GitHub Free,Cache storage,10,GB per repository,0.07 per GB-month beyond allowance,https://docs.github.com/en/billing/concepts/product-billing/github-actions,,,,,Separate from artifact storage.
+YOUR SERVICE,Free,Describe the meter here,,,,,,,,,Add one row for every metered resource.
+TOTAL,,,,,,,,,,=SUM(K2:K22),Check that every service has a current source link.

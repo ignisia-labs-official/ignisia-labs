@@ -1,0 +1,7 @@
+provider,product,official_url,hosted_payment_page,one_time_payments,no_code_option,card_data_on_our_server,webhooks_or_events,no_code_refunds,partial_refunds,fee_percent_as_checked,fixed_fee_as_checked,other_fees_as_checked,checked_on,notes
+Stripe,Checkout (hosted page),https://docs.stripe.com/payments/checkout/how-checkout-works?payment-ui=stripe-hosted,yes,yes,no,no,yes,verify,verify,verify on pricing page,verify on pricing page,verify on pricing page,,Created by your server for a specific booking.
+Stripe,Payment Links,https://docs.stripe.com/payment-links,yes,yes,yes,no,verify,yes,verify,verify on pricing page,verify on pricing page,verify on pricing page,,Stripe says integration effort is 1 out of 5. Links are reusable.
+PayPal,Payment Links and Buttons,https://developer.paypal.com/payment-links-buttons/overview,yes,yes,yes,no,verify,verify,no,verify on pricing page,verify on pricing page,verify on pricing page,,PayPal's overview says Payment Links support one-time payments only.
+PayPal,Guest Checkout (inside PayPal checkout),https://www.paypal.com/us/cshelp/article/how-do-i-accept-cards-with-checkout-using-the-guest-checkout-option--help307,yes,yes,no,no,verify,verify,verify,verify on pricing page,verify on pricing page,verify on pricing page,,PayPal says guest checkout is offered based on risk factors and is not guaranteed for every buyer.
+,Your shortlisted provider,,,,,,,,,,,,,
+,Your second shortlisted provider,,,,,,,,,,,,,

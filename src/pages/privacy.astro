@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { legal, site } from '../content/site';
+import { contactHref, legal, site } from '../content/site';
 
 const page = legal.privacy;
 ---
@@ -35,8 +35,10 @@ const page = legal.privacy;
       sensitive personal information.
     </p>
     <p>
-      The contact address on this website is a placeholder until a working
-      inbox is published.
+      The course pages save your progress and notes in your browser's local
+      storage. That data stays on your device, is not sent to us and is not
+      used to track you. See our <a href="/cookies">Cookie Policy</a> for
+      details.
     </p>
     <p>
       Cloudflare Pages, our hosting provider, may process basic technical data
@@ -163,7 +165,8 @@ const page = legal.privacy;
     <p>
       Questions about this policy or your personal information can go to:
     </p>
-    <p class="legal-contact">{site.contact}</p>
-    <p>This contact detail is a placeholder until a working inbox is published.</p>
+    <p class="legal-contact">
+      <a href={contactHref}>{site.contact}</a>
+    </p>
   </section>
 </LegalLayout>

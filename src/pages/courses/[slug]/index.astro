@@ -1,0 +1,341 @@
+---
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { marked } from 'marked';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SiteFooter from '../../../components/SiteFooter.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import { courses, courseUnits, type Course, type Lesson } from '../../../lib/courses';
+import '../../../styles/courses.css';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { slug: course.slug }, props: { course } }));
+}
+
+interface Props {
+  course: Course;
+}
+const { course } = Astro.props;
+const units = courseUnits(course);
+const readingMinutes = course.modules.reduce((sum, m) => sum + m.lessons.reduce((s, l) => s + l.minutes, 0), 0);
+const rubricPoints = course.finalProject.rubric.reduce((sum, r) => sum + r.points, 0);
+
+function md(text: string): string {
+  return marked.parse(text, { async: false, gfm: true, breaks: false }) as string;
+}
+function inline(text: string): string {
+  return md(text).replace(/^<p>|<\/p>\s*$/g, '');
+}
+
+// Build a map of source tag -> URL from the research note's Sources section at build time.
+// Source tags in lessons stay honest and become clickable for learners on the static site.
+type SourceRef = { tag: string; url: string };
+const sourceMap = new Map<string, SourceRef>();
+const researchFile = join(process.cwd(), course.research.path);
+if (existsSync(researchFile)) {
+  const note = readFileSync(researchFile, 'utf8');
+  const parts = note.split(/^##\s+Sources\s*$/m);
+  const sourcesSection = parts.length > 1 ? parts[parts.length - 1] : note;
+  const sourceRe = /^\s*(?:[-*]\s*)?\*{0,2}\[S(\d+)\]\*{0,2}[^\n]*?(https?:\/\/[^\s)\]>"']+)/gm;
+  let match: RegExpExecArray | null;
+  while ((match = sourceRe.exec(sourcesSection)) !== null) {
+    const tag = `S${match[1]}`;
+    const url = match[2].replace(/[.,;:]+$/, '');
+    if (!sourceMap.has(tag)) sourceMap.set(tag, { tag, url });
+  }
+}
+function lessonSources(lesson: Lesson): { tag: string; url: string }[] {
+  const text = `${lesson.body}\n${lesson.do}\n${lesson.code?.source || ''}`;
+  const tags = Array.from(new Set(Array.from(text.matchAll(/\[S(\d+)\]/g), (m) => `S${m[1]}`)));
+  return tags.map((tag) => sourceMap.get(tag)).filter((s): s is SourceRef => Boolean(s));
+}
+const basePath = `/courses/${course.slug}/`;
+---
+
+<BaseLayout
+  title={`${course.title} | Courses | Ignisia Labs`}
+  description={course.promise}
+  path={basePath}
+>
+  <SiteHeader current="courses" />
+  <main id="main">
+    <div class="course-scope">
+      <div data-course-page data-course-slug={course.slug} data-total={units}>
+        <header class="course-head">
+          <div class="shell">
+            <p class="breadcrumb"><a href="/courses">All courses</a> <span aria-hidden="true">/</span> Course {String(course.number).padStart(2, '0')}</p>
+            <div class="course-head-grid">
+              <div>
+                <p class="eyebrow">Course {String(course.number).padStart(2, '0')}</p>
+                <h1>{course.title}</h1>
+                <p class="promise">{course.promise}</p>
+                <div class="course-meta-row">
+                  <span class="pill flame">Time needed: {course.time}</span>
+                  <span class="pill">{course.modules.length} modules</span>
+                  <span class="pill">{course.modules.reduce((n, m) => n + m.lessons.length, 0)} lessons</span>
+                  <span class="pill">{Math.round(readingMinutes)} min reading</span>
+                  <span class="pill">{course.templates.length} templates</span>
+                </div>
+                <div class="course-compact">
+                  <a class="anchor-btn" href="#final-project">Go to final project</a>
+                  <a class="anchor-btn" href="#templates">Get templates</a>
+                  <a class="anchor-btn" href="#glossary">Glossary</a>
+                </div>
+              </div>
+              <aside class="course-side" aria-label="Your progress">
+                <h2>Your progress</h2>
+                <p>Saved in this browser only. No account. Clear it any time.</p>
+                <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-course-progressbar>
+                  <div class="progress-fill" data-course-fill></div>
+                </div>
+                <p class="progress-label" data-course-progress-label>0 of {units} steps done</p>
+                <button class="button ghost small" type="button" data-reset-course={course.slug}>Clear my progress</button>
+              </aside>
+            </div>
+          </div>
+        </header>
+
+        <div class="shell course-layout">
+          <nav class="course-toc" aria-label="Course contents">
+            <h2>On this page</h2>
+            <ol>
+              {course.modules.map((mod) => (
+                <li><a href={`#${mod.id}`} data-toc-link={mod.id}>{mod.title}</a></li>
+              ))}
+            </ol>
+            <div class="toc-extra">
+              <a href="#final-project">Final project and rubric</a>
+              <a href="#templates">Downloadable templates</a>
+              <a href="#recap">Recap</a>
+              <a href="#glossary">Glossary</a>
+              <a href="#next">What to learn next</a>
+              <a href="#sources">Research and sources</a>
+            </div>
+          </nav>
+
+          <div class="course-body">
+            <div class="course-intro">
+              <section class="card" aria-labelledby="who-for">
+                <h2 id="who-for">Who this is for</h2>
+                <p>{course.audience}</p>
+                <p class="footnote">Time needed ({course.time}) covers the lessons, the exercises and the final project. Reading alone takes about {Math.round(readingMinutes)} minutes.</p>
+              </section>
+              <section class="card" aria-labelledby="outcomes">
+                <h2 id="outcomes">What you will be able to do</h2>
+                <ul class="outcome-list">
+                  {course.outcomes.map((outcome) => <li>{outcome}</li>)}
+                </ul>
+                <p class="footnote">Tags like <code>[S1]</code> link to the source for that claim. Each lesson lists its sources, and the full numbered list is in the research note.</p>
+              </section>
+              <section class="card" aria-labelledby="borrowed" style="grid-column: 1 / -1;">
+                <h2 id="borrowed">What we borrowed from great courses</h2>
+                <ul class="borrowed">
+                  {course.borrowed.map((b) => <li><strong>{b.name}:</strong> {b.pattern}</li>)}
+                </ul>
+              </section>
+            </div>
+
+            {course.modules.map((mod, index) => (
+              <section class="module" id={mod.id} data-module={mod.id} aria-labelledby={`${mod.id}-title`}>
+                <div class="module-head">
+                  <span class="module-num" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h2 id={`${mod.id}-title`}>{mod.title}</h2>
+                    <p>{mod.summary} About {mod.minutes} minutes.</p>
+                  </div>
+                </div>
+
+                {mod.lessons.map((lesson, li) => {
+                  const srcs = lessonSources(lesson);
+                  return (
+                    <article class="lesson" id={lesson.id} aria-labelledby={`${lesson.id}-title`}>
+                      <div class="lesson-head">
+                        <h3 id={`${lesson.id}-title`}>{index + 1}.{li + 1} {lesson.title}</h3>
+                        <span class="lesson-time">{lesson.minutes} min read</span>
+                      </div>
+                      <div class="lesson-body" set:html={md(lesson.body)} />
+                      {lesson.code && (
+                        <div class="code-block">
+                          <div class="code-bar">
+                            <span>{lesson.code.label} · {lesson.code.language}</span>
+                            <button class="copy-btn" type="button" data-copy={`code-${lesson.id}`} aria-label={`Copy code sample: ${lesson.code.label}`}>Copy code</button>
+                          </div>
+                          <pre tabindex="0"><code id={`code-${lesson.id}`}>{lesson.code.source}</code></pre>
+                        </div>
+                      )}
+                      <div class="do-this">
+                        <span class="label">Do this</span>
+                        <div class="do-copy" set:html={md(lesson.do)} />
+                      </div>
+                      {srcs.length > 0 && (
+                        <p class="lesson-sources">
+                          <span>Sources for this lesson:</span>
+                          {srcs.map((s) => (
+                            <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Source ${s.tag} for this lesson (opens in a new tab)`}>{s.tag}</a>
+                          ))}
+                          <a class="research-link" href={`${basePath}research/#sources-list`}>Read what each source supports</a>
+                        </p>
+                      )}
+                      <label class="lesson-done">
+                        <input type="checkbox" data-lesson={lesson.id} />
+                        <span>Mark lesson done</span>
+                      </label>
+                    </article>
+                  );
+                })}
+
+                <section class="block-card quiz-card" data-quiz-module={mod.id} aria-labelledby={`${mod.id}-quiz-title`}>
+                  <span class="block-kicker">Check your understanding</span>
+                  <h3 id={`${mod.id}-quiz-title`}>Quiz: {mod.title}</h3>
+                  <p>Pick one answer per question, then check. Wrong answers show the right one and explain why.</p>
+                  {mod.quiz.map((q, qi) => (
+                    <div class="quiz-question" data-question data-answer={q.answer}>
+                      <fieldset>
+                        <legend>{qi + 1}. {q.question}</legend>
+                        {q.options.map((opt, oi) => (
+                          <label class="quiz-option">
+                            <input type="radio" name={`quiz-${mod.id}-${qi}`} value={oi} />
+                            <span class="option-text">{opt}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                      <p class="quiz-feedback" data-q-feedback role="status" aria-live="polite"></p>
+                      <div class="quiz-explain" data-q-explain hidden set:html={md(`**Why:** ${q.explain}`)} />
+                    </div>
+                  ))}
+                  <div class="quiz-actions">
+                    <button class="button small" type="button" data-quiz-check>Check answers</button>
+                    <button class="button small ghost" type="button" data-quiz-reset>Try again</button>
+                    <span class="quiz-status" data-quiz-status role="status" aria-live="polite"></span>
+                  </div>
+                </section>
+
+                <section class="block-card" data-exercise={mod.exercise.id} aria-labelledby={`${mod.exercise.id}-title`}>
+                  <span class="block-kicker">Hands-on exercise</span>
+                  <h3 id={`${mod.exercise.id}-title`}>{mod.exercise.title}</h3>
+                  <p>{mod.exercise.intro}</p>
+                  <div class="checklist">
+                    {mod.exercise.items.map((item, ei) => (
+                      <label class="check-item">
+                        <input type="checkbox" data-exercise-key={`${mod.exercise.id}:${ei}`} />
+                        <span>{item}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {mod.exercise.note && (
+                    <div class="exercise-note">
+                      <label for={`note-${mod.exercise.id}`}>{mod.exercise.note}</label>
+                      <textarea id={`note-${mod.exercise.id}`} data-note-key={`${mod.id}:note`} placeholder="Type your notes here. They stay in this browser."></textarea>
+                      <p class="saved-note" data-saved-note aria-live="polite"></p>
+                    </div>
+                  )}
+                </section>
+              </section>
+            ))}
+
+            <section class="block-card final-project" id="final-project" aria-labelledby="final-title">
+              <span class="block-kicker">Final project</span>
+              <h2 id="final-title" style="font-size:1.7rem;">{course.finalProject.title}</h2>
+              <div class="brief" set:html={md(course.finalProject.brief)} />
+              <h3>Steps</h3>
+              <ol>
+                {course.finalProject.steps.map((step) => <li set:html={inline(step)} />)}
+              </ol>
+              <h3>What to hand in</h3>
+              <ul>
+                {course.finalProject.deliverables.map((d) => <li set:html={inline(d)} />)}
+              </ul>
+              <h3>Rubric: score your own work</h3>
+              <p>Tick each row when your work meets the description. This is a self-check, not a grade from us. Aim for {Math.ceil(rubricPoints * 0.8)} of {rubricPoints} points before you call it done.</p>
+              <div class="table-wrap" tabindex="0" role="region" aria-label="Final project rubric table">
+                <table class="rubric">
+                  <thead>
+                    <tr><th scope="col"><span class="sr-only">Done</span><span aria-hidden="true">✓</span></th><th scope="col">Criterion</th><th scope="col">What good looks like</th><th scope="col">Points</th></tr>
+                  </thead>
+                  <tbody>
+                    {course.finalProject.rubric.map((row, ri) => (
+                      <tr>
+                        <td><input type="checkbox" data-rubric-key={`r${ri}`} data-points={row.points} aria-label={`Mark rubric row done: ${row.criterion}`} /></td>
+                        <td><strong>{row.criterion}</strong></td>
+                        <td class="rubric-detail">{row.looksLike}</td>
+                        <td>{row.points}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="rubric-total" data-rubric-total>Self-score: 0 points of {rubricPoints}</p>
+            </section>
+
+            <section class="block-card" id="templates" aria-labelledby="templates-title" style="margin-top:2rem;">
+              <span class="block-kicker">Take these with you</span>
+              <h2 id="templates-title" style="font-size:1.5rem;">Downloadable templates</h2>
+              <p>Every template works on its own. Open it, copy it and fill it in for your own product. Files are plain text, Markdown, CSV or JSON. Nothing to sign up for.</p>
+              <ul class="templates-list">
+                {course.templates.map((t) => (
+                  <li>
+                    <a class="template-item" href={t.path} download>
+                      <span><strong>{t.name}</strong><span>{t.description}</span></span>
+                      <span class="dl">Download <span aria-hidden="true">↓</span></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p class="footnote">Templates are served from this site under <code>/courses/{course.slug}/templates/</code>. The research note links them too.</p>
+            </section>
+
+            <section class="module" id="recap" aria-labelledby="recap-title" style="margin-top:2.6rem;">
+              <div class="module-head">
+                <span class="module-num" aria-hidden="true">✓</span>
+                <div><h2 id="recap-title">Recap</h2><p>The whole course in a few lines.</p></div>
+              </div>
+              <ul class="recap-list">
+                {course.recap.map((item) => <li set:html={inline(item)} />)}
+              </ul>
+            </section>
+
+            <section class="module" id="glossary" aria-labelledby="glossary-title">
+              <div class="module-head">
+                <span class="module-num" aria-hidden="true">Aa</span>
+                <div><h2 id="glossary-title">Glossary</h2><p>Plain-language definitions for the terms used in this course.</p></div>
+              </div>
+              <dl class="glossary">
+                {course.glossary.map((g) => (
+                  <>
+                    <dt>{g.term}</dt>
+                    <dd>{g.definition}</dd>
+                  </>
+                ))}
+              </dl>
+            </section>
+
+            <section class="module" id="next" aria-labelledby="next-title">
+              <div class="module-head">
+                <span class="module-num" aria-hidden="true">→</span>
+                <div><h2 id="next-title">What to learn next</h2><p>Where to go after you finish the final project.</p></div>
+              </div>
+              <ul class="next-list">
+                {course.next.map((item) => <li set:html={inline(item)} />)}
+              </ul>
+            </section>
+
+            <section class="block-card" id="sources" aria-labelledby="sources-title" style="margin-top:1rem;">
+              <span class="block-kicker">Evidence</span>
+              <h2 id="sources-title" style="font-size:1.4rem;">Research and sources</h2>
+              <p>This course is built from a public research note with {course.research.sources} numbered sources. Each entry lists the organisation, title, link, what it supports and the date it was read. Claims that could not be sourced are labelled as field experience.</p>
+              <p><a class="button secondary small" href={`${basePath}research/`}>Read the research note and all sources</a></p>
+              <p class="footnote">Research read on 2026-12-31. Check primary sources before you rely on a price, limit or policy for a live product. The Markdown file is kept in the repository at <code>{course.research.path}</code>.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div id="copy-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </main>
+  <SiteFooter />
+  <script is:inline>
+    // Progress is stored only in this browser. No network calls.
+    window.IGNISIA_STORAGE_PREFIX = 'ignisia-progress:';
+  </script>
+</BaseLayout>
+<script src="../../../scripts/course.ts"></script>

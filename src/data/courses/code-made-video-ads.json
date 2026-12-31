@@ -1,0 +1,566 @@
+{
+  "slug": "code-made-video-ads",
+  "number": 7,
+  "title": "Short video ads made with code",
+  "promise": "Build 9:16 ads from real footage, a neural voice and captions, and score every one before posting.",
+  "audience": "Solo founders and small teams who need short vertical video ads but have no production crew or budget. You do not need video editing experience. You need a phone or screen recorder, a computer, and one product or service you can show honestly. Plan for 4 to 6 hours in total: about 75 to 80 minutes of reading, 60 to 90 minutes of exercises, 2 to 3 hours for the final ad, plus an optional 48-hour wait before you log results.",
+  "time": "4 to 6 hours",
+  "outcomes": [
+    "Write a 20 to 30 second ad with one idea, one call to action and four clear beats: hook, proof, demo and action.",
+    "Generate a neural voice with a local no-key tool, write matching WebVTT captions and disclose the synthetic voice where viewers will see it.",
+    "Keep a rights log for every clip, track, font and voice before editing, and check the rules for using each one.",
+    "Use code to build a 1080 by 1920 video with burned captions and a clean audio mix, then confirm the exported file with a probe command.",
+    "Score an ad with a 12-row rubric before posting, then record real results and change one thing for the next ad."
+  ],
+  "borrowed": [
+    {
+      "name": "Google Ads Help",
+      "pattern": "The ABCD check for video ads (Attention, Branding, Connection, Direction) is built into the planning lesson and the scorecard."
+    },
+    {
+      "name": "HubSpot Academy",
+      "pattern": "A practical campaign playbook with a short brief, a checklist and a calendar-style log that a learner fills in for their own product."
+    },
+    {
+      "name": "Coursera",
+      "pattern": "A project-based final task with a clear deliverable and a self-review rubric that describes what good work looks like."
+    },
+    {
+      "name": "Figma",
+      "pattern": "Learn by making a real artefact in short steps, with a finished file you can show and reuse, not just notes to read."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Plan one ad with one job",
+      "summary": "Choose one viewer and one action, design for the tall 9:16 frame, and write a short script with four beats.",
+      "minutes": 34,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "One ad, one idea, one action",
+          "minutes": 6,
+          "body": "An ad has room for one promise and one next step. Google's ABCD guidance names four jobs: **Attention** (hook and keep attention), **Branding** (show the brand early and throughout), **Connection** (help people think or feel something) and **Direction** (ask for one clear action) [S12]. Google's creative guidance for YouTube says to capture attention in the first 5 seconds, include a voice-over (a spoken narration laid over the video), show the product early and state a clear benefit [S13]. Treat these as design prompts, not guarantees.\n\nWrite the idea as one sentence before you write the script: \"Show [person] how [product] does [one job] so they can [one result].\" If the sentence needs the word \"and\" three times, split it into two ads.\n\nFor Prepd, our free meal-planning web app that works offline, one honest idea is: \"Show a busy person how to plan a week of meals on their phone, even with no signal.\" That idea can be shown in one demo. It does not need an actor or a claim like \"the best meal planner\". This example is our field experience, not a measured result.\n\nA clear ad for the wrong offer still fails. Start with the job your viewer already wants, then show that job in a way a stranger can repeat after one viewing.",
+          "code": {
+            "language": "markdown",
+            "label": "One-sentence ad idea",
+            "source": "# One-sentence ad idea\n\nShow [a busy person who plans meals on their phone]\nhow [Prepd] does [plan a week of meals offline]\nso they can [decide what to eat without a signal].\n\nOne call to action: Try it free, no account needed.\nProof I can show: one real screen recording of an offline edit and sync."
+          },
+          "do": "Write your one-sentence idea in the form above. Name the viewer, the one job and the one result. If you need a second sentence, cut the idea down until one sentence is enough."
+        },
+        {
+          "id": "m1l2",
+          "title": "Design for the tall 9:16 frame",
+          "minutes": 7,
+          "body": "A 9:16 frame has 9 units of width for every 16 units of height. The common full high definition (full HD) size is 1080 by 1920 pixels. That tall canvas fills a phone screen, but the platform interface covers parts of it.\n\nOfficial guidance agrees on vertical video, yet the limits differ. TikTok in-feed ads (non-Spark) recommend 9:16 at 540 by 960 pixels or more, with files up to 500 megabytes (MB) and a bitrate (the amount of data used per second of video) of 516 kilobits per second (kbps) or more [S6]. TikTok lists several accepted file formats, including the common MPEG-4 Part 14 (MP4) format [S6]. YouTube Shorts accepts square or vertical uploads up to 3 minutes [S4]. Instagram Reels accepts an aspect ratio from 1.91:1 to 9:16, with at least 30 frames per second (fps) and 720 pixels [S8].\n\nMeta says to keep the top, bottom and side edges free of key text, logos and creative elements. If a Reels ad includes a disclaimer, keep the bottom 40 percent free of text, logos and other key elements [S7]. TikTok says its safe zone depends on the video size, caption length and format, and it publishes safe-zone files to download [S6].\n\nOur field experience gives one working default for a 1080 by 1920 frame: keep critical text in the middle 70 percent of the height, and keep the bottom 25 to 30 percent clear of anything a viewer must read. This is a design default, not a platform rule. Check the real preview on a phone before you post.",
+          "code": {
+            "language": "bash",
+            "label": "Check a clip's size and frame rate",
+            "source": "# Read width, height, frame rate and duration for the first video stream with ffprobe (the companion tool that reports a media file's size, frame rate, codecs and duration).\nffprobe -v error -select_streams v:0 \\\n  -show_entries stream=width,height,r_frame_rate:format=duration \\\n  -of default=noprint_wrappers=1 clips/clip_01.mp4"
+          },
+          "do": "Open a photo of a phone screen or a real platform preview. Draw two horizontal lines: one near the top and one across the bottom third. Mark where the platform buttons sit. That middle band is where your hook, product and captions must live."
+        },
+        {
+          "id": "m1l3",
+          "title": "Script the hook, proof, demo and action",
+          "minutes": 6,
+          "body": "A 20 to 30 second ad is long enough for four beats:\n\n1. **Hook (0 to 3 seconds):** name a problem the viewer recognises, or show the result first. Google's guidance says to capture attention in the first 5 seconds [S13].\n2. **Proof (3 to 8 seconds):** show the real product or the real outcome. Do not claim a result you cannot show or support.\n3. **Demo (8 to 20 seconds):** show one task in steps. Keep the brand visible early and throughout, as the ABCD guidance recommends [S12].\n4. **Call to action (last 3 to 5 seconds):** ask for one thing. \"Try it free, no account needed\" is a call to action. \"Learn more about our journey\" is not.\n\nRead the script aloud with a stopwatch. If a sentence is hard to say in one breath, shorten it. Write the captions from the same script so the voice and the on-screen words match.\n\nOur field experience: the first line decides whether anyone watches the rest. Write five hooks, read them aloud, and keep the one a stranger understands fastest. A hook such as \"Still planning every meal by hand?\" names the problem in six words.",
+          "code": {
+            "language": "markdown",
+            "label": "A 20-second script skeleton",
+            "source": "| Time | Beat | Spoken line | On-screen text | Shot |\n|---|---|---|---|---|\n| 0.0 to 2.5 | Hook | Still planning every meal by hand? | Still planning every meal by hand? | Phone screen, meal list |\n| 2.5 to 6.0 | Proof | Plan the week in one screen. | One week. One screen. | Product name and weekly plan |\n| 6.0 to 16.0 | Demo | Add a meal, switch on airplane mode, add one more. It still works. | Add a meal. No signal. Still saved. | Real screen recording |\n| 16.0 to 20.0 | Action | Try Prepd free. No account needed. | Try it free. No account needed. | Synced plan and web address |"
+          },
+          "do": "Write a 20-second script with the four beats. Put a rough time beside each line. Read it aloud with a stopwatch and cut any sentence you cannot say in one breath."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which line is the strongest call to action for a short ad?",
+          "options": [
+            "Learn more about our journey.",
+            "We think we are the best meal planner.",
+            "Try it free. No account needed.",
+            "Follow for more updates."
+          ],
+          "answer": 2,
+          "explain": "A call to action asks for one specific next step that a viewer can take now. \"Try it free. No account needed.\" tells the viewer what to do and what to expect [S12]. The other lines are vague or make an unsupported claim."
+        },
+        {
+          "question": "A viewer watches your ad with the sound muted. What should still carry the full message?",
+          "options": [
+            "On-screen captions, real product footage and a visible call to action",
+            "Background music and a logo animation only",
+            "A spoken voice track only",
+            "A long description under the post"
+          ],
+          "answer": 0,
+          "explain": "Many viewers meet an ad with the sound off. Web Content Accessibility Guidelines success criterion 1.2.2 requires captions for prerecorded audio in synchronized media, except in a few cases [S11]. Captions, real footage and a visible action make the message clear without sound."
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Draft a 20-second ad on one page",
+        "intro": "Use hook-script-worksheet.md and ad-brief-template.md if you want a ready-made layout. Keep the first draft short enough to read aloud in one sitting.",
+        "items": [
+          "I named one viewer and wrote one sentence in the form: Show [person] how [product] does [one job] so they can [one result].",
+          "I wrote four beats with rough times: hook, proof, demo and one call to action.",
+          "I read the script aloud with a stopwatch and cut any sentence that does not fit in one breath.",
+          "I marked what the viewer will see and read at each beat, so the ad still works with the sound off."
+        ],
+        "note": "Paste your script, or write your hook and call to action here."
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Record real footage and build a clean voice",
+      "summary": "Capture footage you can legally use, generate a neural voice and disclose it, and write captions that match every word.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Use real footage you have the right to use",
+          "minutes": 6,
+          "body": "Real footage shows the product as it is. Record the screen or the person using it. Use your own recordings, or footage with a clear licence that covers commercial use, social posts and edits.\n\nYouTube's Shorts upload page warns that using copyright-protected material can lead to a Content ID claim (YouTube's automated matching system for copyrighted audio or video), removal, or a copyright strike (a penalty that can remove a video or restrict the account) if a rights owner sends a valid takedown notice [S4]. Our own rule is simpler than any one platform's rule: if you cannot name the source and the licence of a clip, music track or voice, do not use it in an ad. This is our field experience, not a legal standard. When in doubt, record it yourself or get written permission.\n\nFor screen recordings, hide private data. Use a demo account or seed data. Show one task from start to finish. For Prepd, a short, real sequence of a person adding a meal offline and then seeing it sync is stronger proof than a slow pan across a logo. Do not stage a result you cannot reproduce.\n\nKeep a rights log from the first recording day in a spreadsheet or a comma-separated values (CSV) file. Write the file name, where it came from, the licence or permission, and the date.",
+          "code": {
+            "language": "csv",
+            "label": "Shot list and rights rows",
+            "source": "shot_id,start,end,visual,source_file,licence_or_permission,safe_zone_note\n1,0.0,2.5,Hands and phone showing a paper meal list,clips/hook_phone.mp4,Recorded by us on our phone; people not identifiable,Hook text in upper middle band\n2,2.5,6.0,Weekly meal plan on screen with product name,clips/week_plan.mp4,Recorded by us; demo account only,Keep product name below top 15 percent\n3,6.0,16.0,Add meal offline then reconnect,clips/offline_sync.mp4,Recorded by us; no real user data,Captions at MarginV 90"
+          },
+          "do": "List the 4 to 6 shots your script needs. For each shot, write the visual, where it will come from and the licence or permission. If the rights field is blank, plan to record that shot yourself or cut it."
+        },
+        {
+          "id": "m2l2",
+          "title": "Generate a neural voice and disclose it",
+          "minutes": 7,
+          "body": "A neural voice is synthetic speech generated by a trained machine learning model. Google Cloud Text-to-Speech describes its output as natural-sounding, synthetic human speech and lets you choose different voices and adjust speaking rate, pitch, volume and sample rate [S18]. Microsoft's documentation covers prebuilt neural voices and custom neural voices, and says customers must get sufficient consent from voice talent to create a custom voice [S17].\n\nDisclosure matters. Microsoft's transparency note says it requires customers to disclose the synthetic nature of text-to-speech voices to users, asks for editorial control over what a synthetic voice says, and warns that synthetic voices can make false or misleading content more convincing [S17]. Platforms also have rules about artificial intelligence (AI) content:\n\n- **YouTube** requires creators to disclose realistic AI-generated or altered content through the \"AI use\" setting during upload. A label can appear in the expanded description or on the player [S14].\n- **TikTok** requires labels on all AI-generated content that contains realistic images, audio and video. It offers a creator label, may add an automatic label, and uses Coalition for Content Provenance and Authenticity (C2PA) Content Credentials to recognise some AI content [S15].\n- **Meta** automatically applies an \"AI info\" label to ads made or significantly edited with some Meta generative AI tools, or when it detects third-party tools through signals such as C2PA. The label appears under \"About this ad\" [S16].\n\nIf your provider supports Speech Synthesis Markup Language (SSML), use it to slow a line or add a short pause, as the markup sample shows [S18].\n\nFor this course, use a prebuilt voice. Do not clone a real person's voice without written permission. Add a plain line in the caption or on screen: \"Voice: synthetic narration.\" Check your provider's terms before you publish.\n\n**Where to get the voice without a paid plan.** Piper is a free, open-source neural text-to-speech engine that runs on your own computer after a one-time download [S19]. It needs Python 3.9 or newer, with ready-made packages for Windows, macOS and Linux [S23]. It needs no account, application programming interface (API) key, card or paid plan. From a terminal:\n\n```bash\npython -m venv .venv\n# Windows: .venv\\Scripts\\activate\n# macOS or Linux: source .venv/bin/activate\npython -m pip install piper-tts\npython -m piper_tts.download_voices en_US-kathleen-medium\npython -m piper_tts -m en_US-kathleen-medium -f voice.wav -- \"Plan the week in one screen. Works without a signal.\"\n```\n\nOn macOS or Linux, use python3 if python is not found. The voice files download once; after that, synthesis runs offline [S19][S20]. The example uses en_US-kathleen-medium, a voice on Piper's commercial-use list. The engine licence is GPL-3.0-or-later, and each voice model has its own licence in its MODEL_CARD, so read that card and the commercial-use list before you publish an ad [S19][S21][S22]. If you already use a hosted voice tool, you may use its prebuilt voice instead; the rest of the course is the same.",
+          "code": {
+            "language": "xml",
+            "label": "SSML pause and rate example",
+            "source": "<!-- Speech Synthesis Markup Language (SSML): slow the line slightly and add a short pause. -->\n<speak>\n  <prosody rate=\"95%\">\n    Plan the week in <break time=\"250ms\"/> one screen.\n  </prosody>\n</speak>"
+          },
+          "do": "Generate your script with one prebuilt neural voice, using the local Piper route above or a hosted voice you already use. Save the exact script text, voice name, provider and voice licence. Listen from start to finish, fix any mispronounced product name, and add the line \"Voice: synthetic narration.\" to your caption draft."
+        },
+        {
+          "id": "m2l3",
+          "title": "Write captions that work with sound off",
+          "minutes": 6,
+          "body": "Captions are part of the ad, not an extra. Web Content Accessibility Guidelines (WCAG) success criterion 1.2.2 says captions must be provided for all prerecorded audio in synchronized media, except in a few cases. The World Wide Web Consortium (W3C) explains that captions include dialogue and also identify speakers and meaningful sounds [S11]. Captions help people who are deaf or hard of hearing, and they make the message readable when a phone is muted.\n\nWebVTT (Web Video Text Tracks Format) is a plain-text caption format. The W3C specification says a WebVTT file uses UTF-8 (a standard way to store text) character encoding, has the media type text/vtt and begins with the string WEBVTT. Each cue has a start time, an arrow and an end time, and cue end times must be later than start times [S9]. Mozilla Developer Network (MDN) describes how browsers attach WebVTT tracks to video with the track element or the WebVTT application programming interface (API) [S10].\n\nFor a 9:16 ad, plan to burn the captions into the video, because many social players do not give viewers a caption switch. Keep each cue to one short line, or two very short lines. Use large text, strong contrast and a solid or semi-opaque background plate. Place captions inside the safe zone. Meta says that if a Reels ad includes a disclaimer, keep the bottom 40 percent free of text, logos and other key elements [S7].\n\nCaptions are also a proofreading tool. If the voice says \"thirty days\" and the caption says \"thirty days\", the viewer sees the same claim twice. If the caption is wrong, the ad is wrong.",
+          "code": {
+            "language": "text",
+            "label": "A WebVTT caption file",
+            "source": "WEBVTT\n\n00:00.000 --> 00:02.400\nStill planning every meal by hand?\n\n00:02.400 --> 00:06.000\nPlan the week in one screen.\n\n00:06.000 --> 00:09.500\nWorks without a signal."
+          },
+          "do": "Write a WebVTT file for your 20-second script with 5 to 7 short cues. Read each cue against your voice track and check three things: the words match, the timing sits inside the spoken phrase, and no cue needs more than two short lines."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which use of a neural voice is safe and honest for a product ad?",
+          "options": [
+            "Clone a famous actor's voice because it sounds more professional.",
+            "Hide the synthetic voice so viewers think a real customer is speaking.",
+            "Make a synthetic voice say a real person endorsed your product.",
+            "Use a prebuilt voice, add \"Voice: synthetic narration.\" to the post, and use the platform's AI label where it applies."
+          ],
+          "answer": 3,
+          "explain": "Microsoft's transparency note requires customers to disclose the synthetic nature of text-to-speech voices to users and to keep editorial control [S17]. YouTube, TikTok and Meta also have AI disclosure or labelling rules [S14][S15][S16]. A prebuilt voice with a clear line and the correct platform label is the honest path."
+        },
+        {
+          "question": "Which caption file follows the WebVTT rules described in the course?",
+          "options": [
+            "A file that starts with WEBVTT, uses UTF-8, and gives each cue a start time, an arrow and a later end time.",
+            "A plain text file that starts with the first spoken line and has no timings.",
+            "A file where every cue ends at the same time it starts.",
+            "A file that ends with WEBVTT and lists captions in reverse order."
+          ],
+          "answer": 0,
+          "explain": "The W3C WebVTT specification requires a file to begin with WEBVTT, uses UTF-8 and the text/vtt MIME type, and gives each cue a start time, an arrow and an end time that is later than the start [S9]. Captions also need to match the spoken words and include meaningful sounds [S11]."
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Clear your footage and test your voice",
+        "intro": "Use voice-and-rights-checklist.md and caption-style-spec.md. Do this before you edit, so no uncleared clip or bad voice take reaches the final file.",
+        "items": [
+          "Every planned shot has a source and a licence or permission written in my rights log.",
+          "My screen recordings use demo data only, with no real customer names, email addresses, card numbers or private messages.",
+          "I generated the full script with one prebuilt neural voice (Piper or a hosted voice), checked the whole take, and saved the voice name, licence and script text.",
+          "My post or on-screen text includes \"Voice: synthetic narration.\" and I know which platform AI label applies."
+        ],
+        "note": "List your shots and rights here, or write the voice name and the disclosure line you will use."
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Build the ad with code",
+      "summary": "Conform every clip to 1080 by 1920, burn captions in the safe zone, then mix, normalise and export an MP4 you can check.",
+      "minutes": 38,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "Conform clips to 1080 by 1920",
+          "minutes": 7,
+          "body": "FFmpeg is a free command-line tool that reads video and audio, applies filters and writes a new file [S1]. \"Made with code\" does not mean \"made without judgement\". FFmpeg will do exactly what the command says, including cutting the product out of frame. Build in small passes and check each one.\n\nFirst, conform every clip to the same canvas: 1080 by 1920, square pixels and a constant frame rate. The scale filter changes frame size, crop cuts a rectangle from the frame, and pad adds borders [S1]. If your source is horizontal 16:9, do not stretch it to 9:16. Stretched faces and text look wrong. Either record vertical footage, or put the horizontal footage on a 9:16 canvas with a clear background and use the space above and below for captions.\n\nFor the export, YouTube's recommended upload settings list MP4 with H.264 video and Advanced Audio Coding, Low Complexity (AAC-LC) audio [S5]. H.264 is a video codec, which is a method for compressing video. Constant Rate Factor (CRF) is a quality setting: it ranges from 0 to 51, with 23 as the default, and the FFmpeg H.264 guide describes 17 to 28 as a sane range and says a slower preset gives better compression [S2]. For a short social ad, CRF 20 with the medium or slow preset is a reasonable starting point.\n\nBefore you edit, run a filter check. Our tested path uses the subtitles, loudnorm and amix filters. drawtext and overlay are optional. If subtitles is missing, install a full FFmpeg build with libass (the caption-rendering library used by FFmpeg's subtitles filter), or render caption images as portable network graphics (PNG) files and use overlay instead [S1].",
+          "code": {
+            "language": "bash",
+            "label": "Check your build, then conform one clip",
+            "source": "ffmpeg -version\nffmpeg -hide_banner -filters | grep -E 'subtitles|loudnorm|amix|drawtext|overlay'\n\n# Scale the source to cover 1080x1920, crop the extra from the centre,\n# set square pixels, drop the source audio and encode H.264 at 30 fps.\nffmpeg -y -i clips/SOURCE.mp4 -t 6 \\\n  -vf \"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1\" \\\n  -r 30 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -an clips/clip_01.mp4"
+          },
+          "do": "Run the version and filter check on your machine. Then conform one short test clip to 1080 by 1920 and open a frame. Check that faces, hands and the product name are still in the frame."
+        },
+        {
+          "id": "m3l2",
+          "title": "Burn captions and place text safely",
+          "minutes": 6,
+          "body": "The FFmpeg subtitles filter draws timed captions from a WebVTT file onto the video using libass (the caption-rendering library used by FFmpeg's subtitles filter) [S1]. Put a font you have the right to use in a local fonts folder, then tell the filter where it is. The force_style option sets the font, size, colours and vertical margin. A margin such as MarginV 90 lifts the caption away from the bottom edge, where platform buttons often sit.\n\nThis is only a caption test: the -t 9.5 limit stops after 9.5 seconds so you can check the text. Do not use clip_01_text.mp4 in the final mix. The final command joins the full-length clips/clip_01.mp4 and clips/clip_02.mp4 and burns captions once.\n\nYou can also use the drawtext filter for a short static hook or call to action [S1]. Our test build did not include drawtext, so the tested path in this course burns all text through the subtitles filter and WebVTT cues. If your build lists drawtext, a working shape is in the command sheet, but treat it as untested and check a frame before you use it.\n\nOn a minimal Linux machine, our test hit a fontconfig (the system service FFmpeg uses to find fonts) error and libass drew no caption. Setting the fontconfig environment variable to a small file that points at the local fonts folder and a cache folder fixed it. That is our field experience, not a requirement on every machine.\n\nAlways open a frame or play the finished file to confirm the caption is visible. Keep captions inside the safe zone. Meta says to keep the top, bottom and side edges free of key text, logos and creative elements, and to keep the bottom 40 percent free if a Reels ad includes a disclaimer [S7].",
+          "code": {
+            "language": "bash",
+            "label": "Caption test: burn WebVTT captions into a short clip (9.5 s only)",
+            "source": "# Caption test only. captions.vtt and fonts/Manrope.ttf sit in the project folder. Do not use clip_01_text.mp4 in the final mix.\nffmpeg -y -i clips/clip_01.mp4 \\\n  -vf \"subtitles=captions.vtt:fontsdir=fonts:force_style='FontName=Manrope,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=0,Shadow=0,MarginV=90'\" \\\n  -t 9.5 -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -an clips/clip_01_text.mp4"
+          },
+          "do": "Run the 9.5-second caption test with the subtitles filter. Open a frame at the middle of a cue and check three things: the text is inside the safe zone, it is easy to read at phone size, and no line is cut off."
+        },
+        {
+          "id": "m3l3",
+          "title": "Mix, normalise and export the MP4",
+          "minutes": 8,
+          "body": "Now add the voice. The amix filter mixes audio inputs. The FFmpeg documentation shows weighting music at a quarter of the vocal level and warns that disabling normalisation can create heavy clipping unless inputs are already managed [S1]. Put the voice first, keep music low, and check the peaks.\n\nloudnorm implements EBU R128 loudness normalisation, where EBU R128 is a loudness standard from the European Broadcasting Union. It has single-pass and double-pass modes and targets for integrated loudness, loudness range and true peak. Its documented defaults are an integrated loudness of -24.0 Loudness Units relative to Full Scale (LUFS) and a true peak of -2.0 decibels (dB) [S1]. Our field experience is that measuring loudness first and then applying a fixed gain gives a more consistent result than one dynamic pass. In this course, normalisation is a required step: the first command writes voice_norm.wav, and the final mix uses voice_norm.wav. Keep the true peak below 0 dB, and listen on a phone speaker, not only on headphones.\n\nExport the MP4 file with an H.264 video stream and an AAC audio stream, using the fast start option [S5]. AAC is the Advanced Audio Coding format, and FFmpeg's native AAC encoder accepts a target bitrate with -b:a [S3]. The two commands below were run on FFmpeg 7.0.2 with a synthetic test: two conformed 10-second clips, a 20-second voice track and a 20-second music bed. The output was H.264, 1080 by 1920, 30 fps, AAC stereo at 48 kilohertz (kHz). Video and audio were both 20.0 seconds. Frames opened at 3 and 16 seconds showed each caption once. Test the same commands with your files before you trust them.\n\nRun ffprobe after export. Check width, height, duration, frame rate, codecs and audio channels before you upload.",
+          "code": {
+            "language": "bash",
+            "label": "Final mix, captions and export (tested on FFmpeg 7.0.2)",
+            "source": "# 1. Normalise the voice (required). Use voice_norm.wav in the final mix.\nffmpeg -y -i voice.wav -af \"loudnorm=I=-14:TP=-1:LRA=7\" -ar 48000 voice_norm.wav\n\n# 2. Join the full-length, un-captioned clips, burn captions once, mix and export.\nffmpeg -y -i clips/clip_01.mp4 -i clips/clip_02.mp4 -i voice_norm.wav -i music.wav \\\n  -filter_complex \"[0:v][1:v]concat=n=2:v=1:a=0[v];[v]subtitles=captions.vtt:fontsdir=fonts:force_style='FontName=Manrope,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=0,Shadow=0,MarginV=90'[vout];[2:a]volume=1.0[voice];[3:a]volume=0.18[music];[voice][music]amix=inputs=2:duration=first:normalize=0[aout]\" \\\n  -map \"[vout]\" -map \"[aout]\" -t 20 \\\n  -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -r 30 \\\n  -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart out/ad_final.mp4\n\nffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels,duration:format=duration \\\n  -of default=noprint_wrappers=1 out/ad_final.mp4"
+          },
+          "do": "Run the two tested commands on a short test: normalise the voice to voice_norm.wav, then join two conformed clips, burn captions once, mix and export. Run ffprobe and confirm the video and audio durations match within 0.1 seconds. Then play the file on a phone with the sound on and off."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Your source clip is horizontal 16:9. What does this video filter do: scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920?",
+          "options": [
+            "It stretches the whole picture to fill the frame and makes faces wider.",
+            "It adds black bars above and below the picture without cropping anything.",
+            "It scales the picture until it covers 1080 by 1920, then crops the extra width or height from the centre.",
+            "It rotates the clip and keeps the original size."
+          ],
+          "answer": 2,
+          "explain": "The scale filter increases the shorter side until the frame is covered, and crop then trims the extra from the centre [S1]. Use pad instead of crop when you want the whole source visible with borders."
+        },
+        {
+          "question": "You exported an MP4 with H.264 video, AAC audio and fast start. What should you do before upload?",
+          "options": [
+            "Upload it straight away because the command succeeded.",
+            "Change the file extension to .mov so platforms accept it.",
+            "Remove the captions to make the file smaller.",
+            "Run ffprobe to check width, height, duration, frame rate, codecs and audio channels, then play the file and check a caption frame."
+          ],
+          "answer": 3,
+          "explain": "A command that exits without an error can still produce the wrong size, a silent track or missing captions. Check the actual file with ffprobe and watch it. YouTube's recommended upload settings are MP4, H.264, AAC-LC and the index at the front of the file [S5]."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Build a 10-second proof clip",
+        "intro": "Use ffmpeg-commands.md and caption-style-spec.md. Build a short test clip before you touch the full ad, so you find tool problems on a small file.",
+        "items": [
+          "I ran ffmpeg -version and confirmed that subtitles, loudnorm and amix are in my build.",
+          "I conformed one clip to 1080 by 1920 with square pixels and checked that faces and product text are not cut off.",
+          "I burned captions into the clip, opened a frame and confirmed the caption is inside the safe zone with strong contrast.",
+          "I ran ffprobe on the exported clip and checked width, height, frame rate, duration, codecs and audio channels."
+        ],
+        "note": "Paste the ffprobe output and write the one thing you had to fix."
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Score every ad before you post",
+      "summary": "Use a 12-row scorecard, check honesty and platform AI labels, then post and record real results without invented benchmarks.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Score the ad with a 12-row rubric",
+          "minutes": 6,
+          "body": "A scorecard turns \"this feels good\" into a check you can repeat. The ad-scorecard.csv template has 12 rows and a 0 to 2 scale for each row. A zero means the element is missing or wrong. A one means it is present but weak. A two means it is clear and checked against the file.\n\nThe rows are **hook, one idea, proof, brand, demo, pacing, captions, sound-off, audio, safe zone, honesty and call to action (CTA)**. Our threshold is 20 points or more out of 24, with no zero on any row. That threshold is our field experience, not an industry standard.\n\nScore before you post. If a row scores 0, fix it. If the total is below 20, make one focused change and score again. Save the score with the file name, the post web address and the date.\n\nScoring is a self-review, not a prediction of sales. A well-made ad can still fail because the offer, audience or channel is wrong. A poorly made ad can get views and still waste them. The scorecard helps you catch your own mistakes before a viewer does.",
+          "code": {
+            "language": "csv",
+            "label": "Scorecard rows, shortened",
+            "source": "criterion,what_a_2_looks_like,score_0_1_2,evidence_from_the_file,fix_if_under_2\nHook,\"First 3 seconds name a problem or show the result; no slow logo intro; readable with sound off.\",2,\"Frame at 0.5 s and 2.0 s; hook text visible\",\"Cut the logo intro; open on the problem or result\"\nSound-off,\"The full message, proof and call to action make sense with the audio muted.\",1,\"CTA is spoken but not shown on screen\",\"Add CTA to the final WebVTT cue\"\nHonesty,\"No invented stat, review, result or endorsement; synthetic voice is disclosed; AI labels are used where required.\",2,\"Caption line and platform label checked\",\"\""
+          },
+          "do": "Watch your 10-second proof clip once with sound and once without. Score all 12 rows using the scorecard. Find the lowest row and write the one change that would raise it."
+        },
+        {
+          "id": "m4l2",
+          "title": "Check honesty, synthetic voice and platform labels",
+          "minutes": 6,
+          "body": "The rules for AI labels are not the same everywhere, and they change. This is what the official pages said on 2026-12-31.\n\n- **YouTube** requires creators to disclose AI-generated or altered content that seems realistic, including content that makes a real person appear to say or do something they did not, alters footage of a real event or place, or generates a realistic scene that did not occur. Creators disclose during upload in the \"AI use\" setting, and the label can appear in the expanded description or on the player [S14].\n- **TikTok** requires labels on all AI-generated content that contains realistic images, audio and video. It offers a creator label, may add an automatic label, and uses C2PA Content Credentials to recognise some AI content. It also lists uses that are not allowed at all, such as fake authoritative sources or the likeness of a minor without permission [S15].\n- **Meta** automatically applies an \"AI info\" label to ads created or significantly edited with some Meta generative AI tools, or when it detects third-party tools through signals such as C2PA. The label appears under \"About this ad\" [S16].\n- **Microsoft** requires customers to disclose the synthetic nature of text-to-speech voices to users and asks for editorial control over what a synthetic voice says [S17].\n\nThe safe habit is to disclose more than the minimum when the voice could be mistaken for a real person. Add a plain line in the caption or on screen: \"Voice: synthetic narration.\" Use the platform's AI label where it applies. Do not invent a statistic, review, result or endorsement. Do not call a view a customer, or a click a sale.",
+          "code": {
+            "language": "text",
+            "label": "Post caption with disclosure and a campaign tag",
+            "source": "Plan the week in one screen, even with no signal. Try Prepd free. No account needed.\n\nVoice: synthetic narration.\n\nhttps://example.com/?utm_source=threads&utm_medium=organic_video&utm_campaign=offline_plan_v1"
+          },
+          "do": "Write the final post caption in two or three short sentences. Repeat your one call to action. Add \"Voice: synthetic narration.\" Check which AI label applies on the platform you will use."
+        },
+        {
+          "id": "m4l3",
+          "title": "Post, observe and learn from real results",
+          "minutes": 6,
+          "body": "Post the ad where your audience already is. Write a short caption that repeats the one action. Add the synthetic voice disclosure and any platform AI label. Then record a few real facts after a set period, for example 48 hours: views, comments, saves, shares, link clicks if you have them, replies, direct messages and sign-ups if you can trace them honestly.\n\nDo not compare your numbers to a \"viral benchmark\" copied from a screenshot. No benchmark numbers are included in this course. A number from someone else's account, niche or budget does not predict yours. The only useful baseline is your own last ad.\n\nNo tracking script is required for this course. If you add a link, a UTM tag is a label added to the web address so your own site analytics can show which post brought the visit. That is a normal query-string label, not a hidden tracker in the video.\n\nLearn one thing per ad. Change one variable next time: the hook, the first frame, the captions or the call to action. If you change everything at once, you will not know what helped. If a format gets no useful replies or visits after a fair trial, stop it and put the effort into the channel that produced real conversations. Our field experience: wait for your set period before judging, and write the lesson down before you look at the next idea.",
+          "code": {
+            "language": "csv",
+            "label": "Results log with real observations only",
+            "source": "date,file,channel,post_url,views,comments,saves,link_clicks,dms_or_replies,signups,one_thing_learned,one_change_next\n2026-12-31,ad_final.mp4,Threads,https://example.com/post/123,,,0,,,,\"Hook question got replies; CTA unclear\",\"Show the URL on screen in the last 3 seconds\""
+          },
+          "do": "Set a review time before you post, for example 48 hours. When it arrives, log only numbers you can see. Write one sentence about what you learned and one change for the next ad."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Your ad scores 22 out of 24, but the hook row scores 0. What should you do?",
+          "options": [
+            "Fix the zero row first, then score the ad again before posting.",
+            "Post it, because the total is above 20.",
+            "Change the scorecard threshold to 18 so the zero does not matter.",
+            "Delete the hook row and recalculate the total out of 22."
+          ],
+          "answer": 0,
+          "explain": "The scorecard threshold is 20 or more out of 24 with no zero row. That rule stops a strong visual score from hiding a missing hook or a dishonest claim. A zero means missing or wrong, so fix it and score again. The threshold itself is our field default, not an industry standard."
+        },
+        {
+          "question": "Which choice is the honest way to publish an ad with a synthetic voice?",
+          "options": [
+            "Hide the synthetic voice because the platform may add a label for you.",
+            "Say a real customer narrated it because the voice sounds human.",
+            "Use the platform AI label where it applies and add \"Voice: synthetic narration.\" in the caption or on screen.",
+            "Remove comments that ask whether the voice is real."
+          ],
+          "answer": 2,
+          "explain": "Microsoft requires customers to disclose the synthetic nature of text-to-speech voices to users [S17]. YouTube, TikTok and Meta also have AI disclosure or labelling rules [S14][S15][S16]. A plain line plus the correct platform label is clear and easy to check."
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Score, disclose and post one ad",
+        "intro": "Use ad-scorecard.csv, posting-checklist.md and ad-brief-template.md. If you are not ready to post in public, complete the caption and score and mark the posting item as a plan with a date.",
+        "items": [
+          "I scored all 12 rows with evidence from the file and reached 20 or more with no zero row.",
+          "I fixed every row that scored 0 or 1, saved the file name and date on the scorecard, and scored again.",
+          "My caption repeats the one call to action, includes \"Voice: synthetic narration.\", and uses the platform AI label where it applies.",
+          "I logged the post web address, date and at least three real result counts, then wrote one change for the next ad."
+        ],
+        "note": "Paste your score, your post caption and the one change for the next ad."
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Ship one scored 9:16 ad",
+    "brief": "Make one 20 to 30 second vertical ad for a real product or service. Use real footage you have the right to use, one prebuilt neural voice, captions that match the voice, and an FFmpeg build you can check. Score it before you post. Post it only if it reaches 20 of 24 with no zero row, then record real results.\n\nIf you have no live product, use Prepd as a practice case: a free meal-planning web app that works offline, syncs, runs on a Cloudflare Worker with D1 and on Vercel, and needs no account to try. Do not invent customers, results or reviews.\n\nPlan 4 to 6 hours: about 75 to 80 minutes of reading, 60 to 90 minutes of exercises, and 2 to 3 hours to make and score the final ad. Wait at least 48 hours after posting before you log results.",
+    "steps": [
+      "Write the one-sentence idea, the ad brief and the 20-second script with four beats: hook, proof, demo and call to action. Use ad-brief-template.md and hook-script-worksheet.md.",
+      "List 4 to 6 shots in shot-list.csv and record them vertically. Use demo data only. Record the source and licence or permission for every clip, music track and font in voice-and-rights-checklist.md.",
+      "Generate the full script with one prebuilt neural voice, using the local Piper route in lesson 2.2 or a hosted voice you already use. Save the exact script text, voice name, provider and voice licence. Listen to the whole take and add the line \"Voice: synthetic narration.\" to your caption plan.",
+      "Write captions.vtt with short cues that match the voice word for word. Check each cue against the audio and keep the text in the safe zone.",
+      "Build the ad with the tested two-command pattern in ffmpeg-commands.md: conform the full-length clips to 1080 by 1920, normalise the voice to voice_norm.wav, then join the un-captioned clips, burn captions once, mix the voice first and keep music low. Export an H.264 and AAC MP4 with fast start. Open frames to confirm each caption appears once, then run ffprobe and check that video and audio durations match within 0.1 seconds.",
+      "Watch the export once with sound and once without. Score all 12 rows in ad-scorecard.csv. Fix any zero first, then the lowest rows. Score again until the total is 20 or more with no zero. If you cannot reach it, do not post yet.",
+      "Post on one channel with a short caption, your one call to action, the synthetic voice line and the correct platform AI label. Use posting-checklist.md. Wait at least 48 hours, then log the web address, date and at least three real result counts, and write one change for the next ad."
+    ],
+    "deliverables": [
+      "ad_final.mp4: a 1080 by 1920 MP4 with H.264 video, AAC audio, burned captions and a constant frame rate.",
+      "captions.vtt plus the final script and completed ad brief, so another person can rebuild the ad.",
+      "A completed rights log and shot list covering every clip, music track, font and voice.",
+      "A completed 12-row scorecard with evidence, a total of 20 or more and no zero row.",
+      "A results log with the post web address, date and real counts, plus a short note with one lesson and one change for the next ad."
+    ],
+    "rubric": [
+      {
+        "criterion": "One idea and a strong hook",
+        "points": 20,
+        "looksLike": "The first 3 seconds name a problem or show the result. A stranger can repeat the one promise after one viewing. The brand appears early, and there is one clear call to action."
+      },
+      {
+        "criterion": "Real footage and clear rights",
+        "points": 15,
+        "looksLike": "Every shot comes from a named source with a licence or permission in the rights log. Screen recordings use demo data only. The product and the one task are shown for real."
+      },
+      {
+        "criterion": "Voice, captions and disclosure",
+        "points": 20,
+        "looksLike": "The prebuilt neural voice is clear and says only true claims. Captions match the voice word for word and stay inside the safe zone. The post or on-screen text says \"Voice: synthetic narration.\" and the correct platform AI label is used."
+      },
+      {
+        "criterion": "Clean technical build",
+        "points": 15,
+        "looksLike": "The final file is 1080 by 1920 with a constant frame rate, burned captions, clean audio and no clipping. A captured ffprobe result confirms width, height, frame rate, codecs and audio channels. Captions are visible in an opened frame."
+      },
+      {
+        "criterion": "Honest claims",
+        "points": 15,
+        "looksLike": "No invented statistic, review, result, customer or endorsement. No staged result that the product cannot reproduce. The ad does not call a view a customer or a click a sale."
+      },
+      {
+        "criterion": "Score and real learning",
+        "points": 15,
+        "looksLike": "The 12-row scorecard has evidence for each row and totals 20 or more with no zero. The results log contains the post web address, date and real counts. The note names one lesson and one change for the next ad."
+      }
+    ]
+  },
+  "recap": [
+    "One ad has one viewer, one promise and one action. The ABCD check (Attention, Branding, Connection, Direction) keeps the idea tight [S12].",
+    "Design for 9:16 at 1080 by 1920, keep critical text in the middle band, and check the real platform preview on a phone. Platform limits and safe zones differ [S6][S7][S8].",
+    "Use real footage you can name and license. Record the source and permission for every clip, music track, font and voice before you edit [S4].",
+    "A neural voice needs a clear disclosure, a prebuilt voice and the correct platform AI label. Never clone a voice without written permission [S17][S14][S15][S16].",
+    "Captions must match the voice, live inside the safe zone and work with the sound off [S9][S11].",
+    "FFmpeg builds the ad in passes: conform, burn captions, mix audio, normalise, export and check with ffprobe [S1][S2][S3][S5].",
+    "Score all 12 rows before posting. Aim for 20 or more out of 24 with no zero row. Then log real results and change one thing for the next ad."
+  ],
+  "glossary": [
+    {
+      "term": "9:16",
+      "definition": "A tall frame with 9 units of width for every 16 units of height. The common full HD size is 1080 by 1920 pixels."
+    },
+    {
+      "term": "Safe zone",
+      "definition": "The part of the frame where important text, captions and logos are not covered by the platform interface or cropped on a phone."
+    },
+    {
+      "term": "Neural voice",
+      "definition": "Synthetic speech made by a trained machine learning model. It can sound natural, so the course asks you to disclose it."
+    },
+    {
+      "term": "Synthetic speech",
+      "definition": "Audio speech generated by a machine rather than recorded from a human speaker."
+    },
+    {
+      "term": "WebVTT",
+      "definition": "Web Video Text Tracks Format. A plain-text file that begins with WEBVTT and holds timed caption cues for a video."
+    },
+    {
+      "term": "Caption cue",
+      "definition": "One timed block in a caption file, with a start time, an arrow, an end time and the words shown on screen."
+    },
+    {
+      "term": "FFmpeg",
+      "definition": "A free command-line tool that reads video and audio, applies filters and writes a new file."
+    },
+    {
+      "term": "ffprobe",
+      "definition": "A companion tool that reads a media file and reports facts such as width, height, frame rate, codecs and duration."
+    },
+    {
+      "term": "H.264",
+      "definition": "A common video codec, which is a method for compressing video. YouTube recommends it for uploads."
+    },
+    {
+      "term": "Constant Rate Factor (CRF)",
+      "definition": "A quality setting for H.264 video in FFmpeg. Lower numbers keep more detail and make larger files. The guide describes 17 to 28 as a sane range."
+    },
+    {
+      "term": "AAC",
+      "definition": "Advanced Audio Coding. An audio codec used in the MP4 export. YouTube recommends the AAC-LC variant."
+    },
+    {
+      "term": "Loudness normalisation",
+      "definition": "Adjusting audio so quiet and loud parts meet a target. FFmpeg's loudnorm filter uses the EBU R128 loudness standard and can target integrated loudness and true peak."
+    },
+    {
+      "term": "Fast start",
+      "definition": "An MP4 layout that places the file index at the front so a player can begin sooner. FFmpeg sets it with -movflags +faststart."
+    },
+    {
+      "term": "C2PA Content Credentials",
+      "definition": "A technical standard for attaching provenance information to media. Some platforms use C2PA signals to detect AI-generated or edited content."
+    },
+    {
+      "term": "UTM tag",
+      "definition": "A label added to a web address so your own site analytics can show which post or campaign brought a visit."
+    },
+    {
+      "term": "Call to action",
+      "definition": "The one specific next step you ask the viewer to take, such as \"Try it free. No account needed.\""
+    },
+    {
+      "term": "Voice-over",
+      "definition": "A spoken narration laid over the video. In this course it is made with a neural voice and disclosed to viewers."
+    },
+    {
+      "term": "Bitrate",
+      "definition": "The amount of data used per second of video or audio. A higher bitrate can keep more detail and make a larger file."
+    },
+    {
+      "term": "Content ID claim",
+      "definition": "A match that YouTube's automated system makes when uploaded audio or video matches copyrighted material. A claim can affect or block a video."
+    },
+    {
+      "term": "Copyright strike",
+      "definition": "A penalty YouTube applies after a valid takedown request. It can remove a video and restrict the account."
+    },
+    {
+      "term": "UTF-8",
+      "definition": "A standard way to store text so that letters, accents and symbols in many languages are read correctly."
+    },
+    {
+      "term": "Libass",
+      "definition": "The caption-rendering library that FFmpeg's subtitles filter uses to draw text onto video."
+    },
+    {
+      "term": "Fontconfig",
+      "definition": "The system service FFmpeg uses to find fonts. On a minimal machine it may need a small config file that points at your fonts folder."
+    },
+    {
+      "term": "Piper",
+      "definition": "A free, open-source neural text-to-speech engine that runs on your own computer. It needs Python and a one-time voice download, but no account, API key or paid plan."
+    }
+  ],
+  "next": [
+    "Read the official FFmpeg filter documentation [S1] and try one new pass on a copy of your ad, such as a picture-in-picture overlay or a second caption style.",
+    "Make two more ads with the same brief and change one variable each time: the hook, the first frame, the captions or the call to action. Compare only your own logged results.",
+    "Take the Getting cited by AI search course and make the landing page your ad points to easy for an assistant to understand and quote.",
+    "Take the Marketing a small app with no budget course to choose the channel and write the post around the ad before you film the next one."
+  ],
+  "templates": [
+    {
+      "name": "Ad brief (one page)",
+      "path": "/courses/code-made-video-ads/templates/ad-brief-template.md",
+      "description": "Audience, one promise, proof, call to action, channel, rights and disclosure. Fill it before you write the script."
+    },
+    {
+      "name": "Hook and script worksheet",
+      "path": "/courses/code-made-video-ads/templates/hook-script-worksheet.md",
+      "description": "A timed sheet for a 15 to 30 second ad, with columns for hook, proof, demo, call to action, spoken line, on-screen text and shot number."
+    },
+    {
+      "name": "Shot list (CSV)",
+      "path": "/courses/code-made-video-ads/templates/shot-list.csv",
+      "description": "A spreadsheet-ready shot list with time, visual, source file, licence or permission and safe-zone notes."
+    },
+    {
+      "name": "Caption style spec",
+      "path": "/courses/code-made-video-ads/templates/caption-style-spec.md",
+      "description": "Caption size, colour, placement, line length and timing, with a WebVTT starter and a checklist."
+    },
+    {
+      "name": "Voice and rights checklist",
+      "path": "/courses/code-made-video-ads/templates/voice-and-rights-checklist.md",
+      "description": "A release and rights log for footage, music, fonts, voice provider and synthetic voice disclosure."
+    },
+    {
+      "name": "Ad scorecard (CSV)",
+      "path": "/courses/code-made-video-ads/templates/ad-scorecard.csv",
+      "description": "The 12-row pre-post scorecard with a 0 to 2 scale, threshold, evidence column and fix column."
+    },
+    {
+      "name": "FFmpeg command sheet",
+      "path": "/courses/code-made-video-ads/templates/ffmpeg-commands.md",
+      "description": "Copyable commands to check filters, conform clips, burn captions, mix audio, encode and check the output, with tested and untested paths marked."
+    },
+    {
+      "name": "Posting checklist",
+      "path": "/courses/code-made-video-ads/templates/posting-checklist.md",
+      "description": "A final check for the caption, AI labels, synthetic voice disclosure, link, first comment and results log."
+    }
+  ],
+  "research": {
+    "path": "research/07-code-made-video-ads.md",
+    "sources": 23
+  }
+}

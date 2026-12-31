@@ -1,5 +1,12 @@
 ---
-import { coursesPage, legalPages, products, site } from '../content/site';
+import {
+  contactHref,
+  coursesPage,
+  legalPages,
+  notesPage,
+  products,
+  site,
+} from '../content/site';
 
 interface Props {
   home?: boolean;
@@ -7,7 +14,7 @@ interface Props {
 
 const { home = false } = Astro.props;
 const [docket, prepd] = products;
-const contactHref = home ? '#contact' : '/#contact';
+const contactSectionHref = home ? '#contact' : '/#contact';
 ---
 
 <footer class="site-footer">
@@ -37,15 +44,16 @@ const contactHref = home ? '#contact' : '/#contact';
 
     <div class="site-footer__bottom">
       <nav class="site-footer__legal" aria-label="Site links">
-        <a href={contactHref}>Contact</a>
+        <a href={contactSectionHref}>Contact</a>
         <a href={coursesPage.path}>{coursesPage.label}</a>
+        <a href={notesPage.path}>{notesPage.label}</a>
         {
           legalPages.map((page) => (
             <a href={page.path}>{page.label}</a>
           ))
         }
       </nav>
-      <p class="site-footer__contact">{site.contact}</p>
+      <a class="site-footer__contact" href={contactHref}>{site.contact}</a>
     </div>
   </div>
 </footer>

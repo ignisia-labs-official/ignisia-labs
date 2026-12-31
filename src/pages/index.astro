@@ -4,6 +4,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import {
   about,
+  contactHref,
   faq,
   principles,
   products,
@@ -48,7 +49,7 @@ const faqPage = {
       </h1>
       <p class="hero__lede">
         Ignisia Labs is a small studio that makes sharp, simple software. Two
-        tools are live today.
+        tools are live today, plus a free course library.
       </p>
     </section>
 
@@ -196,18 +197,18 @@ const faqPage = {
 
       <div class="teaser__panel" data-reveal>
         <div class="teaser__text">
-          <p class="status status--coming">
+          <p class="status status--live">
             <span class="status__dot" aria-hidden="true" />
-            Coming soon
+            Live
           </p>
           <p class="teaser__copy">
-            Short, practical, interactive courses for people building software
-            on their own. Eight topics are planned, from offline-first web apps
-            to shipping a real product safely.
+            Eight interactive courses are live on this site. Each one has short
+            lessons, a research page and 7 or 8 templates, and the whole library
+            is free to read with no account.
           </p>
         </div>
         <a class="button" href="/courses">
-          <span>See the courses</span>
+          <span>Browse the courses</span>
           <svg
             viewBox="0 0 16 16"
             width="16"
@@ -237,7 +238,8 @@ const faqPage = {
         <span class="section__rule" aria-hidden="true"></span>
       </div>
       <p class="contact__line" data-reveal>
-        Say hello: <span class="contact__address">{site.contact}</span>
+        Say hello:{' '}
+        <a class="contact__address" href={contactHref}>{site.contact}</a>
       </p>
     </section>
   </main>

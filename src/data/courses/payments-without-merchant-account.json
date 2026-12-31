@@ -1,0 +1,563 @@
+{
+  "slug": "payments-without-merchant-account",
+  "number": 5,
+  "title": "Payments for small businesses without a merchant account",
+  "promise": "Booking tools that take money with one-off checkouts, no stored cards and no card needed to start.",
+  "audience": "Small service businesses and solo builders who want to take a deposit or full payment when someone books. You do not need a merchant account, a card terminal or a credit card to take this course.",
+  "time": "3 hours",
+  "outcomes": [
+    "Explain the difference between a merchant account, a payment facilitator and a hosted checkout page.",
+    "Create a one-off Checkout Session and keep card data off your server.",
+    "Model booking states and confirm a booking only from a verified webhook that is safe to repeat.",
+    "Price a deposit or full payment so provider fees do not eat it, and publish a refund policy that matches what you do.",
+    "Run a sandbox test plan and a live go-live gate before you take real money."
+  ],
+  "borrowed": [
+    {
+      "name": "Stripe docs",
+      "pattern": "Explain one concept, show the exact server call or dashboard step, then say what to verify in test mode before moving on."
+    },
+    {
+      "name": "MDN Web Docs",
+      "pattern": "Give a plain-language definition first, then a small code sample, then a warning about the failure that catches people."
+    },
+    {
+      "name": "Atlassian",
+      "pattern": "Turn a process into a reusable checklist or template so the learner leaves with a tool, not just notes."
+    },
+    {
+      "name": "HubSpot Academy",
+      "pattern": "End each section with a practical worksheet the learner fills in for their own business."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "The money path, without a merchant account",
+      "summary": "Understand who holds the money, who holds the card data, and what a booking tool needs to take a one-off payment.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "Three roles in a card payment",
+          "minutes": 5,
+          "body": "A traditional **merchant account** is a bank account that holds card payments before the money reaches your business bank account. Banks usually check your trading history, industry and credit before they open one. [S16]\n\nA **payment facilitator** (often shortened to payfac) is a payment service provider that lets many businesses take card payments under its own master merchant account. Stripe describes its Payments product as a payfac solution for businesses that do not have their own merchant account. [S16]\n\nA **payment provider** is the company whose account you use to create the payment page and receive payment events. Stripe and PayPal are examples used in this course.\n\nHere is the part people miss: no merchant account does not mean no checks. You still open a provider account, accept its terms, complete onboarding and pass the checks that apply to your business type. That account is a contract for payment services, not a bank merchant account.\n\nWhy this matters for a booking tool: the provider holds the card data and moves the money. Your app holds the booking record and listens for the provider's confirmation. Keep those jobs separate and the design gets much simpler.",
+          "code": {
+            "language": "text",
+            "label": "Who does what in a hosted booking payment",
+            "source": "Your booking app\n  - holds the service, price and available slot\n  - creates a booking with a unique ID\n  - creates a one-off payment session on its server\n  - confirms the booking only after a verified payment event\n\nPayment provider\n  - hosts the payment page and collects card details\n  - checks the card and processes the payment\n  - sends signed events about payment and refunds\n  - holds the payout balance and pays your bank\n\nYour bank account\n  - receives the provider's payout\n\nCard data: stays on the provider's page. Never store it in your booking database."
+          },
+          "do": "List your business, your provider account and your bank account on one line each. Next to each, write what it is responsible for in a booking payment. If you cannot name your provider yet, write the type of provider you plan to use."
+        },
+        {
+          "id": "m1l2",
+          "title": "Hosted checkout keeps card data off your server",
+          "minutes": 6,
+          "body": "In a **hosted checkout**, your server creates a payment session and sends the customer to a payment page the provider controls. The customer types card details on that page. Card data never touches your server. [S1]\n\nThe full hosted page flow has six steps:\n\n1. The customer is ready to pay.\n2. Your server creates a Checkout Session.\n3. The provider returns a page address (a Uniform Resource Locator, or URL).\n4. You redirect the customer (send their browser) to that URL.\n5. The customer pays on the provider's page.\n6. A webhook (an automatic event message from the provider to your server), such as `checkout.session.completed`, tells your server to fulfil the booking. [S1]\n\nWhen you create a Checkout Session, store its identifier (ID) on your booking before you redirect the customer. Use `mode=payment` for one payment. Do not save the card or set up future charges for a normal booking. A Checkout Session expires after 24 hours by default. You can set `expires_at` to between 30 minutes and 24 hours after creation. Stripe checks that range when it receives the request, so add a small buffer above 30 minutes, such as 35 minutes. This stops an unpaid slot from staying payable forever. [S1]\n\nFor one fixed offer with no slot logic, a **Payment Link** can work. It is a reusable, hosted payment page you can create in the dashboard. [S3] The catch: anyone with the link can use it, so it is not tied to one booking or one slot unless you add controls. When the amount or booking details change per customer, create a Checkout Session from your server.\n\nHosted checkout lowers your payment security burden, but it does not remove it. The Payment Card Industry Data Security Standard (PCI DSS) applies to any entity that stores, processes or transmits cardholder data, directly or through a third party. Under Self-Assessment Questionnaire A (SAQ A), a card-not-present merchant can use a shorter self-assessment only when all card data functions are fully outsourced and the site meets the current eligibility rules. You still confirm the provider's compliance, keep a written agreement, monitor its status and validate your own compliance. [S11][S12]\n\nKeep your provider secret key on the server. It must never appear in browser code, a public repository or a page source.",
+          "code": {
+            "language": "javascript",
+            "label": "Create a one-off Checkout Session on the server (Stripe Node example)",
+            "source": "// Server only. STRIPE_SECRET_KEY and APP_URL come from environment variables.\nimport Stripe from 'stripe';\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY);\n\nconst session = await stripe.checkout.sessions.create(\n  {\n    mode: 'payment',\n    line_items: [\n      {\n        price_data: {\n          currency: 'usd',\n          product_data: { name: 'Consultation deposit' },\n          unit_amount: 5000, // 5000 cents = 50.00\n        },\n        quantity: 1,\n      },\n    ],\n    metadata: { booking_id: booking.id },\n    success_url: `${process.env.APP_URL}/booking/success?session_id={CHECKOUT_SESSION_ID}`,\n    cancel_url: `${process.env.APP_URL}/booking/${booking.id}`,\n  },\n  { idempotencyKey: `checkout-session:${booking.id}:${booking.attempt}` },\n);\n\n// Save the session ID on the booking before redirecting the customer.\nawait bookings.saveCheckoutSession(booking.id, session.id);\nreturn { redirectUrl: session.url };"
+          },
+          "do": "Choose Payment Link or Checkout Session for your first paid booking. Write one sentence that says why. Then add a to-do to your list: keep the provider secret key on the server and out of browser code."
+        },
+        {
+          "id": "m1l3",
+          "title": "A booking is a state machine",
+          "minutes": 5,
+          "body": "A **state machine** is a list of allowed states and the events that move a record from one state to another. For bookings, it stops two parts of your app from disagreeing about whether a slot is paid.\n\nUse six states to start: `held`, `payment_pending`, `confirmed`, `cancelled`, `refunded` and `disputed`.\n\n- A slot starts `held` for a short time while the customer checks out.\n- When checkout starts, the booking moves to `payment_pending`.\n- A verified payment event moves it to `confirmed`.\n- An expired hold or no payment moves it to `cancelled`.\n- A refund moves a paid booking to `refunded`.\n- A chargeback moves it to `disputed`.\n\nEach event must change the booking at most once. That is why a duplicate webhook cannot send two confirmation emails or confirm two slots.\n\n**Docket, our field experience:** Docket is our booking and payment tool for small businesses. The product lesson we take from building it is simple. A booking is not paid until the payment provider confirms it. The customer returning to the success page is a hint. The provider's signed webhook is the proof. This is our field experience, not a measured result.\n\nOne event can also arrive late. A payment can succeed after the customer closed the browser. Your state rules must handle that without double-booking the slot.",
+          "code": {
+            "language": "json",
+            "label": "Booking state record (JavaScript Object Notation, JSON)",
+            "source": "{\n  \"booking_id\": \"bk_1042\",\n  \"service_id\": \"consultation_60\",\n  \"slot_start\": \"2027-01-14T10:00:00Z\",\n  \"amount_due_cents\": 5000,\n  \"currency\": \"usd\",\n  \"status\": \"payment_pending\",\n  \"hold_expires_at\": \"2027-01-10T09:15:00Z\",\n  \"checkout_session_id\": \"cs_test_or_live\",\n  \"confirmed_at\": null,\n  \"refund_ids\": []\n}"
+          },
+          "do": "Write your six booking states on paper or in a file. Draw one arrow into and out of each state, and label every arrow with the event that causes it. Mark which arrow needs a verified webhook."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Your booking tool uses a payment facilitator instead of your own merchant account. Which statement is correct?",
+          "options": [
+            "You can skip provider onboarding because the facilitator holds the master merchant account.",
+            "You still open a provider account, accept its terms and complete the checks for your business type.",
+            "You may store card numbers in your own database as long as the facilitator is PCI DSS compliant.",
+            "You no longer need a refund policy because the facilitator handles all customer questions."
+          ],
+          "answer": 1,
+          "explain": "A payment facilitator processes payments under its master merchant account, but the business still needs a provider account, onboarding and checks. Card data stays on the hosted page, and your refund policy is still your responsibility. [S16]"
+        },
+        {
+          "question": "A customer pays, then loses their internet connection before your success page loads. How should your booking tool confirm the booking?",
+          "options": [
+            "Wait for the customer to open the success page again.",
+            "Send a confirmation email when the checkout page first opens.",
+            "Confirm from a verified webhook event after checking the session's payment status.",
+            "Mark the booking paid as soon as the customer clicks the payment button."
+          ],
+          "answer": 2,
+          "explain": "The success page is only a hint. A verified webhook with a paid session status confirms the booking even when the customer never returns to your site. The confirmation function must also be safe to run more than once. [S2]"
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Map your money path",
+        "intro": "Use this checklist on one real service you sell or plan to sell. Keep your answers next to you for the next module.",
+        "items": [
+          "Write your offer in one sentence and state whether the customer pays a deposit or the full amount at booking.",
+          "Choose a hosted Payment Link or a server-created Checkout Session, and write the reason in one sentence.",
+          "List the provider onboarding items you expect: business details, identity or bank checks, statement descriptor and business category.",
+          "Draw the six booking states and label the event that moves a booking into each one.",
+          "Mark the one state change that needs a verified payment event, and the one that needs a timeout or expiry event."
+        ],
+        "note": "Which state is most likely to go wrong for your business, and what will you test first?"
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Set the price so the fee does not eat it",
+      "summary": "Choose a deposit or full payment, calculate provider fees and write a refund policy before the first booking.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Deposit or full payment?",
+          "minutes": 5,
+          "body": "A **deposit** in this course is a real payment you capture now, with the balance due later. It is not a hold on a card.\n\nAn **authorisation** holds funds on the customer's payment method. **Capture** takes the money. Most bookings should capture at purchase. [S14] Manual capture is for cases where you must check something before taking funds, such as a hotel-style damage hold.\n\nCard authorisations do not last long. Stripe says an online card authorisation is typically valid for 7 days, depending on the transaction and card network. If it expires before capture, the funds are released and the payment becomes `canceled`. [S14] So do not call an uncaptured hold a deposit in your booking flow. The customer has not paid you yet.\n\nFor most small service businesses, two choices work well:\n\n- **Full payment at booking.** Simple to explain and simple to test. Best for low-value services or first bookings.\n- **Deposit at booking, balance later.** Protects the slot for higher-value work. The balance needs its own checkout and reminder, so build that path only if you will really use it.\n\nA deposit must be large enough to cover your fixed per-transaction fee. If a 5.00 deposit loses about 0.45 to the fee, that is roughly 9 percent of the payment before you earn anything. A small deposit can cost more trouble than it prevents.\n\nDecide the rule first. The code and the refund policy both follow from it.",
+          "code": {
+            "language": "text",
+            "label": "Pick a payment rule you can explain at the door",
+            "source": "If the service is under 50 in your currency:\n  charge the full amount at booking\n  capture immediately\n  tell the customer the total on the checkout button\n\nIf the service is higher value:\n  charge a deposit at booking that covers the fixed fee several times over\n  capture the deposit immediately\n  say exactly when the balance is due and how it will be collected\n  do not describe the deposit as a hold\n\nIf you need to check something before taking money:\n  use manual capture only when your provider supports it\n  remember the authorisation can expire, often within days\n  never call the uncaptured amount a paid deposit"
+          },
+          "do": "Choose full payment or deposit for your main service. Write the amount the customer pays today and the exact moment the booking counts as paid."
+        },
+        {
+          "id": "m2l2",
+          "title": "Do the fee maths before you set the price",
+          "minutes": 6,
+          "body": "Provider fees are part of your price. Published card fees are usually a percentage plus a fixed amount. Prices change and differ by country and account. The figures below are what the official pricing pages showed on 2026-12-31. Check the page for your own country and account before you rely on them.\n\n**Stripe standard pricing, United States page:** online domestic card payments cost 2.9% + $0.30 per successful transaction. International cards add 1.5%, currency conversion adds 1%, and manually entered cards add 0.5%. There are no setup fees on standard pricing. [S4]\n\n**PayPal business fees, United States page:** PayPal Checkout and Guest Checkout cost 3.49% plus a fixed fee. Standard credit and debit card payments cost 2.99% plus a fixed fee. For US dollar payments, the fixed fee for commercial transactions is $0.49. [S18]\n\nWork two examples from the Stripe rate:\n\n- A 5.00 deposit: 2.9% of 5.00 is 0.145, plus 0.30 is about 0.45. You keep about 4.55.\n- A 20.00 deposit: 2.9% of 20.00 is 0.58, plus 0.30 is 0.88. You keep 19.12.\n\nThese are our worked examples from the published rates, not quotes from the providers. The fixed fee takes a much larger share of a small payment. Set a minimum deposit, price the fee into the service, or charge in full. Refunds usually do not return the original processing fee, so a refund can cost you the fee on the original sale. [S4][S5]\n\nIf you sell in another currency, use that currency's official rate. Do not copy a United States figure into a different country's pricing page.",
+          "code": {
+            "language": "javascript",
+            "label": "Work out the net amount in integer cents (Stripe US standard card rate on 2026-12-31)",
+            "source": "// Planning helper only. Update the rate from your provider's official page.\nfunction netAfterStripeCardFee(amountCents, ratePercent = 2.9, fixedFeeCents = 30) {\n  const percentFee = Math.round((amountCents * ratePercent) / 100);\n  const feeCents = percentFee + fixedFeeCents;\n  return { feeCents, netCents: amountCents - feeCents };\n}\n\nconsole.log(netAfterStripeCardFee(500));\n// { feeCents: 45, netCents: 455 }\n\nconsole.log(netAfterStripeCardFee(2000));\n// { feeCents: 88, netCents: 1912 }"
+          },
+          "do": "Calculate the fee and net amount for your lowest and typical booking in your own currency, using rates from the provider's official pricing page today. If the fee is more than 10 percent of the lowest payment, change the deposit or charge in full."
+        },
+        {
+          "id": "m2l3",
+          "title": "Refunds and disputes start before the payment",
+          "minutes": 5,
+          "body": "A clear refund policy prevents most arguments. A **refund** returns money to the customer's original payment method. Stripe allows full or partial refunds of a successful payment, but never more than the original charge. Stripe refunds use your available balance and can fail if the customer's bank cannot process them. [S5]\n\nStripe does not return the original processing fee when you refund. Card refunds are submitted to the customer's bank and typically appear about 5 to 10 business days later, depending on the bank. If a refund fails, Stripe sends a `refund.failed` event and you must arrange another way to repay the customer. [S5]\n\nA **dispute**, also called a chargeback, happens when a cardholder questions a payment with their card issuer. The issuer raises a formal dispute through the card network and reverses the payment. The provider then debits your balance for the payment amount and a dispute fee. You can answer with evidence through the provider's dashboard. [S6]\n\nEvidence usually shows that the service was delivered, that the customer agreed to the terms, that the booking was confirmed and that the customer was told how to cancel. [S6] Collect that evidence before you need it: the dated policy the customer accepted, the confirmation email, the booking record and your replies.\n\nAlso check your **statement descriptor**, the short text a customer sees on their card statement. On Stripe it is 5 to 22 characters. [S10] A confusing descriptor causes avoidable disputes. Put the same descriptor in your confirmation email.\n\nThis lesson is general information, not legal, tax or accounting advice. Consumer and tax rules differ by country. Ask a qualified local adviser to check your final policy. [S5][S6]",
+          "code": {
+            "language": "markdown",
+            "label": "Three-line refund policy skeleton to fill in and publish",
+            "source": "## Cancellation and refunds\n\n- Cancel at least [24 hours] before your booking and get a [full refund of your deposit / full refund].\n- Cancel later than that and your [deposit is non-refundable / you get X back]. We will [offer one free move if a slot is free].\n- Approved refunds go back to your original payment method within [X] business days after we approve them. The payment provider may keep its original processing fee.\n\nQuestions or a charge you do not recognise? Email [support email] with your booking reference before raising a dispute."
+          },
+          "do": "Write your refund and cancellation terms in five lines or fewer, then name the statement descriptor customers will see. Check that every promise in the policy is one you can keep in the provider dashboard."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A customer pays a 20.00 deposit by domestic card at Stripe's US standard rate shown in this course: 2.9% + $0.30. What do you keep before other costs?",
+          "options": [
+            "19.12",
+            "19.42",
+            "19.70",
+            "20.00"
+          ],
+          "answer": 0,
+          "explain": "2.9% of 20.00 is 0.58. Add the 0.30 fixed fee to get 0.88. Subtract 0.88 from 20.00 to get 19.12. Rates differ by country and change over time, so recalculate with the official page for your account. [S4]"
+        },
+        {
+          "question": "Which statement about refunds on a one-off card payment is correct?",
+          "options": [
+            "A refund always returns the original processing fee to you as well.",
+            "You can refund any amount up to the original charge, full or partial, and the original processing fee is not returned.",
+            "A refund can be sent to any card the customer names.",
+            "Once a refund is submitted, it can never fail."
+          ],
+          "answer": 1,
+          "explain": "Stripe allows full or partial refunds up to the original charge and sends them to the original payment method. The original processing fee is not returned, and a refund can fail if the customer's bank cannot process it. [S5]"
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Price it and publish the terms",
+        "intro": "Use the pricing and deposit worksheet and the refund policy template from this course. Fill them in for one real service.",
+        "items": [
+          "Enter the current official percentage and fixed fee for your provider and country, with the date you checked and the page you used.",
+          "Compare paying in full with at least two deposit amounts. Pick the option that leaves a sensible share after fees.",
+          "Write the refund policy: what happens on time, what happens late, how a refund is requested and how long it takes.",
+          "Choose your statement descriptor and make sure it appears in the confirmation email you plan to send.",
+          "Check every sentence in the policy against what you can actually do in the provider dashboard, then mark anything a local adviser must review."
+        ],
+        "note": "Paste your final refund policy and the fee maths for your typical booking here."
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Build the checkout and the webhook",
+      "summary": "Create a one-off session, store the booking, and confirm it only from a verified webhook that is safe to repeat.",
+      "minutes": 40,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "Create the session on your server",
+          "minutes": 6,
+          "body": "Create the Checkout Session on your server, never in browser code. The provider secret key must stay server-side. The amount must come from your own booking record, not from a form field the customer can edit.\n\nA **Checkout Session** is the provider's record of one payment attempt. Store its ID on your booking before you redirect the customer. If the redirect fails or the customer closes the tab, you still know which booking the attempt belongs to. [S1]\n\nSet an expiry that matches your slot hold. A Checkout Session expires after 24 hours by default. You can set `expires_at` to between 30 minutes and 24 hours after creation. [S1] A 15 minute hold with a 35 minute session is a sensible start. Stripe requires at least 30 minutes, so add a small buffer for network time: the customer has a little time to finish, and the slot is not locked for a day.\n\nNetworks retry. Customers refresh. Make session creation safe to retry. Stripe supports an `Idempotency-Key` header (extra information sent with a web request) on POST requests (requests that send data to a server). It stores the status code and body of the first request for that key and returns the saved response on a retry. Keys can be up to 255 characters, and Stripe recommends a version 4 Universally Unique Identifier (UUID). Do not use personal data such as an email address as the key. [S8]\n\nUse a key built from stable booking data, such as `checkout-session:<booking-id>:<attempt-number>`. A retry of the same attempt returns the same session. A new attempt after an abandoned checkout uses a new key and creates a new session.\n\nWhy this matters: the browser is not a trusted source of price, status or identity. Your server owns those facts.",
+          "code": {
+            "language": "javascript",
+            "label": "Create the session, then store it on the booking before redirecting",
+            "source": "// Server only. The provider secret key and APP_URL come from environment variables.\nconst attempt = booking.checkout_attempts + 1;\nconst nowSeconds = Math.floor(Date.now() / 1000);\n\nconst session = await stripe.checkout.sessions.create(\n  {\n    mode: 'payment',\n    line_items: [{ price: booking.price_id, quantity: 1 }], // price set by your server\n    client_reference_id: booking.id,\n    metadata: { booking_id: booking.id, attempt: String(attempt) },\n    expires_at: nowSeconds + 35 * 60, // Stripe allows 30 minutes to 24 hours after creation; keep a 5 minute buffer.\n    success_url: `${process.env.APP_URL}/booking/success?session_id={CHECKOUT_SESSION_ID}`,\n    cancel_url: `${process.env.APP_URL}/booking/${booking.id}`,\n  },\n  { idempotencyKey: `checkout-session:${booking.id}:${attempt}` },\n);\n\nawait bookings.markPaymentPending(booking.id, {\n  attempt,\n  checkoutSessionId: session.id,\n  amountDueCents: booking.amount_due_cents,\n  currency: booking.currency,\n});\n\nreturn redirect(session.url, 303);"
+          },
+          "do": "Write the five booking fields you will store before the redirect: booking ID, session ID, attempt number, amount and currency, and booking status. Check that none of them comes from a hidden browser field."
+        },
+        {
+          "id": "m3l2",
+          "title": "The webhook is the proof",
+          "minutes": 6,
+          "body": "A **webhook** is an HTTP (Hypertext Transfer Protocol) request that the provider sends to your server when an event happens. When a checkout completes, Stripe sends `checkout.session.completed` and signs the event. Your endpoint (the web address your server exposes for this purpose) must use Hypertext Transfer Protocol Secure (HTTPS) and verify the `Stripe-Signature` header against the raw request body (the exact bytes received, before any parser changes them) and the endpoint's signing secret. A failed signature check should return a 400 response. [S7]\n\nAfter the signature passes, do not fulfil straight away. Retrieve or read the Checkout Session, check `payment_status` and confirm that the amount, currency and booking ID match your own record. Do not trust a payment amount or booking ID from the event without that check. [S2][S7]\n\nSome payment methods are not instant. For delayed methods, the session can complete while payment is still processing. Stripe then sends `checkout.session.async_payment_succeeded` or `checkout.session.async_payment_failed`. Keep the booking pending until the payment succeeds. [S2]\n\nReturn a 2xx response (a success status code such as 200) quickly. Do the fast database work, then return. Send email, calendar invites and other slow work after the confirmation is committed. Stripe retries failed deliveries for up to three days in live mode, with exponential backoff (waits that grow after each failure), and three times over a few hours in sandbox mode. [S7]\n\nA webhook can arrive more than once, or twice at the same moment. Your confirmation function must handle that. `fulfilBookingOnce` in the example is a name for your own idempotent function, not a provider feature.",
+          "code": {
+            "language": "javascript",
+            "label": "Verify the signature, check the session, then confirm once (Express example)",
+            "source": "import express from 'express';\nconst app = express();\n\n// Use the raw request body for signature verification, not parsed JSON.\napp.post(\n  '/api/webhooks/stripe',\n  express.raw({ type: 'application/json' }),\n  async (req, res) => {\n    const signature = req.get('Stripe-Signature');\n    let event;\n    try {\n      event = stripe.webhooks.constructEvent(\n        req.body,\n        signature,\n        process.env.STRIPE_WEBHOOK_SECRET,\n      );\n    } catch (error) {\n      return res.status(400).send('Invalid signature');\n    }\n\n    try {\n      const paidEvent =\n        event.type === 'checkout.session.completed' ||\n        event.type === 'checkout.session.async_payment_succeeded';\n\n      if (paidEvent) {\n        // Checks payment_status, amount, currency and booking ID; safe to repeat.\n        await fulfilBookingOnce(event.id, event.data.object.id);\n      }\n      return res.status(200).json({ received: true });\n    } catch (error) {\n      console.error('Webhook processing failed', event.id, error);\n      return res.status(500).send('Retry later');\n    }\n  },\n);"
+          },
+          "do": "List the four checks your webhook runs before it confirms a booking: valid signature, paid session status, matching amount and currency, and matching booking ID. Put them in the order your code will run them."
+        },
+        {
+          "id": "m3l3",
+          "title": "Make it safe to repeat and safe to lose",
+          "minutes": 6,
+          "body": "Two failures break more booking tools than any other: a duplicate confirmation and a confirmation that waits for the browser.\n\n**Duplicate confirmation.** The same webhook can arrive twice, or twice at once. Make fulfilment **idempotent**: safe to call more than once with the same result. Record the Checkout Session ID behind a unique constraint. If the record already exists, return early. Confirm the booking and send the email only when your insert is the one that won.\n\n**Lost browser.** The success page should read the session ID from its URL, ask your server for the booking status and show \"confirmed\" only when the server says so. Never confirm a booking just because the browser reached the page. [S2]\n\n**Expired hold.** Release an unpaid slot when the hold ends or the Checkout Session expires. Stripe sends `checkout.session.expired` when a session expires. [S1] A customer who pays just after the hold ends needs a clear outcome: confirm if the slot is still free, or flag the booking for a refund or a new time and tell the customer quickly.\n\nKeep a booking ledger with your booking ID, Checkout Session ID, provider payment or event ID, amount, currency, timestamps, status and refund history. The provider dashboard answers payment questions. Your ledger answers booking questions. You need both months later.\n\nThe Structured Query Language (SQL) example uses SQLite syntax, which also works on Cloudflare D1. Your database may use different words, but the unique constraint is the key idea.",
+          "code": {
+            "language": "sql",
+            "label": "Idempotent fulfilment guard (SQLite or D1)",
+            "source": "CREATE TABLE IF NOT EXISTS payment_events (\n  provider_session_id TEXT PRIMARY KEY,\n  provider_event_id TEXT NOT NULL,\n  booking_id TEXT NOT NULL,\n  event_type TEXT NOT NULL,\n  fulfilled_at TEXT\n);\n\n-- Run inside one transaction. If the insert changes 0 rows, stop: already handled.\nINSERT OR IGNORE INTO payment_events\n  (provider_session_id, provider_event_id, booking_id, event_type, fulfilled_at)\nVALUES\n  (?, ?, ?, ?, ?);\n\n-- Only when the insert changed 1 row:\nUPDATE bookings\nSET status = 'confirmed', confirmed_at = ?\nWHERE id = ? AND status IN ('held', 'payment_pending');"
+          },
+          "do": "Write the exact path for a duplicate webhook. Name the table or record that stops the second confirmation, and say what a customer sees if they reach the success page before the webhook has been processed."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A webhook arrives with a valid signature for a completed Checkout Session. What should your handler check before confirming the booking?",
+          "options": [
+            "Only that the customer's email address is present in the event.",
+            "Only that the booking ID in the event metadata exists in your database.",
+            "The session's payment status, amount, currency and booking ID against your own record, then run an idempotent confirmation.",
+            "That the customer opened the success page within five minutes."
+          ],
+          "answer": 2,
+          "explain": "A valid signature proves the event came from the provider. It does not prove the session is paid or that its details match your booking. Check payment_status, amount, currency and booking ID, then confirm once even if the webhook repeats. [S2][S7]"
+        },
+        {
+          "question": "Why send an Idempotency-Key when your server creates a Checkout Session?",
+          "options": [
+            "It hides the price from the customer's browser.",
+            "A retry of the same request returns the first response instead of creating a second session.",
+            "It replaces the need to verify webhook signatures.",
+            "It lets the customer reuse the same session forever."
+          ],
+          "answer": 1,
+          "explain": "Stripe stores the response for an idempotency key and returns it on a retry. Use a key per booking attempt, and a new key for a new attempt. It does not replace webhook signature checks or session expiry. [S8]"
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Wire the proof of payment",
+        "intro": "Use this checklist while you build, or while you specify the flow if you are using Payment Links or a prototype.",
+        "items": [
+          "The server creates the session with the price taken from your own record, and stores the session ID on the booking before redirecting.",
+          "The Checkout Session expiry has at least a 5 minute buffer above Stripe's 30 minute minimum, and a new attempt gets a new idempotency key.",
+          "The webhook verifies the signature against the raw body, checks payment status and booking details, and returns a quick 2xx after its fast database work.",
+          "The confirmation function uses a unique record or event ID so a duplicate event or two simultaneous events still confirm one booking and send one email.",
+          "The success page reads the session ID and asks your server for status. Opening an unpaid success URL never confirms a booking.",
+          "An unpaid hold is released when the session or hold expires, and a late payment has a written outcome for the customer."
+        ],
+        "note": "Write the session ID and booking status fields you store. Note one place where a duplicate confirmation could still slip through, and how you will close it."
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Test, launch and handle trouble",
+      "summary": "Run the payment test matrix in sandbox, prepare for failed payments and disputes, and publish clear terms before going live.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Test every path before real money",
+          "minutes": 5,
+          "body": "Run the whole flow in the provider's sandbox or test mode before you take a live payment. Stripe documents test cards and a test mode that use fake card numbers. [S1] Never ask a customer to send card details by email, chat or a support form.\n\nA test passes only when three things agree: the booking status in your app, the message the customer sees, and the record in the provider dashboard. One green success page proves little.\n\nTest at least these ten cases:\n\n- a successful payment;\n- a declined card;\n- a customer who pays and never returns to your site;\n- a duplicate webhook delivered twice, and two copies at the same moment;\n- a delayed payment method that succeeds, and one that fails;\n- an expired Checkout Session that releases the slot;\n- a full refund and a partial refund;\n- a refund failure;\n- a dispute event, if test mode supports it;\n- a tampered price or booking field from the browser. [S1][S2][S5][S6][S7]\n\nAfter any change to checkout, webhook or email code, rerun the affected tests. The completed test plan is part of your final project because it is the evidence a busy owner can check later.",
+          "code": {
+            "language": "json",
+            "label": "Minimum sandbox cases before the first live payment",
+            "source": "{\n  \"must_pass_before_live\": [\n    { \"id\": \"T01\", \"case\": \"valid payment\", \"booking\": \"confirmed once\" },\n    { \"id\": \"T04\", \"case\": \"paid, browser closed before success page\", \"booking\": \"confirmed by webhook\" },\n    { \"id\": \"T06\", \"case\": \"same webhook delivered twice\", \"booking\": \"confirmed once, one email\" },\n    { \"id\": \"T09\", \"case\": \"session or hold expires unpaid\", \"booking\": \"cancelled, slot released\" },\n    { \"id\": \"T13\", \"case\": \"full refund\", \"booking\": \"refunded, fee kept by provider\" },\n    { \"id\": \"T15\", \"case\": \"refund fails\", \"booking\": \"refund needs attention\" }\n  ]\n}"
+          },
+          "do": "Open the checkout test plan and run the first three cases in sandbox today: a valid payment, a customer who pays and never returns, and a duplicate webhook. Record Pass, Fail or Not tested for each."
+        },
+        {
+          "id": "m4l2",
+          "title": "When a customer wants money back or disputes it",
+          "minutes": 5,
+          "body": "Refunds and disputes are normal parts of taking money. A written runbook keeps you calm and consistent.\n\n**Refunds.** Stripe allows full or partial refunds of a successful payment, never more than the original charge. Stripe does not return the original processing fee. Refunds use your available Stripe balance, and card refunds typically appear about 5 to 10 business days later, depending on the bank. A refund can fail, and Stripe then sends a `refund.failed` event. When that happens, contact the customer and arrange another way to repay them. [S5]\n\nWrite down who can approve a refund, how a partial amount is calculated, where the refund is recorded and what the customer is told. Record the refund in both the provider dashboard and your booking ledger.\n\n**Disputes.** A dispute, or chargeback, starts when a cardholder questions a payment with their card issuer. The issuer raises a formal dispute through the card network and reverses the payment. The provider debits your balance for the payment and a dispute fee. You can respond with evidence through the dashboard. [S6]\n\nUseful evidence shows the service was delivered, the customer agreed to the terms, the booking was confirmed and the customer was told how to cancel. [S6] Keep those records together from day one: the policy the customer accepted, the confirmation email, the booking time and any messages.\n\nPrevention is cheaper than evidence. Use a clear statement descriptor, send a confirmation email with the booking details, answer questions quickly and make cancellation easy. [S10]\n\nThis is general information, not legal advice. Consumer rules differ by country, so check your policy with a qualified local adviser. [S5][S6]",
+          "code": {
+            "language": "markdown",
+            "label": "Dispute evidence folder: what to collect for every booking",
+            "source": "## Booking [booking ID]\n\n- [ ] Booking record: service, slot, price, deposit or full payment, booking status history\n- [ ] Policy text the customer saw before paying, with the date and time it was shown\n- [ ] Checkout page or Payment Link receipt showing the description and amount\n- [ ] Stripe payment record and Checkout Session ID\n- [ ] Confirmation email sent after the webhook confirmed payment\n- [ ] Statement descriptor shown in the email and on the provider account\n- [ ] Messages with the customer, including any cancellation or refund request\n- [ ] Delivery proof: attendance, session notes, calendar record or service handover\n- [ ] Refund record, if any, and the date it was submitted"
+          },
+          "do": "Write your refund runbook in five lines: who approves, how partial refunds are calculated, where they are recorded, what the customer is told and who handles a dispute. Then create one folder or note for dispute evidence."
+        },
+        {
+          "id": "m4l3",
+          "title": "Go live without breaking the first booking",
+          "minutes": 6,
+          "body": "Before the first real customer pays, complete the account checklist and a short go-live gate.\n\nStripe's account checklist asks you to turn on two-factor authentication (2FA), confirm your statement descriptor and public business information, set up payment notifications, review bank details, review fraud and dispute processes, and check industry restrictions. [S10] Read the prohibited and restricted business list for your category and country before you build. Restricted categories may need extra checks. Prohibited categories cannot use the service. [S9]\n\nTurn on automatic receipts for successful payments. Stripe sends them only after a successful payment, not after a failed or declined one. For delayed payment methods, they go out after the payment is confirmed. Add a description such as the service and booking reference. [S15]\n\nKeep your own ledger as well. A useful record holds the booking ID, provider session ID, provider event ID, amount, currency, status, timestamps and refund history.\n\nIf onboarding is delayed or refused, do not route around the provider's rules. Check your business description and the documents requested. If the category is restricted, provide the extra information. If it is prohibited, use a provider that accepts it or change the offer. A bank transfer with manual reconciliation is a valid fallback for high-value bookings while a decision is pending. Do not tell customers that card checkout is live until a real test payment has succeeded.\n\nThe last gate is small: make one live test payment, watch the webhook confirm the booking, then refund it. Record the result.",
+          "code": {
+            "language": "json",
+            "label": "Booking ledger record to keep for every payment",
+            "source": "{\n  \"booking_id\": \"bk_1042\",\n  \"service\": \"Consultation, 60 minutes\",\n  \"provider\": \"stripe\",\n  \"checkout_session_id\": \"cs_live_or_test\",\n  \"provider_event_id\": \"evt_...\",\n  \"amount_cents\": 5000,\n  \"currency\": \"usd\",\n  \"payment_status\": \"paid\",\n  \"booking_status\": \"confirmed\",\n  \"statement_descriptor\": \"YOUR PRACTICE NAME\",\n  \"receipt_sent\": true,\n  \"refund_ids\": [],\n  \"confirmed_at\": \"2027-01-10T09:04:11Z\"\n}"
+          },
+          "do": "Write your go-live gate as six checkboxes: policy published, statement descriptor shown and set, test plan passed, live payment paid and refunded, receipt on, ledger fields saved. Add the fallback you will use if onboarding is delayed."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which test best proves that your booking is confirmed by the payment provider rather than by the browser?",
+          "options": [
+            "A successful test card shows your success page after payment.",
+            "The customer pays in sandbox and closes the browser before the success page loads. The webhook still confirms one booking and sends one email.",
+            "The payment button changes colour when clicked.",
+            "The success page shows a confirmation as soon as it opens with any session ID."
+          ],
+          "answer": 1,
+          "explain": "Closing the browser before the success page removes the browser from the flow. Only the signed webhook can confirm the booking. Checking that the email is sent once also proves the path is idempotent. [S2][S7]"
+        },
+        {
+          "question": "Your provider onboarding is delayed for your business category. What is the safest next step?",
+          "options": [
+            "Tell customers that card checkout is live and sort it out after the first booking.",
+            "Use a friend's provider account to take payments.",
+            "Hold the slot unpaid for a short window and use a manual invoice or bank transfer fallback. Do not claim card checkout works until a live test payment succeeds.",
+            "Skip the refund policy until the provider asks for one."
+          ],
+          "answer": 2,
+          "explain": "Do not route around provider rules or borrow another business's account. Check your category and documents, keep bookings moving with a manual fallback, and only promise card checkout after a live test payment has succeeded. [S9][S10]"
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Run the pre-launch gate",
+        "intro": "Use this gate before the first real customer pays. If you are still designing the flow, mark each item as Planned and write who will do it.",
+        "items": [
+          "Sandbox tests passed for success, declined payment, paid with no success page, duplicate webhook, expired session, full refund, partial refund, refund failure and dispute.",
+          "One small live test payment was made, confirmed by the webhook, then refunded. The result and date are recorded.",
+          "Refund and cancellation terms and the statement descriptor are visible to the customer before they pay.",
+          "Automatic receipts are on, the booking ledger has the provider IDs and amounts, and the fallback for onboarding delay is written down.",
+          "The account has 2FA on, the business category was checked against the prohibited and restricted list, and the next fee and policy review date is in the calendar."
+        ],
+        "note": "List the tests that passed, the result of the live test, and any open launch risk."
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Launch a booking payment flow you can trust",
+    "brief": "Take one real service from your business and design or build its booking payment flow. The customer picks a slot, pays a deposit or the full amount on a provider-hosted one-off checkout, and your booking is confirmed only by a verified, idempotent webhook. No card form on your site, no saved cards. If you cannot use a provider account, build a labelled prototype in test mode or with a mock provider, and state clearly which parts were not tested with a real provider.",
+    "steps": [
+      "Pick one service and write the offer, price, deposit rule, minimum deposit and refund terms. Fill in **offer-checkout-worksheet.md** and **pricing-and-deposit-worksheet.csv** with fees from the official provider page for your country, read on 2026-12-31 or later.",
+      "Draw the booking state machine. Include held, payment pending, confirmed, cancelled, refunded and disputed. For each state, list the events that can enter it and leave it.",
+      "Build the checkout step. Create a one-off Checkout Session on your server, or use a Payment Link only if your offer is fixed and has no slot logic. Store the session ID on the booking before redirecting the customer. Never build your own card form.",
+      "Build the webhook and the status page. Verify the provider's signature on the raw request body, check the session payment status and confirm the booking once. The success page asks your server for status and never confirms a booking on its own.",
+      "Run **checkout-test-plan.md** in sandbox. Cover a successful payment, a declined card, a customer who pays and never returns, a duplicate webhook, an expired session, a full refund, a partial refund, a refund failure and a dispute. Record expected and actual results.",
+      "Publish the refund and cancellation terms before the payment button, turn on automatic receipts, and write your go-live gate. If you can, make one small live test payment, confirm it through the webhook and refund it."
+    ],
+    "deliverables": [
+      "A one-page flow diagram or state table showing how a booking moves from held to confirmed, and what happens on expiry, refund and dispute.",
+      "The server code or annotated configuration for the one-off checkout and the webhook handler, with secrets kept out of the browser and the repository.",
+      "A completed checkout test plan with Pass, Fail or Not tested for each case, plus one paragraph on anything you could not test.",
+      "The published refund and cancellation text, the statement descriptor and the confirmation email that customers will receive.",
+      "Your fee working for the lowest and typical booking in local currency, with the official rate page and the date you checked it."
+    ],
+    "rubric": [
+      {
+        "criterion": "Offer and fee maths",
+        "points": 15,
+        "looksLike": "One clear service, one payment rule, a minimum deposit that makes sense, and fee workings in local currency with the official source and date. A small deposit is not eaten by the fixed fee."
+      },
+      {
+        "criterion": "Hosted checkout and data boundary",
+        "points": 20,
+        "looksLike": "A server-created one-off Checkout Session (or a justified Payment Link), price set on the server, session ID stored before redirect, no card form on your site, and no secret key in browser code."
+      },
+      {
+        "criterion": "Confirmed by a verified webhook",
+        "points": 20,
+        "looksLike": "Webhook checks the signature on the raw body, returns a quick 2xx, checks payment status and booking details, and calls a fulfilment function that is safe to run twice at the same time."
+      },
+      {
+        "criterion": "States and edge cases",
+        "points": 15,
+        "looksLike": "Six clear states, one event per transition, unpaid holds expire and release the slot, delayed payments stay pending, and the success page only reports the server's status."
+      },
+      {
+        "criterion": "Refunds, disputes and receipts",
+        "points": 15,
+        "looksLike": "A published policy that matches the dashboard, a clear approval route, a statement descriptor shown to the customer, automatic receipts on, and a place to keep dispute evidence."
+      },
+      {
+        "criterion": "Tests and honest go-live gate",
+        "points": 15,
+        "looksLike": "The test plan shows real results for success, abandonment, duplicate webhook, expiry, refunds and dispute. One live test payment is paid and refunded, or the gap is stated plainly."
+      }
+    ]
+  },
+  "recap": [
+    "A payment facilitator lets you take card payments without your own merchant account, but you still need a provider account and onboarding checks. [S16]",
+    "A hosted checkout keeps card data off your server. Create a one-off Checkout Session with `mode=payment`, store the session ID on the booking and redirect.",
+    "A booking is confirmed by a verified, idempotent webhook after checking the session's payment status, not by the success page. [S2]",
+    "Fees are a percentage plus a fixed amount, so small deposits lose a larger share. Refunds usually do not return the original processing fee. [S4][S5]",
+    "Test success, abandonment, duplicate webhooks, expiry, refunds, refund failure and disputes in sandbox before you take real money."
+  ],
+  "glossary": [
+    {
+      "term": "Merchant account",
+      "definition": "A bank account that holds card payments before they reach your business bank account. Opening one usually involves underwriting by a bank. [S16]"
+    },
+    {
+      "term": "Payment facilitator (payfac)",
+      "definition": "A payment service provider that lets many businesses take card payments under its master merchant account. [S16]"
+    },
+    {
+      "term": "Payment provider",
+      "definition": "The company whose account you use to create hosted payment pages, process payments and receive payment events."
+    },
+    {
+      "term": "Hosted checkout",
+      "definition": "A payment page controlled by the provider. The customer enters card details there, so card data does not touch your server. [S1]"
+    },
+    {
+      "term": "Checkout Session",
+      "definition": "A one-off payment object created by your server. It defines the amount, currency, line items, success page and expiry, and returns a hosted page URL. [S1]"
+    },
+    {
+      "term": "Payment Link",
+      "definition": "A reusable, provider-hosted payment page you can create without code. Good for one fixed offer, but not tied to a single slot unless you add controls. [S3]"
+    },
+    {
+      "term": "Payment Card Industry Data Security Standard (PCI DSS)",
+      "definition": "The card industry's data security standard for anyone who stores, processes or transmits cardholder data, directly or through a third party. [S12][S11]"
+    },
+    {
+      "term": "Self-Assessment Questionnaire A (SAQ A)",
+      "definition": "A self-assessment for card-not-present merchants who fully outsource all card data functions to compliant providers. The merchant still has duties, including confirming the provider's compliance and validating its own. [S11][S12]"
+    },
+    {
+      "term": "Authorisation",
+      "definition": "A hold placed on funds on the customer's payment method. It is not the same as taking the money. [S14]"
+    },
+    {
+      "term": "Capture",
+      "definition": "The step that takes the money after an authorisation, or at the same time as the payment when capture is automatic. [S14]"
+    },
+    {
+      "term": "Deposit",
+      "definition": "In this course, a real captured payment made at booking, with the balance due later. It is not an uncaptured card hold."
+    },
+    {
+      "term": "Webhook",
+      "definition": "An HTTP request that the provider sends to your server when an event happens, such as a completed checkout. On Stripe, verify the signature before you trust it. [S7]"
+    },
+    {
+      "term": "Idempotent",
+      "definition": "Safe to run more than once with the same result. A duplicate webhook must confirm one booking, not two, and send one email."
+    },
+    {
+      "term": "Idempotency key",
+      "definition": "A unique value sent with an application programming interface (API) request so a retry returns the first result instead of creating a second payment or session. [S8]"
+    },
+    {
+      "term": "Dispute (chargeback)",
+      "definition": "A formal challenge to a card payment raised with the card issuer. The provider debits the payment amount and a dispute fee, and you can answer with evidence. [S6]"
+    },
+    {
+      "term": "Statement descriptor",
+      "definition": "The short text a customer sees on their card statement. On Stripe it is 5 to 22 characters. A clear descriptor helps prevent disputes. [S10]"
+    },
+    {
+      "term": "Refund",
+      "definition": "Money returned to the customer's original payment method, in full or in part, up to the original charge. On Stripe, the original processing fee is not returned. [S5]"
+    },
+    {
+      "term": "HTTP (Hypertext Transfer Protocol)",
+      "definition": "The rules browsers and servers use to send requests and responses over the web. HTTPS is the secure version."
+    },
+    {
+      "term": "HTTP header",
+      "definition": "Extra information sent with a web request or response, such as `Idempotency-Key` or `Stripe-Signature`."
+    },
+    {
+      "term": "POST request",
+      "definition": "An HTTP request that sends data to a server, such as a request to create a Checkout Session or to receive a webhook."
+    },
+    {
+      "term": "Endpoint",
+      "definition": "The web address your server exposes so another system, such as a payment provider, can send it requests."
+    },
+    {
+      "term": "Raw request body",
+      "definition": "The exact bytes of an incoming request before any parser changes them. Signature checks must use the raw body."
+    },
+    {
+      "term": "2xx response",
+      "definition": "An HTTP status code from 200 to 299. It tells the sender that the request succeeded."
+    },
+    {
+      "term": "Redirect",
+      "definition": "To send a customer's browser to another web address, such as a hosted payment page."
+    }
+  ],
+  "next": [
+    "Take **Course 8: Shipping a real product safely** to add rate limits, bot checks and security headers around your booking and checkout endpoints.",
+    "Take **Course 2: The zero-cost stack for a solo builder** if you still need a place to host the booking page and webhook handler.",
+    "Read the PCI Security Standards Council Frequently Asked Questions (FAQ) 1092 and your provider's current terms, then ask a local adviser to check your refund, receipt and tax duties for the countries you sell in. [S12]",
+    "If you later need recurring billing or saved cards, study that as a separate project. Do not add stored cards to a one-off booking flow without a real need and a new review of the risks."
+  ],
+  "templates": [
+    {
+      "name": "Offer and checkout worksheet",
+      "path": "/courses/payments-without-merchant-account/templates/offer-checkout-worksheet.md",
+      "description": "One-page worksheet to fix your offer, amount, deposit rule and fee maths before you open a provider account."
+    },
+    {
+      "name": "Checkout flow checklist",
+      "path": "/courses/payments-without-merchant-account/templates/checkout-flow-checklist.md",
+      "description": "Build and launch checklist from slot hold to webhook, receipts and refunds."
+    },
+    {
+      "name": "Payment provider comparison",
+      "path": "/courses/payments-without-merchant-account/templates/payment-provider-comparison.csv",
+      "description": "Spreadsheet for comparing Stripe, PayPal and other providers on booking features. Fill each cell from current official pages."
+    },
+    {
+      "name": "Refund policy template",
+      "path": "/courses/payments-without-merchant-account/templates/refund-policy-template.md",
+      "description": "Plain-English refund and cancellation policy with fill-in fields. This is a template, not legal advice."
+    },
+    {
+      "name": "Booking confirmation email",
+      "path": "/courses/payments-without-merchant-account/templates/booking-confirmation-email.md",
+      "description": "Email to send only after your server confirms payment. Includes the statement descriptor and a cancellation link."
+    },
+    {
+      "name": "Checkout test plan",
+      "path": "/courses/payments-without-merchant-account/templates/checkout-test-plan.md",
+      "description": "Sandbox test matrix with expected booking states, customer messages and provider records."
+    },
+    {
+      "name": "Pricing and deposit worksheet",
+      "path": "/courses/payments-without-merchant-account/templates/pricing-and-deposit-worksheet.csv",
+      "description": "Spreadsheet to compare paying in full with deposit options after provider fees."
+    }
+  ],
+  "research": {
+    "path": "research/05-payments-without-merchant-account.md",
+    "sources": 19
+  }
+}

@@ -1,0 +1,18 @@
+service,full_price,currency,deposit_percent,deposit_amount,provider_fee_percent,provider_fixed_fee,estimated_fee_on_full,net_if_paid_in_full,estimated_fee_on_deposit,net_if_deposit_only,fee_share_of_deposit,balance_due_after_deposit,notes
+Example consultation,100.00,USD,30,30.00,2.9,0.30,3.20,96.80,1.17,28.83,3.9%,70.00,"Worked example using Stripe US standard card rate on 2026-12-31. Replace with current rates for your provider and country."
+Example small deposit,20.00,USD,25,5.00,2.9,0.30,0.88,19.12,0.45,4.55,9.0%,15.00,"Worked example. A small deposit loses a larger share to the fixed fee."
+Your service 1,,,,,,,,,,,,,
+Your service 2,,,,,,,,,,,,,
+Your service 3,,,,,,,,,,,,,
+,,,,,,,,,,,,,
+Formula notes,,,,,,,,,,,,,
+full_price,Your full price for the service,,,,,,,,,,,,
+deposit_amount,full_price times deposit_percent divided by 100,,,,,,,,,,,,
+estimated_fee_on_full,full_price times provider_fee_percent divided by 100 plus provider_fixed_fee,,,,,,,,,,,,
+net_if_paid_in_full,full_price minus estimated_fee_on_full,,,,,,,,,,,,
+estimated_fee_on_deposit,deposit_amount times provider_fee_percent divided by 100 plus provider_fixed_fee,,,,,,,,,,,,
+net_if_deposit_only,deposit_amount minus estimated_fee_on_deposit,,,,,,,,,,,,
+fee_share_of_deposit,estimated_fee_on_deposit divided by deposit_amount times 100,,,,,,,,,,,,
+balance_due_after_deposit,full_price minus deposit_amount,,,,,,,,,,,,
+"Check on","Provider pricing page URL and date checked: __________",,,,,,,,,,,,
+"Caution","This sheet is a planning aid, not a quote. Published rates and rules differ by country, account and payment method.",,,,,,,,,,,,

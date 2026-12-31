@@ -1,0 +1,39 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://example.com/#organization",
+      "name": "Example Labs",
+      "url": "https://example.com/",
+      "logo": "https://example.com/logo.png",
+      "description": "Replace this with one true sentence about the company.",
+      "sameAs": [
+        "https://example.com/about"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://example.com/app/#software",
+      "name": "Example App",
+      "url": "https://example.com/app/",
+      "description": "Replace this with one true sentence about what the app does and who it is for.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web browser",
+      "featureList": [
+        "Replace with a feature that is visible on the page",
+        "Works offline",
+        "Syncs between devices"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "url": "https://example.com/app/pricing/"
+      },
+      "publisher": {
+        "@id": "https://example.com/#organization"
+      }
+    }
+  ]
+}

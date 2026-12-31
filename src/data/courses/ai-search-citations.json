@@ -1,0 +1,508 @@
+{
+  "slug": "ai-search-citations",
+  "number": 4,
+  "title": "Getting cited by AI search",
+  "promise": "Make a product show up in ChatGPT and Perplexity answers, not only on Google.",
+  "audience": "Founders and marketers of small software products who already have a public website. You do not need to be a search engine optimisation (SEO) expert. You need a way to edit pages, check crawler access and run simple tests.",
+  "time": "4 to 5 hours",
+  "outcomes": [
+    "Explain how an artificial intelligence (AI) answer engine finds pages, reads passages and chooses citations.",
+    "Audit crawler access for OAI-SearchBot, PerplexityBot, Googlebot and Bingbot, and spot edge blocks.",
+    "Make your product facts agree across your site and add valid Organization and SoftwareApplication structured data.",
+    "Write one answer page that leads with a direct answer and shows real evidence.",
+    "Run a before-and-after prompt panel and log named mentions, citations and factual errors."
+  ],
+  "borrowed": [
+    {
+      "name": "Google Search Central documentation",
+      "pattern": "Short, task-based guidance that separates documented facts from myths, with a link to the primary source for each claim."
+    },
+    {
+      "name": "MDN Web Docs",
+      "pattern": "One concept per lesson, a small copyable code sample, and a clear explanation of what the code does and why."
+    },
+    {
+      "name": "Microsoft Learn",
+      "pattern": "Modules built from short units, with a knowledge check and a hands-on exercise before the final project."
+    },
+    {
+      "name": "Coursera",
+      "pattern": "A stated promise, audience, time estimate and checkable learning outcomes at the top of the course."
+    }
+  ],
+  "templates": [
+    {
+      "name": "AI citation audit",
+      "path": "/courses/ai-search-citations/templates/ai-citation-audit.md",
+      "description": "A one-page audit of crawler access, entity facts, page quality, structured data, proof and measurement."
+    },
+    {
+      "name": "Prompt panel query set",
+      "path": "/courses/ai-search-citations/templates/query-set.csv",
+      "description": "A comma-separated values (CSV) file for 12 to 20 buyer questions, grouped by intent, to run in each AI answer engine."
+    },
+    {
+      "name": "Answer page brief",
+      "path": "/courses/ai-search-citations/templates/answer-page-brief.md",
+      "description": "A writing brief that forces a direct answer, audience, limits, evidence and next step before you draft."
+    },
+    {
+      "name": "Entity fact sheet",
+      "path": "/courses/ai-search-citations/templates/entity-fact-sheet.md",
+      "description": "One source of truth for your product name, category, audience, pricing, features, platform and proof."
+    },
+    {
+      "name": "Citation test log",
+      "path": "/courses/ai-search-citations/templates/citation-test-log.csv",
+      "description": "A running comma-separated values (CSV) log for each prompt and engine on each test date, including mentions, links and errors."
+    },
+    {
+      "name": "Schema.org JSON-LD starter",
+      "path": "/courses/ai-search-citations/templates/schema-snippet.json",
+      "description": "An editable Organization and SoftwareApplication JSON-LD example. Use only facts your page shows."
+    },
+    {
+      "name": "llms.txt starter",
+      "path": "/courses/ai-search-citations/templates/llms-txt-example.txt",
+      "description": "An optional llms.txt example to add after access checks and core pages are in good shape."
+    }
+  ],
+  "finalProject": {
+    "title": "Publish one answer page and prove what changed",
+    "brief": "Pick one question your buyers ask before they pay. Improve or publish one page that answers it better than a summary can. Make your product facts consistent, then run a logged citation test before and after the change. You are not trying to guarantee a citation. You are trying to become easier to find, easier to quote and easier to check.",
+    "steps": [
+      "Choose one high-value buyer question from your query set. Write the direct answer in two sentences before you open your page editor.",
+      "Audit access first. Check robots.txt, your CDN or firewall logs, and confirm that OAI-SearchBot, PerplexityBot, Googlebot and Bingbot can fetch the page.",
+      "Fill in the entity fact sheet. Fix every mismatch on your home page, pricing page, about page and app listing.",
+      "Publish or rewrite the answer page with a direct answer, who it is for, honest limits, specifics and real evidence. Add a date only if you truly changed the page.",
+      "Add or update Organization and SoftwareApplication JSON-LD using visible facts only. Validate the markup and fix errors.",
+      "Run the same prompt panel before and after the change. Log test_date, engine, mode_or_model, prompt_id, brand_named, url_cited, facts_correct, what_was_wrong and other_sources_cited. Use one row per prompt, engine and run. Record losses and no change too."
+    ],
+    "deliverables": [
+      "The web address (URL) of the published or updated answer page, with a note of what changed.",
+      "A filled entity fact sheet and a short list of the mismatches you fixed.",
+      "A citation test log with at least 12 prompts across at least two engines, with a before and after run. Each row covers one prompt, one engine and one run.",
+      "The validated JSON-LD block you added and the result of your robots.txt and edge access checks."
+    ],
+    "rubric": [
+      {
+        "criterion": "Crawler access",
+        "points": 15,
+        "looksLike": "OAI-SearchBot, PerplexityBot, Googlebot and Bingbot are not blocked on the answer page, and you checked the CDN or firewall too."
+      },
+      {
+        "criterion": "Entity consistency",
+        "points": 15,
+        "looksLike": "Name, category, description, price and features match on the pages you control. The fact sheet records the final wording."
+      },
+      {
+        "criterion": "Answer page quality",
+        "points": 25,
+        "looksLike": "The first two paragraphs answer the question in plain words. The page states who it is for, honest limits and concrete specifics."
+      },
+      {
+        "criterion": "Evidence and honesty",
+        "points": 15,
+        "looksLike": "Claims rest on real screenshots, tests or examples. No invented numbers, fake reviews or guaranteed citation claims."
+      },
+      {
+        "criterion": "Baseline and retest",
+        "points": 20,
+        "looksLike": "At least 12 prompts across two engines were logged before and after, with named mentions, links, accuracy and losses recorded."
+      },
+      {
+        "criterion": "Structured data",
+        "points": 10,
+        "looksLike": "Organization and SoftwareApplication JSON-LD match visible facts, pass a validator and avoid invented ratings or prices."
+      }
+    ]
+  },
+  "recap": [
+    "AI answer engines turn a question into searches, read passages and cite the pages that support the answer. You cannot guarantee a citation, but you can make your page easy to retrieve, quote and verify.",
+    "Open the path first. Crawlers need robots.txt access and edge access. OAI-SearchBot, PerplexityBot, Googlebot and Bingbot are separate systems, so test each one.",
+    "Be one clear fact. Use the same product name, category, price and features everywhere, and use structured data only to confirm what the page already shows.",
+    "Write for the buyer, not the robot. Answer in the first two paragraphs, state limits, show real evidence and keep the page current.",
+    "Treat llms.txt as a small optional helper. Google says Search ignores it, and no provider promises that it earns citations.",
+    "Measure with a repeated prompt panel. Record named mentions, links, accuracy and losses. One run proves nothing. A trend across weeks is evidence."
+  ],
+  "glossary": [
+    {
+      "term": "AI answer engine",
+      "definition": "A system that searches for sources, reads them and writes an answer with links. ChatGPT search and Perplexity are examples."
+    },
+    {
+      "term": "AI Overviews",
+      "definition": "Google Search's generative AI answer shown above or beside search results. It is grounded in pages returned by Google Search."
+    },
+    {
+      "term": "Citation",
+      "definition": "A link from an answer to the page that supported a claim. A citation shows that a source was used. It is not a promise of a click or a ranking badge."
+    },
+    {
+      "term": "Query fan-out",
+      "definition": "When an answer engine breaks one user question into several related searches before it builds an answer."
+    },
+    {
+      "term": "Retrieval",
+      "definition": "The step where a search system finds candidate pages or passages for a query."
+    },
+    {
+      "term": "Passage",
+      "definition": "A section of a page, such as a paragraph or list, that an answer engine can read and score on its own."
+    },
+    {
+      "term": "Crawler",
+      "definition": "A software bot that visits pages and follows links, usually to build a search index. OAI-SearchBot and PerplexityBot are crawlers for AI search surfaces."
+    },
+    {
+      "term": "robots.txt",
+      "definition": "A plain text file at the root of a website that tells cooperative crawlers which paths they may crawl. It is a convention, not a security control."
+    },
+    {
+      "term": "noindex",
+      "definition": "A meta tag or HTTP header that asks search engines not to put a page in their index. The crawler has to fetch the page to see it."
+    },
+    {
+      "term": "Schema.org structured data",
+      "definition": "A shared vocabulary that describes things such as an organisation or a software app in a format machines can read."
+    },
+    {
+      "term": "JSON-LD",
+      "definition": "JavaScript Object Notation for Linked Data. A script block that carries Schema.org facts inside an HTML page."
+    },
+    {
+      "term": "Entity",
+      "definition": "A distinct thing, such as your product or company, that search systems try to identify and describe consistently across the web."
+    },
+    {
+      "term": "llms.txt",
+      "definition": "A proposed Markdown file that gives language models a short overview and links to key pages. It is not an approved standard and not a proven citation factor."
+    },
+    {
+      "term": "Prompt panel",
+      "definition": "A fixed set of buyer questions that you run in the same engines on a schedule so you can compare answers over time."
+    },
+    {
+      "term": "Grounding",
+      "definition": "Tying an AI answer to retrieved sources so the answer rests on evidence instead of the model's memory alone."
+    }
+  ],
+  "next": [
+    "Read Google Search Central's guide to optimizing for generative AI features, then compare it with your completed audit.",
+    "Run the prompt panel again every two weeks for a month. Add one new answer page for the question that appears most often without your product.",
+    "Take the Ignisia Courses course on AI workflows for one-person teams. Use its honesty rules and review checklist to keep your answer pages accurate as you publish more.",
+    "If you also need demand, take Marketing a small app with no budget. Use the same no-fake-reviews rule in communities that you use on your own site."
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "How AI answers find and cite a page",
+      "summary": "See what happens between a buyer's question and the link in an answer, and learn which parts you control.",
+      "minutes": 25,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "What an answer engine does",
+          "minutes": 5,
+          "body": "An artificial intelligence (AI) answer engine does not read the whole web and then speak. It turns your question into one or more searches, retrieves candidate pages or passages, reads them and writes an answer with links to the sources it used. Perplexity describes this as three steps: interpret the question, search the web, then summarise with numbered citations [S5].\n\nPerplexity also calls the search step query fan-out. One question becomes several related searches, and the system scores passages, not only whole pages, against the question [S8]. Google's AI Overviews work from pages already returned by Google Search. Snippets from those pages are given to the model, which grounds its answer in them and links to supporting pages [S10].\n\nThe practical lesson: you are not only trying to rank a page for a keyword. You are trying to make one clear passage the best support for a claim an assistant needs to make. That passage must be reachable, readable and trustworthy.",
+          "code": {
+            "language": "text",
+            "label": "Illustration: one buyer question fans out into several searches",
+            "source": "Buyer asks: \"best meal planning app that works offline\"\n\nAn answer engine may search for:\n1. meal planning app offline\n2. meal planner app no account\n3. best free meal planning web app\n\nIt then reads candidate pages and cites the ones that support its answer."
+          },
+          "do": "Write one question a buyer asks before they pay you. Under it, list three searches an assistant might run to answer it."
+        },
+        {
+          "id": "m1l2",
+          "title": "Four engines, four paths",
+          "minutes": 5,
+          "body": "It is tempting to treat AI search as one channel. It is not. Google's AI features sit on top of Google Search ranking and indexing [S9][S10]. Bing says its Copilot and grounding experiences rely on the same crawling, indexing and ranking foundation as Bing search [S13]. ChatGPT search may use OpenAI's own crawler and other search providers. Its help page names relevance, recency and intent as factors that can influence which results appear [S2][S3]. Perplexity runs its own crawler and index. It says PerplexityBot collects pages for search, not foundation-model training [S6].\n\nThe shared ground is the same: be crawlable, accurate, clear, current and a real source of experience. The differences matter when you diagnose a problem. A page blocked from OAI-SearchBot may be absent from ChatGPT answers but fine on Google. A stale pricing page may lose a recency-sensitive question. Test each engine on its own.",
+          "do": "List the engines where your buyers ask questions. Run one buyer question in two of them and note where your product appears, where it does not, and which sources are cited."
+        },
+        {
+          "id": "m1l3",
+          "title": "What you can and cannot control",
+          "minutes": 6,
+          "body": "No provider promises a citation. OpenAI says there is no way to guarantee top placement [S1]. Google says its AI features use normal Search ranking and need no special files, markup or writing style. A page must still be indexed and eligible to show a snippet, and the site must be included in Search generative AI features in Search Console [S9][S19]. Perplexity describes how its answers carry numbered citations, but publishes no checklist that guarantees inclusion [S5]. Treat any offer of guaranteed AI citations as a claim to check.\n\nYou control five things: access, clarity, consistency, evidence and measurement. You can let crawlers fetch your pages. You can answer a question in plain words near the top. You can keep your product facts the same everywhere. You can publish proof that only you have. You can log what assistants say over time.\n\nYou do not control the model version, the account's memory, the user's location, the other sources in the answer or changes to the provider's product. ChatGPT's help page notes that memory and location can change the searches it runs [S2]. That is why one screenshot proves little. A repeated test is worth more than a strong opinion about a secret ranking trick.",
+          "do": "Write a short list with two columns: What we control and What we cannot control. Put at least four items in each column for your product."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which sequence best describes how an AI answer engine builds a cited answer?",
+          "options": [
+            "It writes from memory, then finds a link that looks similar.",
+            "It turns the question into searches, retrieves candidate pages or passages, reads them and writes an answer with supporting links.",
+            "It reads every page on the web and ranks them by keyword density.",
+            "It shows only the first result from Google Search."
+          ],
+          "answer": 1,
+          "explain": "Perplexity describes interpreting the question, searching the web and summarising with citations [S5]. It can fan one question out into several searches and score passages, not only whole pages [S8]."
+        },
+        {
+          "question": "Why can the same question give different answers to two people in ChatGPT search?",
+          "options": [
+            "ChatGPT search returns one fixed answer per day for everyone.",
+            "The answer depends only on the browser font.",
+            "Relevance, recency and intent matter, and memory and location can change the searches that are run [S2].",
+            "Citations are assigned by the first person who asks."
+          ],
+          "answer": 2,
+          "explain": "OpenAI's help page names relevance, recency and intent as factors. It also says memory and location can affect the queries, and third-party search providers can affect the order of related links [S2]. That is why you should log date, engine and context when you test."
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Draw the answer path for three buyer questions",
+        "intro": "Pick three questions your buyers ask before they pay. Map what an assistant would need to find and quote to answer each one.",
+        "items": [
+          "Write three buyer questions. Use the words a buyer would use, not your internal product labels.",
+          "For each question, list two or three searches an answer engine might run after it fans out the question.",
+          "For each question, name the page on your site that should be the best support, or write 'missing' if none exists.",
+          "For each page, write the one passage that should be quoted. If you cannot find one clear passage, mark it as a gap."
+        ],
+        "note": "What did you notice about the pages that would best answer these questions? Which page is missing?"
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Open the path and make your facts agree",
+      "summary": "Fix the gates that stop crawlers, then give assistants one consistent set of facts about your product.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Let the search crawlers in",
+          "minutes": 5,
+          "body": "A crawler cannot cite what it cannot read. The robots.txt file sits at your site root and tells cooperative crawlers which paths they may crawl [S17]. It is a voluntary convention, not a security control. OpenAI says OAI-SearchBot is used to surface sites in ChatGPT search, while GPTBot is a separate training crawler. It recommends allowing OAI-SearchBot and its published Internet Protocol (IP) address ranges, and says a robots.txt change can take about 24 hours to apply [S3]. Perplexity says PerplexityBot surfaces and links sites in its search results. It recommends allowing that bot and says changes can take up to 24 hours [S6]. Perplexity-User is a user-triggered fetch, not a crawler, and Perplexity says it generally ignores robots.txt for it [S6].\n\nLook for accidental blocks. A shared `User-agent: *` rule with `Disallow: /` can keep search crawlers out. If you want to allow AI search but not model training, set OAI-SearchBot and GPTBot in separate groups. Decide what you want before you edit.",
+          "code": {
+            "language": "text",
+            "label": "robots.txt: explicit allows for AI search crawlers",
+            "source": "User-agent: *\nAllow: /\n\n# AI search crawlers\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nSitemap: https://example.com/sitemap.xml"
+          },
+          "do": "Open your live robots.txt. Check whether OAI-SearchBot, PerplexityBot, Googlebot and Bingbot can reach your most important pages. Write down any rule that blocks them."
+        },
+        {
+          "id": "m2l2",
+          "title": "Check the edge and the index",
+          "minutes": 6,
+          "body": "Robots.txt is only the first gate. A content delivery network (CDN), web application firewall (WAF) or bot-protection rule can still block an allowed crawler at the edge. OpenAI and Perplexity both publish IP ranges and recommend permitting them [S3][S6]. Check your server or CDN logs for the four crawler user agents. Then ask your host whether a bot rule would block them.\n\nA `noindex` meta tag or HyperText Transfer Protocol (HTTP) header asks crawlers not to put a page in an index. The crawler must fetch the page to read the instruction [S4]. OpenAI says sites that opt out of OAI-SearchBot will not be shown in ChatGPT search answers, but they can still appear as navigational links [S3].\n\nUse a command-line request as a quick check. It shows the status code your server returns for that user agent. It does not prove the crawler's real IP is allowed, so confirm with logs and the published IP ranges too.",
+          "code": {
+            "language": "bash",
+            "label": "Ask for a page as the search crawler would",
+            "source": "# Check the status code for the crawler user agent\ncurl -I -A \"OAI-SearchBot\" https://example.com/guide\n\n# Look for a noindex directive in the page head\ncurl -s https://example.com/guide | grep -i 'name=\"robots\"'"
+          },
+          "do": "Run the status check on one important page for OAI-SearchBot and PerplexityBot. If you see a 403 or a challenge page, find the edge rule that caused it and record the fix."
+        },
+        {
+          "id": "m2l3",
+          "title": "One product, one set of facts",
+          "minutes": 6,
+          "body": "Assistants have to know who you are. Your product is described on your home page, pricing page, help docs, app listing and social profiles. If the name, category, price, platform or description differ, an assistant has to guess which version is true. Pick one name, one category and one short description. Put the same facts everywhere you control.\n\nSchema.org structured data gives machines a standard way to read facts. Organization describes an organisation, such as its name, URL (web address) and logo [S15]. SoftwareApplication describes a software app, with properties such as applicationCategory, operatingSystem, offers and featureList [S16]. JSON-LD (JavaScript Object Notation for Linked Data) in a script tag is the usual format.\n\nGoogle says no special schema is required for its generative AI features [S9]. Structured data still reduces ambiguity for systems that read Schema.org. The rule: mark up facts that are already visible on the page. Do not claim a rating, a price or a feature the page does not show.",
+          "code": {
+            "language": "json",
+            "label": "JSON-LD: describe the company and the app with visible facts",
+            "source": "{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Organization\",\n      \"@id\": \"https://example.com/#organization\",\n      \"name\": \"Example Labs\",\n      \"url\": \"https://example.com/\"\n    },\n    {\n      \"@type\": \"SoftwareApplication\",\n      \"name\": \"Example Notes\",\n      \"url\": \"https://example.com/notes\",\n      \"description\": \"A free note-taking web app that works offline.\",\n      \"applicationCategory\": \"ProductivityApplication\",\n      \"operatingSystem\": \"Any modern web browser\",\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"0\",\n        \"priceCurrency\": \"USD\"\n      }\n    }\n  ]\n}"
+          },
+          "do": "Fill in the entity fact sheet for your product. Compare it with your home page and pricing page. Fix one mismatch today."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A page is allowed in robots.txt, but an AI search crawler gets a 403 when it fetches the page. What is the most likely cause?",
+          "options": [
+            "The robots.txt file has a spelling mistake.",
+            "A CDN, firewall or bot-protection rule blocks the request at the edge.",
+            "The page is missing llms.txt.",
+            "JSON-LD can only be read after a successful crawl."
+          ],
+          "answer": 1,
+          "explain": "Robots.txt is a convention for cooperative crawlers. A CDN, WAF or bot rule can still block the request. OpenAI and Perplexity both recommend permitting their published IP ranges as well as allowing their bots in robots.txt [S3][S6]."
+        },
+        {
+          "question": "What is the safest rule for JSON-LD on a product page?",
+          "options": [
+            "Mark up every rating and price you hope to have soon.",
+            "Copy the markup from the market leader and change the name.",
+            "Mark up only facts that are visible on the page, using Organization and SoftwareApplication where they fit [S15][S16].",
+            "Add FAQPage markup because Google requires it for AI answers."
+          ],
+          "answer": 2,
+          "explain": "Structured data should confirm visible facts, not add claims. Google says no special schema is required for its generative AI features [S9], and Google removed the FAQ rich result in 2026, so that markup is not a citation shortcut [S12]."
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Open the door and align your facts",
+        "intro": "Do the access checks and the consistency check on your real product. Record what you find before you change anything.",
+        "items": [
+          "Check robots.txt for OAI-SearchBot, PerplexityBot, Googlebot and Bingbot. Record the result for each one.",
+          "Run the crawler status check on one important page. If it fails, note the edge rule and who can change it.",
+          "Fill in the entity fact sheet. List every place where your name, category, price or features differ.",
+          "Fix at least one mismatch and update the page's JSON-LD so it matches what a visitor can see.",
+          "In Search Console, open Settings > Search generative AI and confirm your site is included in Search generative AI features. Record what you find."
+        ],
+        "note": "What broke, what did you change, and which fact is still inconsistent?"
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Build pages worth quoting",
+      "summary": "Write one page that answers the question, shows real proof and tells the truth about limits.",
+      "minutes": 30,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "Answer first, then prove it",
+          "minutes": 5,
+          "body": "A strong answer page does not make a reader hunt. Write it as normal HyperText Markup Language (HTML) with a clear heading and plain paragraphs. Put the question in a heading, then answer it in plain words near the top. Say who the product is for and who it is not for. Add the specifics a buyer needs: price, limits, platforms, setup time and what works offline.\n\nOur field experience at Ignisia Labs is that answering in the first two paragraphs makes a page easier to review and easier to quote. We have not run a controlled study that proves it raises citation rates, so treat it as a sensible test, not a ranking rule [S9]. Google says its AI features have no special writing-style requirement. What it does value is useful, non-commodity content with a unique point of view or first-hand experience [S9][S11].\n\nDo not create twenty thin pages. Three strong pages that answer real questions beat twenty pages written for a robot. One clear page with headings that match buyer questions is easier to read and easier to cite.",
+          "code": {
+            "language": "html",
+            "label": "HTML skeleton for an answer-first page",
+            "source": "<article>\n  <h1>Does Example Notes work offline?</h1>\n  <p><strong>Yes.</strong> Example Notes is a free note-taking web app that opens and saves notes without a connection. Changes sync when the device is back online.</p>\n  <p>It is for people who take notes on a phone or laptop with patchy signal. It is not a shared team wiki.</p>\n\n  <h2>What works offline</h2>\n  <p>Creating, editing and searching notes works with no signal. Sync needs a connection.</p>\n\n  <h2>Try it</h2>\n  <p><a href=\"/notes\">Open Example Notes</a>. No account is needed to try it.</p>\n</article>"
+          },
+          "do": "Take one question from your Module 1 list. Write the direct answer in two sentences before you open your page editor. Then add who the page is for and one honest limit."
+        },
+        {
+          "id": "m3l2",
+          "title": "Show evidence only you can publish",
+          "minutes": 6,
+          "body": "An assistant can summarise ten pages that say the same thing. It has a harder time replacing a page that shows real work. Google's guidance points to first-hand reviews, original research, a unique point of view and direct experience as examples of valuable content [S9][S11].\n\nAt Ignisia Labs, our field experience is that a short, honest test note does more than a page of adjectives. Prepd is our free meal-planning web app. It works offline, syncs when a connection returns, uses a Cloudflare Worker with a D1 database, is hosted with Vercel and needs no account to try. Those are facts we can state plainly. We do not attach a made-up user count to them.\n\nPublish what you can prove: a screenshot of the real flow, a short test with steps and results, a clear limit, or a note about what changed. State the method, the date and the limits. If the result is mixed or small, say so. If you use a customer story, get permission and remove private data.",
+          "code": {
+            "language": "markdown",
+            "label": "A small evidence block you can fill in",
+            "source": "## What we tested\n\n- **Date:** 2026-12-31\n- **Setup:** New browser profile, phone on airplane mode\n- **Steps:** Opened the planner, edited Tuesday, closed the tab, reconnected\n- **Result:** Edit survived and synced once\n- **Limits:** Tested on one browser and one phone. Not a lab benchmark.\n- **Last updated:** 2026-12-31 (only when the page really changes)"
+          },
+          "do": "Add one evidence block to a page you already own. Use a real test you can repeat today. If you cannot prove a claim, remove it or label it as our field experience."
+        },
+        {
+          "id": "m3l3",
+          "title": "Use llms.txt for what it is",
+          "minutes": 5,
+          "body": "The llms.txt proposal asks a site to publish a Markdown file at `/llms.txt` with a short overview and links to detailed Markdown versions of key pages. The current proposal is version 2.1 and describes a human-readable and machine-readable format for agents [S18].\n\nIt is not an approved standard. Google says Google Search ignores llms.txt, and adding one will neither help nor harm visibility in Google Search [S9]. This research found no statement from OpenAI, Perplexity, Google or Bing that their search or answer systems require or rank by it. It may help an agent that chooses to read it, and it is cheap to maintain.\n\nAdd it after the basics, and do not expect it to fix a thin site. A crawler-readable HTML page with accurate facts still does the heavy lifting. If you publish llms.txt, keep the links current and make sure the summaries match your entity fact sheet.",
+          "code": {
+            "language": "markdown",
+            "label": "llms.txt: a small optional map of key pages",
+            "source": "# Example Notes\n\n> A free note-taking web app that works offline and syncs when a connection returns. No account is needed to try it.\n\n## Key pages\n\n- [Offline notes guide](https://example.com/notes/offline): what works with no signal and how sync works.\n- [Pricing](https://example.com/notes/pricing): the free plan and its limits.\n- [Help](https://example.com/notes/help): setup, sync and common questions."
+          },
+          "do": "Only after your access checks and three core pages are in good shape, write a five-line llms.txt that points to your best answer pages. Check every link before you publish."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which page is most likely to be useful support for an AI answer?",
+          "options": [
+            "A long page that repeats the keyword and hides the answer after ten paragraphs of background.",
+            "A page that answers the buyer's question in plain words near the top, states limits and shows real evidence.",
+            "A page with FAQPage markup and no visible answer.",
+            "Twenty thin pages that repeat almost the same text."
+          ],
+          "answer": 1,
+          "explain": "Google says its AI features need no special writing style. It points to useful, non-commodity content such as first-hand experience and original research [S9][S11]. Answering early and showing limits also makes the page easier for a buyer to check."
+        },
+        {
+          "question": "What does Google say about llms.txt for Google Search?",
+          "options": [
+            "It is required for AI Overviews.",
+            "It gives a proven ranking boost.",
+            "Google Search ignores it, and it neither helps nor harms visibility there [S9].",
+            "It replaces your sitemap."
+          ],
+          "answer": 2,
+          "explain": "Google's generative AI guide says Search ignores llms.txt. That does not stop you from keeping one for other agents. It means you should not expect it to earn citations or rankings on Google [S9][S18]."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Draft one answer page that earns the quote",
+        "intro": "Use one real buyer question and write the page you would want an assistant to read. Keep it short and specific.",
+        "items": [
+          "Write the question as the page heading. Put a direct two-sentence answer in the first two paragraphs.",
+          "Add who the page is for, who it is not for and at least two concrete specifics such as price, limits or platforms.",
+          "Add a real evidence block: a test, screenshot, example or short case with method, date and limits.",
+          "Check every fact against your entity fact sheet. Add a last updated date only if you truly changed the page."
+        ],
+        "note": "What evidence did you add? Which claim did you remove because you could not prove it?"
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Test, log and improve honestly",
+      "summary": "Run the same buyer prompts over time, read the results without fooling yourself, and avoid shortcuts that backfire.",
+      "minutes": 30,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Build a prompt panel",
+          "minutes": 5,
+          "body": "There is no public dashboard that shows every AI answer where your product appears. Bing Webmaster Tools has an AI Performance report for supported Microsoft experiences [S14], and that is useful for Bing and Copilot. It does not cover ChatGPT, Perplexity or Google.\n\nBuild your own panel. List 12 to 20 questions your buyers ask before they pay. Group them by intent: problem, comparison, pricing, alternatives and how-to. Remove brand-name questions from the first baseline. You want to know whether you appear when nobody asks for you by name.\n\nUse the buyer's words, not your marketing language. Run each prompt in a fresh chat. ChatGPT's help page notes that memory and location can shape the queries it runs, so two people can see different answers [S2]. Record the engine and the context. The query-set template gives you columns for the buyer's exact question, why it matters, which engines to test, priority and notes.",
+          "code": {
+            "language": "csv",
+            "label": "query-set.csv: actual template header and one example row",
+            "source": "id,intent,buyer_question,why_this_question_matters,engines_to_test,priority_h1_h2_h3,notes\nQ01,Problem,\"What is the best app for meal planning when I have no internet?\",Tests a problem-led question where offline support is the reason to buy.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,Replace with your own product problem"
+          },
+          "do": "Fill the query-set template with 12 to 20 buyer questions. Aim for at least three intent groups and leave out your brand name."
+        },
+        {
+          "id": "m4l2",
+          "title": "Run a clean citation test",
+          "minutes": 6,
+          "body": "A clean test starts before you change your site. Run the whole panel in at least two engines and log each answer. One row in the log is one prompt on one engine on one test date. Record test_date, engine, mode_or_model (the mode or model shown), account_type, country and prompt_id. Then note three separate things: brand_named (was your product named), url_cited (was your page linked) and facts_correct (were the facts right).\n\nKeep the exact wording of any error. If the answer says your app costs money when it is free, write that down. Also list the sources the answer cited. The sources show you who is being quoted for your question.\n\nDo not count only wins. Record losses and no change. A single run proves little because answers vary by model, account, memory, location and time [S2]. Bing's AI Performance report can add a partial view for Microsoft surfaces [S14]. Your own log is the only record that covers all the engines you test.",
+          "code": {
+            "language": "csv",
+            "label": "citation-test-log.csv: actual template header and one example row",
+            "source": "test_date,engine,mode_or_model,account_type,country,prompt_id,exact_prompt,run_number,brand_named,url_cited,cited_url,facts_correct,what_was_wrong,position_in_answer,other_sources_cited,answer_summary,notes,screenshot_file\n2026-12-31,ChatGPT search,default,free,GB,Q01,\"What is the best app for meal planning when I have no internet?\",1,yes,no,,yes,,2,directory.example; blog.example,\"Named the app and described it correctly, but linked a directory instead of the site.\",\"Example row only. Replace it with your real baseline result.\",example-q01-chatgpt-baseline.png"
+          },
+          "do": "Run three prompts from your query set in two engines. Log brand_named, url_cited, facts_correct, what_was_wrong and other_sources_cited. Do not change your site until the baseline is complete."
+        },
+        {
+          "id": "m4l3",
+          "title": "Read results and avoid shortcuts",
+          "minutes": 6,
+          "body": "Read your log after a few weeks, not after one good day. Look for patterns: questions where you are never named, questions where you are named but the facts are wrong, and pages that keep appearing as sources for your competitors' names. If an assistant repeats a wrong fact, fix your source page first. Then test again.\n\nSome shortcuts are not worth the risk. Fake reviews, invented ratings, hidden text, doorway pages, paid placements disguised as answers and mass-produced pages with no experience may work briefly. Google's guidance calls out inauthentic mentions, and its spam policies apply to all of Search, including generative AI responses [S9][S12]. Buyers also notice when an assistant repeats a claim that turns out to be false.\n\nThe honest path is slower and more durable. Publish the real product, real limits, real pricing and real evidence. Add one useful page or proof piece every week or two. Then rerun the same panel and let the trend tell you what to do next.",
+          "do": "Open your log and pick the next page to improve based on one pattern, not one screenshot. Write one honesty rule for your team, such as: we never mark up a rating we have not earned."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "You appear in 4 of 15 prompts in one run right after publishing a new page. What is the best conclusion?",
+          "options": [
+            "You have guaranteed citations from now on.",
+            "You have found the algorithm and should stop testing.",
+            "This is one snapshot. Keep the panel stable, repeat it over several weeks and log the context, then look for a trend [S2][S14].",
+            "You should delete every page that was not cited."
+          ],
+          "answer": 2,
+          "explain": "Answers vary by model, account, memory, location, time and third-party search providers [S2]. One run can show a useful signal, but it does not prove a lasting change. A repeated panel with recorded context is stronger evidence."
+        },
+        {
+          "question": "An assistant keeps repeating an old price for your product. Which action is both honest and useful?",
+          "options": [
+            "Post fake reviews that mention the new price.",
+            "Fix the pricing page first so the source fact is right and current, then retest the panel.",
+            "Add hidden text with the new price to the home page.",
+            "Pay a directory to remove every other source."
+          ],
+          "answer": 1,
+          "explain": "When an answer repeats a wrong fact, your own source page is the first thing to check and fix. Fake reviews, hidden text and disguised paid placements create risk and break search guidance [S9][S12]. Retest after the source is correct."
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Run a baseline you can trust",
+        "intro": "Set up a repeatable baseline before you change your pages. You will compare this run with a later run.",
+        "items": [
+          "Choose at least 12 prompts from your query set, across at least three intent groups, with no brand names.",
+          "Run each prompt in a fresh chat in at least two engines. Record test_date, engine, mode_or_model, account_type and country.",
+          "For every prompt, log brand_named, url_cited, facts_correct, what_was_wrong and other_sources_cited in the citation test log template. Use one row for each prompt, engine and run.",
+          "Book a second run for two weeks later. Repeat the same prompts and record losses and no change, not only wins."
+        ],
+        "note": "Which prompt gave the most surprising answer? What will you fix on your source pages first?"
+      }
+    }
+  ],
+  "research": {
+    "path": "research/04-ai-search-citations.md",
+    "sources": 19
+  }
+}

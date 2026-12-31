@@ -1,0 +1,6 @@
+Week,Day,Task,Agent role,Risk (low/med/high),Done check,Human approval needed,Time box (minutes),Status,Notes
+EXAMPLE-2026-W03,Mon,Brief: offline status message for a meal-plan edit,Planner,Low,Plan lists files and test command,No,20,Done,Example row only. Delete before use.
+EXAMPLE-2026-W03,Tue,Implement one small offline status change,Maker,Medium,Existing tests pass and new offline test passes,Yes before merge,45,Planned,Example row only. Delete before use.
+EXAMPLE-2026-W03,Wed,Fresh review of the draft post about the change,Reviewer,Medium,Checklist complete with no unsourced claim,Yes before posting,20,Planned,Example row only. Delete before use.
+EXAMPLE-2026-W03,Thu,Research three sources for a comparison page,Researcher,Low,Every claim has a quote and URL,No,30,Planned,Example row only. Delete before use.
+EXAMPLE-2026-W03,Fri,Update scorecard and add one eval case,Owner,Low,One new eval case saved,No,20,Planned,Example row only. Delete before use.

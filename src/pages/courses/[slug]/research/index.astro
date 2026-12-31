@@ -1,0 +1,58 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { marked } from 'marked';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import SiteFooter from '../../../../components/SiteFooter.astro';
+import SiteHeader from '../../../../components/SiteHeader.astro';
+import { courses, type Course } from '../../../../lib/courses';
+import '../../../../styles/courses.css';
+
+export function getStaticPaths() {
+  return courses.map((course) => {
+    const file = join(process.cwd(), course.research.path);
+    const markdown = readFileSync(file, 'utf8');
+    return {
+      params: { slug: course.slug },
+      props: { course, html: marked.parse(markdown, { async: false, gfm: true }) as string },
+    };
+  });
+}
+
+interface Props {
+  course: Course;
+  html: string;
+}
+const { course, html } = Astro.props;
+const basePath = `/courses/${course.slug}/`;
+---
+
+<BaseLayout
+  title={`Research note: ${course.title} | Courses | Ignisia Labs`}
+  description={`Sources, key ideas and field experience behind the Ignisia Courses course ${course.title}.`}
+  path={`${basePath}research/`}
+>
+  <SiteHeader current="courses" />
+  <main id="main">
+    <div class="course-scope">
+      <article class="research-page">
+        <header class="research-head">
+          <div class="shell">
+            <p class="breadcrumb"><a href="/courses">All courses</a> <span aria-hidden="true">/</span> <a href={basePath}>Course {String(course.number).padStart(2, '0')}</a> <span aria-hidden="true">/</span> Research note</p>
+            <p class="eyebrow">Research note</p>
+            <h1>{course.title}</h1>
+            <p class="lead">The evidence behind the course: key ideas, supporting details, steps, field experience and a numbered source list. Sources were read on 2026-12-31 unless a different date is shown. Check a price, limit or policy again before you rely on it for a live product.</p>
+            <div class="course-compact">
+              <a class="button" href={basePath}>Back to the course</a>
+              <a class="anchor-btn" href="#sources-list">Jump to sources</a>
+            </div>
+          </div>
+        </header>
+        <div class="shell research-layout">
+          <div class="research-paper" id="sources-list" set:html={html} />
+        </div>
+      </article>
+    </div>
+  </main>
+  <SiteFooter />
+</BaseLayout>

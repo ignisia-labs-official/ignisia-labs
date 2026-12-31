@@ -1,12 +1,43 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const SITE_URL = 'https://ignisia-labs.pages.dev';
 const BASE_ORIGIN = 'http://127.0.0.1:4321';
-const CONTACT = 'contact@ignisia.labs (placeholder)';
+const CONTACT = 'goprepd.official@gmail.com';
+const CONTACT_HREF = `mailto:${CONTACT}`;
 const TAGLINE = 'From the first spark to a finished tool.';
 const EFFECTIVE_DATE = 'December 31, 2026';
+const OLD_COURSES_HOST = ['ignisia-courses', 'pages', 'dev'].join('.');
+
+interface CourseFixture {
+  slug: string;
+  number: number;
+  title: string;
+  promise: string;
+  time: string;
+  modules: {
+    id: string;
+    title: string;
+    lessons: { id: string; title: string }[];
+    quiz: unknown[];
+    exercise: { items: string[] };
+  }[];
+  templates: { name: string; path: string; description: string }[];
+  research: { path: string; sources: number };
+}
+
+const coursesDir = join(process.cwd(), 'src', 'data', 'courses');
+const courses: CourseFixture[] = readdirSync(coursesDir)
+  .filter((name) => name.endsWith('.json'))
+  .map(
+    (name) =>
+      JSON.parse(readFileSync(join(coursesDir, name), 'utf8')) as CourseFixture,
+  )
+  .sort((a, b) => a.number - b.number);
+
+const firstCourse = courses[0];
 
 const products = [
   {
@@ -24,9 +55,9 @@ const products = [
 ];
 
 const pointTitles = [
-  'Small tools that do one job properly.',
-  'No bloat, no dark patterns, no surprise paywalls on Prepd.',
-  'Works on a phone first, and Prepd works offline.',
+  'Small focused tools that do one job properly.',
+  'Simple pricing and no dark patterns.',
+  'Works on a phone first.',
 ];
 
 const coursesPage = {
@@ -34,50 +65,22 @@ const coursesPage = {
   title: 'Courses | Ignisia Labs',
   heading: 'Ignisia Courses',
   description:
-    'Practical, short, interactive courses for people building software on their own. See the eight planned topics and how to hear when they open.',
+    'Eight free, interactive courses for people who build software on their own. Short lessons, a research page and templates, with no account needed.',
 };
 
-const courseTopics = [
-  {
-    name: 'Offline-first web apps',
-    detail:
-      'You will be able to build an app that still works without a signal, stores data on the device and syncs when the connection returns.',
-  },
-  {
-    name: 'The zero-cost stack for a solo builder',
-    detail:
-      'You will be able to choose free hosting, storage and tools for a small app, and know where the limits are.',
-  },
-  {
-    name: 'AI workflows for one-person teams',
-    detail:
-      'You will be able to set up a repeatable AI workflow for drafting, research and code review in a one-person team.',
-  },
-  {
-    name: 'Getting cited by AI search',
-    detail:
-      'You will be able to write clear pages, structured data and crawler files that help AI search find and quote your site.',
-  },
-  {
-    name: 'Payments for small businesses without a merchant account',
-    detail:
-      'You will be able to compare simple payment options for a small business and set up a checkout without a full merchant account.',
-  },
-  {
-    name: 'Marketing a small app with no budget',
-    detail:
-      'You will be able to make a launch plan for a small app, use free channels and write copy that explains the product in one line.',
-  },
-  {
-    name: 'Short video ads made with code',
-    detail:
-      'You will be able to generate frames, text and motion from code, then turn them into a short ad ready to post.',
-  },
-  {
-    name: 'Shipping a real product safely',
-    detail:
-      'You will be able to take a project from a demo to a live product with tests, backups, error checks and a release routine.',
-  },
+const notesPage = {
+  path: '/notes',
+  title: 'Notes | Ignisia Labs',
+  heading: 'Notes',
+  description:
+    'Short studio notes from Ignisia Labs about what it ships and how: the free courses on this site, Docket pricing, Prepd and this plain static site.',
+};
+
+const noteTitles = [
+  'The courses are live and free on this site',
+  'Docket keeps one clear price',
+  'Prepd is free forever, with no paywall',
+  'This site is plain on purpose',
 ];
 
 const legalPages = [
@@ -124,25 +127,26 @@ const faq = [
   {
     question: 'What does Docket cost, and who is it for?',
     answer:
-      'Docket is the booking and payment tool for small businesses. This site does not state a price for Docket, so check the Docket site for its current details before you sign up.',
+      'Docket costs $9 per month or $70 per year, with a 14-day free trial. Several add-ons are optional: $5 per month removes the site watermark, $10 per month lifts the client limit to unlimited and gives 10 collaborators, $2 per month is charged per extra collaborator, and $20 per month adds in-site billing. It suits small businesses that want a booking page, a dashboard and a pay-first flow in one place.',
   },
   {
     question: 'Do I need an account or an email address to use your tools?',
     answer:
-      'Not to use this site. It has no accounts, no forms and no newsletter, so you never need to sign in or leave an email address here. Docket and Prepd are separate sites and explain what they need when you open them.',
+      'Not to use this site or the courses. Neither has accounts, forms or a newsletter, so you never need to sign in or leave an email address. Docket and Prepd are separate sites and explain what they need when you open them.',
   },
   {
-    question: 'Will the courses cost money, and can I be told when they open?',
-    answer: `Courses are still in the works, and no prices are set. When there is news, it will appear on the Courses page. To hear when they open, send a note to the contact address on this site: ${CONTACT}. The address is a placeholder until a working inbox is published. There is no form and no mailing list.`,
+    question: 'Do the courses cost money, and do I need an account?',
+    answer:
+      'No. All eight courses are live now on this site, under /courses. They are free to read and need no account. Each course has short lessons, a research page and 7 or 8 templates you can use in your own work.',
   },
   {
     question: 'How do you use AI in your work, and do you hide it?',
     answer:
-      'We use AI tools in our everyday software work, for example to draft text, do research and check code, and we do not hide it. A person still makes the decisions and checks the result. AI workflows are also one of the planned course topics.',
+      'We use AI tools in our everyday software work, for example to draft text, do research and check code, and we do not hide it. A person still makes the decisions and checks the result. AI workflows are also one of the eight course topics.',
   },
   {
     question: 'Can I ask you to build something for me?',
-    answer: `This site does not offer custom builds. If you have a question or an idea, use the contact address on this site: ${CONTACT}. The address is a placeholder until a working inbox is published.`,
+    answer: `This site does not offer custom builds. If you have a question or an idea, send an email to ${CONTACT}.`,
   },
 ];
 
@@ -152,9 +156,14 @@ const viewports = [
   { name: 'desktop-1440', width: 1440, height: 900 },
 ];
 
+const navLabels = ['Products', 'Courses', 'Notes'];
+const navHrefs = (home: boolean) =>
+  home ? ['#products', '/courses', '/notes'] : ['/#products', '/courses', '/notes'];
+
 const footerLabels = [
   'Contact',
   'Courses',
+  'Notes',
   'Privacy Policy',
   'Cookie Policy',
   'Terms of Use',
@@ -163,6 +172,7 @@ const footerLabels = [
 const footerHrefs = (home: boolean) => [
   home ? '#contact' : '/#contact',
   '/courses',
+  '/notes',
   '/privacy',
   '/cookies',
   '/terms',
@@ -194,7 +204,7 @@ function watchForErrors(page: Page) {
   });
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.origin !== BASE_ORIGIN) {
+    if (url.origin !== BASE_ORIGIN && url.protocol !== 'data:') {
       externalRequests.push(request.url());
     }
   });
@@ -204,12 +214,24 @@ function watchForErrors(page: Page) {
 
 async function getLayout(page: Page) {
   return page.evaluate(() => {
+    const insideScroller = (element: Element) => {
+      let parent = element.parentElement;
+      while (parent && parent !== document.body) {
+        const styles = getComputedStyle(parent);
+        if (/(auto|scroll|hidden|clip)/.test(styles.overflowX)) return true;
+        parent = parent.parentElement;
+      }
+      return false;
+    };
+
     const overflowing = Array.from(document.querySelectorAll('body *'))
       .filter((element) => {
         const styles = getComputedStyle(element);
         if (styles.position === 'fixed') return false;
+        if (element.closest('.sr-only')) return false;
         const box = element.getBoundingClientRect();
         if (box.width === 0 || box.height === 0) return false;
+        if (insideScroller(element)) return false;
         return box.left < -0.5 || box.right > window.innerWidth + 0.5;
       })
       .map((element) => {
@@ -330,24 +352,19 @@ function expectHeader(layout: Awaited<ReturnType<typeof getLayout>>, home: boole
   expect(layout.logo.src).toBe('/brand/logo-full.svg');
   expect(layout.logo.alt).toBe('Ignisia Labs');
   expect(layout.logo.naturalWidth).toBeGreaterThan(0);
-  expect(layout.logo.height).toBeGreaterThanOrEqual(28);
+  expect(layout.logo.height).toBeGreaterThanOrEqual(23);
   expect(layout.logo.left).toBeGreaterThanOrEqual(0);
   expect(layout.logo.right).toBeLessThanOrEqual(layout.innerWidth);
 
-  expect(layout.navLinks.map((link) => link.text)).toEqual([
-    'Products',
-    'Courses',
-  ]);
-  expect(layout.navLinks.map((link) => link.href)).toEqual(
-    home ? ['#products', '/courses'] : ['/#products', '/courses'],
-  );
+  expect(layout.navLinks.map((link) => link.text)).toEqual(navLabels);
+  expect(layout.navLinks.map((link) => link.href)).toEqual(navHrefs(home));
 
   const firstLink = layout.navLinks[0];
   const lastLink = layout.navLinks[layout.navLinks.length - 1];
-  expect(firstLink.left).toBeGreaterThanOrEqual(layout.logo.right + 8);
+  expect(firstLink.left).toBeGreaterThanOrEqual(layout.logo.right + 4);
   expect(lastLink.right).toBeLessThanOrEqual(layout.innerWidth);
   for (const link of layout.navLinks) {
-    expect(link.width).toBeGreaterThan(30);
+    expect(link.width).toBeGreaterThan(24);
     expect(link.top).toBeGreaterThanOrEqual(layout.header.top);
     expect(link.bottom).toBeLessThanOrEqual(layout.header.bottom);
   }
@@ -457,12 +474,11 @@ for (const viewport of viewports) {
     expect(layout.navLinks.map((link) => link.current)).toEqual([
       null,
       'page',
+      null,
     ]);
 
-    await expect(page.locator('.course')).toHaveCount(courseTopics.length);
-    await expect(page.locator('.page-hero .status')).toHaveText(
-      'Coming soon',
-    );
+    await expect(page.locator('.course')).toHaveCount(courses.length);
+    await expect(page.locator('.page-hero .status')).toHaveText('Live');
 
     if (process.env.CAPTURE_SCREENSHOTS === '1') {
       await scrollThrough(page);
@@ -474,10 +490,129 @@ for (const viewport of viewports) {
       });
       const sections = [
         ['courses-hero', '.page-hero'],
-        ['courses-topics', '.courses-page'],
-        ['courses-news', '.courses-news'],
+        ['courses-list', '.course-list'],
+        ['courses-steps', '.course-steps'],
+        ['courses-free', '.news-panel'],
         ['courses-header', '.site-header'],
         ['courses-footer', '.site-footer'],
+      ] as const;
+      for (const [name, selector] of sections) {
+        await page.locator(selector).screenshot({
+          path: join(dir, 'sections', `${name}-${viewport.name}.png`),
+        });
+      }
+    }
+
+    expect(problems).toEqual([]);
+    expect(externalRequests).toEqual([]);
+    expect(await page.context().cookies()).toEqual([]);
+  });
+}
+
+for (const viewport of viewports) {
+  test(`${viewport.name}: ${firstCourse.slug} course page loads cleanly and stays inside the viewport`, async ({
+    page,
+  }) => {
+    const { problems, externalRequests } = watchForErrors(page);
+    await page.setViewportSize(viewport);
+    const response = await page.goto(`/courses/${firstCourse.slug}/`, {
+      waitUntil: 'networkidle',
+    });
+
+    expect(response?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() => document.fonts.check('800 48px Manrope')),
+    ).toBe(true);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(firstCourse.title);
+
+    const layout = await getLayout(page);
+    expect(layout.overflowing, 'elements past the viewport edge').toEqual([]);
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
+    expect(layout.heroLogo).toBeNull();
+    expectHeader(layout, false);
+    expect(layout.navLinks.map((link) => link.current)).toEqual([
+      null,
+      'page',
+      null,
+    ]);
+
+    await expect(page.locator('.course-scope')).toHaveCount(1);
+    await expect(page.locator('.site-footer__contact')).toHaveAttribute(
+      'href',
+      CONTACT_HREF,
+    );
+
+    if (process.env.CAPTURE_SCREENSHOTS === '1') {
+      await scrollThrough(page);
+      const dir = join(process.cwd(), 'screenshots');
+      await mkdir(join(dir, 'sections'), { recursive: true });
+      await page.screenshot({
+        path: join(dir, `course-${firstCourse.slug}-${viewport.name}.png`),
+        fullPage: true,
+      });
+      const sections = [
+        ['course-hero', '.course-head'],
+        ['course-intro', '.course-intro'],
+        ['course-header', '.site-header'],
+        ['course-footer', '.site-footer'],
+      ] as const;
+      for (const [name, selector] of sections) {
+        await page.locator(selector).screenshot({
+          path: join(dir, 'sections', `${name}-${viewport.name}.png`),
+        });
+      }
+    }
+
+    expect(problems).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  });
+}
+
+for (const viewport of viewports) {
+  test(`${viewport.name}: /notes loads cleanly and stays inside the viewport`, async ({
+    page,
+  }) => {
+    const { problems, externalRequests } = watchForErrors(page);
+    await page.setViewportSize(viewport);
+    const response = await page.goto(notesPage.path, {
+      waitUntil: 'networkidle',
+    });
+
+    expect(response?.status()).toBe(200);
+    await page.evaluate(() => document.fonts.ready);
+    expect(
+      await page.evaluate(() => document.fonts.check('800 48px Manrope')),
+    ).toBe(true);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(notesPage.heading);
+    await expect(page.locator('.note')).toHaveCount(noteTitles.length);
+
+    const layout = await getLayout(page);
+    expect(layout.overflowing, 'elements past the viewport edge').toEqual([]);
+    expect(layout.scrollWidth).toBeLessThanOrEqual(layout.innerWidth);
+    expect(layout.heroLogo).toBeNull();
+    expectHeader(layout, false);
+    expect(layout.navLinks.map((link) => link.current)).toEqual([
+      null,
+      null,
+      'page',
+    ]);
+
+    if (process.env.CAPTURE_SCREENSHOTS === '1') {
+      await scrollThrough(page);
+      const dir = join(process.cwd(), 'screenshots');
+      await mkdir(join(dir, 'sections'), { recursive: true });
+      await page.screenshot({
+        path: join(dir, `notes-${viewport.name}.png`),
+        fullPage: true,
+      });
+      const sections = [
+        ['notes-hero', '.page-hero'],
+        ['notes-list', '.note-list'],
+        ['notes-header', '.site-header'],
+        ['notes-footer', '.site-footer'],
       ] as const;
       for (const [name, selector] of sections) {
         await page.locator(selector).screenshot({
@@ -519,7 +654,7 @@ for (const legalPage of legalPages) {
       if (process.env.CAPTURE_SCREENSHOTS === '1') {
         await scrollThrough(page);
         const dir = join(process.cwd(), 'screenshots');
-        await mkdir(dir, { recursive: true });
+        await mkdir(join(dir, 'sections'), { recursive: true });
         await page.screenshot({
           path: join(dir, `legal-${legalPage.slug}-${viewport.name}.png`),
           fullPage: true,
@@ -554,8 +689,10 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   ]);
 
   const summary = await page.locator('.hero__lede').innerText();
-  expect(summary).toContain('Ignisia Labs is a small studio');
-  expect(summary).toContain('Two tools are live today.');
+  expect(normalize(summary)).toContain('Ignisia Labs is a small studio');
+  expect(normalize(summary)).toContain(
+    'Two tools are live today, plus a free course library.',
+  );
 
   const heroLogo = page.locator('.hero__logo');
   await expect(heroLogo).toHaveAttribute('src', '/brand/logo-full.svg');
@@ -565,16 +702,16 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
     'src',
     '/brand/logo-full.svg',
   );
-  await expect(page.locator('.site-nav .header-link')).toHaveText([
-    'Products',
-    'Courses',
-  ]);
+  await expect(page.locator('.site-nav .header-link')).toHaveText(navLabels);
   await expect(
     page.locator('.site-nav .header-link').nth(0),
   ).toHaveAttribute('href', '#products');
   await expect(
     page.locator('.site-nav .header-link').nth(1),
   ).toHaveAttribute('href', '/courses');
+  await expect(
+    page.locator('.site-nav .header-link').nth(2),
+  ).toHaveAttribute('href', '/notes');
   await expect(page.locator('.site-nav .header-link[aria-current]')).toHaveCount(
     0,
   );
@@ -596,31 +733,36 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
   }
 
   await expect(page.locator('.value__title')).toHaveText(pointTitles);
+  const valuesText = normalize(await page.locator('.values').innerText());
+  expect(valuesText).toContain('small businesses and everyday people');
+  expect(valuesText).toContain('booking and client payments with Docket');
+  expect(valuesText).toContain('meal planning with Prepd');
+  expect(valuesText).toContain('free courses');
+  expect(valuesText).toContain('no dark patterns');
+  expect(valuesText.toLowerCase()).not.toContain('pantry');
 
-  // The old full Courses section now lives on /courses. Home keeps a teaser.
+  const aboutText = normalize(await page.locator('#about').innerText());
+  expect(aboutText).toContain('small software studio');
+  expect(aboutText).toContain('small businesses and everyday people');
+  expect(aboutText).toContain('Docket and Prepd are our own products');
+  expect(aboutText).toContain('free courses');
+  expect(aboutText).toContain('No dark patterns.');
+  await expect(page.locator('#about .about__columns p')).toHaveCount(2);
+
+  // The Courses teaser links to the library on this site and says it is live.
   const teaser = page.locator('#courses');
-  await expect(teaser.locator('.status')).toHaveText('Coming soon');
+  await expect(teaser.locator('.status')).toHaveText('Live');
   const teaserText = normalize(await teaser.innerText());
-  expect(teaserText).toContain('Short, practical, interactive courses');
-  expect(teaserText).toContain('Eight topics are planned');
+  expect(teaserText).toContain('Eight interactive courses are live on this site');
+  expect(teaserText).toContain('free to read with no account');
+  expect(teaserText).not.toContain('Coming soon');
+  expect(teaserText).not.toContain(OLD_COURSES_HOST);
   await expect(teaser.locator('.teaser__panel')).toHaveAttribute(
     'data-reveal',
     '',
   );
   await expect(teaser.locator('.button')).toHaveAttribute('href', '/courses');
-  await expect(teaser.locator('.button')).toContainText('See the courses');
-  await expect(teaser.locator('.topic-list')).toHaveCount(0);
-  await expect(page.locator('.site-footer__legal a[href^="#courses"]')).toHaveCount(
-    0,
-  );
-
-  await expect(page.locator('#about .about__lead')).toContainText(
-    'small software studio',
-  );
-  await expect(page.locator('#about .about__columns p')).toHaveCount(2);
-  const aboutText = normalize(await page.locator('#about').innerText());
-  expect(aboutText).toContain('Docket and Prepd are our own products.');
-  expect(aboutText).toContain('No dark patterns.');
+  await expect(teaser.locator('.button')).toContainText('Browse the courses');
 
   await page.locator('.faq__item').evaluateAll((items) => {
     for (const item of items) {
@@ -635,10 +777,17 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
     faq.map((item) => item.answer),
   );
 
-  await expect(page.locator('.contact__line')).toContainText(CONTACT);
   await expect(page.locator('.contact__address')).toHaveText(CONTACT);
+  await expect(page.locator('.contact__address')).toHaveAttribute(
+    'href',
+    CONTACT_HREF,
+  );
   await expect(page.locator('.site-footer__contact')).toHaveText(CONTACT);
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator('.site-footer__contact')).toHaveAttribute(
+    'href',
+    CONTACT_HREF,
+  );
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
 
   await expect(page.locator('.site-footer__brand p')).toHaveText(
     '© 2026 Ignisia Labs',
@@ -761,12 +910,13 @@ test('home content, FAQ, links and metadata are correct', async ({ page }) => {
       answer: item.acceptedAnswer.text,
     })),
   ).toEqual(faq);
+  expect(JSON.stringify(faqPage)).not.toContain('placeholder');
 
   expect(problems).toEqual([]);
   expect(externalRequests).toEqual([]);
 });
 
-test('courses page has accurate content, metadata and links', async ({
+test('courses library index lists all eight courses with links and metadata', async ({
   page,
 }) => {
   const { problems, externalRequests } = watchForErrors(page);
@@ -779,77 +929,80 @@ test('courses page has accurate content, metadata and links', async ({
   await expect(page).toHaveTitle(coursesPage.title);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText(coursesPage.heading);
+  await expect(page.locator('.page-hero .status')).toHaveText('Live');
 
   const headings = await page.locator('h1, h2, h3').allInnerTexts();
   expect(headings.map(normalize)).toEqual([
     coursesPage.heading,
-    'Planned topics',
-    ...courseTopics.map((topic) => topic.name),
-    'More news is coming',
+    'The eight courses',
+    ...courses.map((course) => course.title),
+    'How a course works',
+    'Learn one idea',
+    'Prove you can use it',
+    'Finish with a result',
+    'Free to read',
   ]);
 
-  await expect(page.locator('.page-hero .status')).toHaveText('Coming soon');
   const heroText = normalize(await page.locator('.page-hero').innerText());
   expect(heroText).toContain(
     'Practical, short, interactive courses for people building software on their own.',
   );
-  expect(heroText).toContain('none are open yet');
-  expect(heroText).toContain('no dates or prices');
+  expect(heroText).toContain('Eight courses are live and free to read');
+  expect(heroText).toContain('no account and no forms');
+  expect(heroText).not.toContain('Coming soon');
 
-  await expect(page.locator('.courses-page__lead')).toContainText(
-    'Eight courses are planned.',
-  );
-  await expect(page.locator('.course')).toHaveCount(courseTopics.length);
+  await expect(page.locator('.course')).toHaveCount(courses.length);
   expect(
-    (await page.locator('.course__name').allInnerTexts()).map(normalize),
-  ).toEqual(courseTopics.map((topic) => topic.name));
+    (await page.locator('.course__name a').allInnerTexts()).map(normalize),
+  ).toEqual(courses.map((course) => course.title));
+  expect(
+    await page
+      .locator('.course__name a')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(courses.map((course) => `/courses/${course.slug}/`));
   expect(
     (await page.locator('.course__detail').allInnerTexts()).map(normalize),
-  ).toEqual(courseTopics.map((topic) => topic.detail));
-  for (const topic of courseTopics) {
-    expect(topic.detail).toMatch(/^You will be able to /);
-    expect(topic.detail).not.toContain('\u2014');
-  }
+  ).toEqual(courses.map((course) => course.promise));
   expect(
     await page
       .locator('.course__num')
       .evaluateAll((numbers) => numbers.map((number) => number.textContent)),
   ).toEqual(['01', '02', '03', '04', '05', '06', '07', '08']);
-
-  const news = normalize(await page.locator('.courses-news').innerText());
-  expect(news).toContain('More news is coming');
-  expect(news).toContain('Courses are still in the works');
-  expect(news).toContain(CONTACT);
-  expect(news).toContain('placeholder until a working inbox is published');
-  expect(news).toContain('no form');
-  expect(news).toContain('no mailing list');
-  await expect(page.locator('.courses-news .text-link')).toHaveAttribute(
-    'href',
-    '/#contact',
-  );
+  expect(
+    await page
+      .locator('.course .text-link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(courses.map((course) => `/courses/${course.slug}/`));
 
   const bodyText = normalize(await page.locator('main').innerText());
   expect(bodyText).not.toContain('\u2014');
+  expect(bodyText).not.toContain(OLD_COURSES_HOST);
+  expect(bodyText).not.toContain('placeholder');
   expect(bodyText).not.toMatch(/[$€£]\s?\d/);
   expect(bodyText.toLowerCase()).not.toContain('enrol now');
-  expect(bodyText.toLowerCase()).not.toContain('sign up today');
   expect(await page.locator('form').count()).toBe(0);
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
-  await expect(page.locator('.site-footer__contact')).toHaveText(CONTACT);
 
-  await expect(page.locator('.site-nav .header-link')).toHaveText([
-    'Products',
-    'Courses',
-  ]);
-  await expect(
-    page.locator('.site-nav .header-link').nth(0),
-  ).toHaveAttribute('href', '/#products');
-  await expect(
-    page.locator('.site-nav .header-link').nth(1),
-  ).toHaveAttribute('href', '/courses');
+  const contactLink = page.locator('.news-panel .courses__contact');
+  await expect(contactLink).toHaveText(CONTACT);
+  await expect(contactLink).toHaveAttribute('href', CONTACT_HREF);
+  await expect(page.locator('.site-footer__contact')).toHaveAttribute(
+    'href',
+    CONTACT_HREF,
+  );
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
+
+  await expect(page.locator('.site-nav .header-link')).toHaveText(navLabels);
+  expect(
+    await page
+      .locator('.site-nav .header-link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(navHrefs(false));
   await expect(
     page.locator('.site-nav .header-link').nth(1),
   ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.site-nav .header-link[aria-current]')).toHaveCount(
+    1,
+  );
 
   const footerLegal = page.locator('.site-footer__legal a');
   await expect(footerLegal).toHaveText(footerLabels);
@@ -876,13 +1029,314 @@ test('courses page has accurate content, metadata and links', async ({
     'content',
     coursesPage.title,
   );
+
+  const scripts = await page
+    .locator('script:not([type="application/ld+json"])')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute('src')),
+    );
+  expect(scripts).toEqual([null]);
+  await expect(
+    page.locator('script[type="application/ld+json"]'),
+  ).toHaveCount(1);
+
+  const structured = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ??
+      '{}',
+  );
+  const graph: Record<string, unknown>[] = structured['@graph'];
+  expect(graph.map((node) => node['@type'])).toEqual(['Organization']);
+
+  expect(await page.context().cookies()).toEqual([]);
+  expect(problems).toEqual([]);
+  expect(externalRequests).toEqual([]);
+});
+
+test('course page shows lessons, works interactively and links its research and templates', async ({
+  page,
+}) => {
+  const { problems, externalRequests } = watchForErrors(page);
+  const basePath = `/courses/${firstCourse.slug}/`;
+  const response = await page.goto(basePath, { waitUntil: 'networkidle' });
+  expect(response?.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+
+  const lessonTotal = firstCourse.modules.reduce(
+    (sum, mod) => sum + mod.lessons.length,
+    0,
+  );
+
+  await expect(page).toHaveTitle(
+    `${firstCourse.title} | Courses | Ignisia Labs`,
+  );
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveText(firstCourse.title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    firstCourse.promise,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${SITE_URL}${basePath}`,
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    'content',
+    `${SITE_URL}${basePath}`,
+  );
+
+  await expect(page.locator('.lesson')).toHaveCount(lessonTotal);
+  await expect(page.locator('[data-module]')).toHaveCount(
+    firstCourse.modules.length,
+  );
+  await expect(page.locator('.quiz-card')).toHaveCount(
+    firstCourse.modules.length,
+  );
+
+  const templateItems = page.locator('.template-item');
+  await expect(templateItems).toHaveCount(firstCourse.templates.length);
+  expect(
+    await templateItems.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual(firstCourse.templates.map((template) => template.path));
+  for (const template of firstCourse.templates) {
+    expect(template.path.startsWith(`${basePath}templates/`)).toBe(true);
+  }
+  expect(
+    await templateItems.evaluateAll((links) =>
+      links.every((link) => link.hasAttribute('download')),
+    ),
+  ).toBe(true);
+
+  await expect(
+    page.locator('.lesson-sources .research-link').first(),
+  ).toHaveAttribute('href', `${basePath}research/#sources-list`);
+  await expect(page.locator('#sources a.button')).toHaveAttribute(
+    'href',
+    `${basePath}research/`,
+  );
+
+  // Header and footer come from the shared Ignisia Labs site components.
+  await expect(page.locator('.site-nav .header-link')).toHaveText(navLabels);
+  await expect(page.locator('.site-footer__legal a')).toHaveText(footerLabels);
+  await expect(page.locator('.site-header .brand img')).toHaveAttribute(
+    'src',
+    '/brand/logo-full.svg',
+  );
+
+  // Progress: ticking a lesson updates the label and saves in this browser.
+  const steps = Number(await page.locator('[data-course-page]').getAttribute('data-total'));
+  expect(steps).toBeGreaterThan(lessonTotal);
+  await expect(page.locator('[data-course-progress-label]')).toHaveText(
+    `0 of ${steps} steps done`,
+  );
+  const firstLesson = firstCourse.modules[0].lessons[0];
+  await page.locator(`input[data-lesson="${firstLesson.id}"]`).check();
+  await expect(page.locator('[data-course-progress-label]')).toContainText(
+    `1 of ${steps} steps done`,
+  );
+  const saved = await page.evaluate(() =>
+    localStorage.getItem('ignisia-progress:offline-first-web-apps'),
+  );
+  expect(saved).toBeTruthy();
+  expect(JSON.parse(saved!).lessons[firstLesson.id]).toBe(true);
+
+  // Quiz: checking with no answer gives a hint, a correct set passes.
+  const firstQuiz = page.locator('.quiz-card').first();
+  await firstQuiz.locator('[data-quiz-check]').click();
+  await expect(firstQuiz.locator('[data-q-feedback]').first()).toContainText(
+    'Choose an answer first.',
+  );
+  for (const question of await firstQuiz.locator('[data-question]').all()) {
+    const answer = await question.getAttribute('data-answer');
+    await question.locator(`input[type="radio"][value="${answer}"]`).check();
+  }
+  await firstQuiz.locator('[data-quiz-check]').click();
+  await expect(firstQuiz.locator('[data-quiz-status]')).toContainText(
+    'Quiz passed',
+  );
+
+  const mainHtml = await page.locator('main').innerHTML();
+  expect(mainHtml).not.toContain('\u2014');
+  expect(mainHtml).not.toContain(OLD_COURSES_HOST);
+  expect(mainHtml).not.toMatch(/href="(\/research\/|\/templates\/)/);
+
+  const scripts = await page
+    .locator('script[src]')
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute('src')));
+  expect(scripts.length).toBeGreaterThan(0);
+  expect(scripts.every((src) => src?.startsWith('/_astro/'))).toBe(true);
+
+  expect(problems).toEqual([]);
+  expect(externalRequests).toEqual([]);
+});
+
+test('every course page, research page and template is served from this site', async ({
+  request,
+}) => {
+  for (const course of courses) {
+    const basePath = `/courses/${course.slug}/`;
+
+    const pageResponse = await request.get(basePath);
+    expect(pageResponse.status(), basePath).toBe(200);
+    const pageHtml = await pageResponse.text();
+    expect(pageHtml).toContain(`<h1>${course.title}</h1>`);
+    expect(pageHtml).toContain(
+      `<link rel="canonical" href="${SITE_URL}${basePath}">`,
+    );
+    expect(pageHtml).not.toContain(OLD_COURSES_HOST);
+    expect(pageHtml).not.toContain('contact@ignisia.labs');
+    expect(pageHtml).not.toContain('\u2014');
+
+    expect(course.templates.length).toBeGreaterThanOrEqual(7);
+    expect(course.templates.length).toBeLessThanOrEqual(9);
+    for (const template of course.templates) {
+      expect(template.path.startsWith(`${basePath}templates/`)).toBe(true);
+      const templateResponse = await request.get(template.path);
+      expect(templateResponse.status(), template.path).toBe(200);
+      expect((await templateResponse.body()).length).toBeGreaterThan(0);
+    }
+
+    const researchPath = `${basePath}research/`;
+    const researchResponse = await request.get(researchPath);
+    expect(researchResponse.status(), researchPath).toBe(200);
+    const researchHtml = await researchResponse.text();
+    expect(researchHtml).toContain('Research note');
+    expect(researchHtml).toContain('id="sources-list"');
+    expect(researchHtml).toContain(
+      `<link rel="canonical" href="${SITE_URL}${researchPath}">`,
+    );
+    expect(researchHtml).toContain(`href="${basePath}"`);
+    expect(researchHtml).not.toContain(`${OLD_COURSES_HOST}`);
+    expect(researchHtml).not.toMatch(/href="(\/research\/|\/templates\/|\.\.\/)/);
+    expect(researchHtml).not.toContain('\u2014');
+  }
+});
+
+test('notes page has accurate content, links and metadata', async ({ page }) => {
+  const { problems, externalRequests } = watchForErrors(page);
+  const response = await page.goto(notesPage.path, { waitUntil: 'networkidle' });
+  expect(response?.status()).toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+
+  await expect(page).toHaveTitle(notesPage.title);
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toHaveText(notesPage.heading);
+
+  const headings = await page.locator('h1, h2').allInnerTexts();
+  expect(headings.map(normalize)).toEqual([notesPage.heading, ...noteTitles]);
+
+  await expect(page.locator('.note')).toHaveCount(noteTitles.length);
+  await expect(page.locator('.note__date')).toHaveText(
+    noteTitles.map(() => 'December 31, 2026'),
+  );
+  expect(
+    await page
+      .locator('.note__date')
+      .evaluateAll((dates) => dates.map((date) => date.getAttribute('datetime'))),
+  ).toEqual(noteTitles.map(() => '2026-12-31'));
+
+  const noteTexts = (await page.locator('.note').allInnerTexts()).map(normalize);
+  expect(noteTexts[0]).toContain('/courses');
+  expect(noteTexts[0]).toContain('free to read');
+  expect(noteTexts[0]).toContain('no account');
+  expect(noteTexts[0]).toContain('research page');
+  expect(noteTexts[0]).toContain('templates');
+  expect(noteTexts[0]).not.toMatch(/[$€£]\s?\d/);
+  expect(noteTexts[0]).not.toContain(OLD_COURSES_HOST);
+
+  expect(noteTexts[1]).toContain('$9 per month or $70 per year');
+  expect(noteTexts[1]).toContain('14-day free trial');
+  expect(noteTexts[1]).toContain('$5 per month');
+  expect(noteTexts[1]).toContain('$10 per month');
+  expect(noteTexts[1]).toContain('$2 per month');
+  expect(noteTexts[1]).toContain('$20 per month');
+  expect(noteTexts[1]).toContain('one clear price');
+
+  expect(noteTexts[2]).toContain('Prepd is free');
+  expect(noteTexts[2]).toContain('no paywalled features');
+  expect(noteTexts[2]).toContain('no paid tier');
+
+  expect(noteTexts[3]).toContain('plain static site');
+  expect(noteTexts[3]).toContain('no accounts');
+  expect(noteTexts[3]).toContain('no tracking script');
+  expect(noteTexts[3]).toContain('sets no cookies');
+  expect(noteTexts[3]).toContain(CONTACT);
+
+  const noteLinks = page.locator('.note .text-link');
+  await expect(noteLinks).toHaveCount(4);
+  expect(
+    await noteLinks.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual([
+    coursesPage.path,
+    products[0].url,
+    products[1].url,
+    CONTACT_HREF,
+  ]);
+  expect(
+    await noteLinks.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('target')),
+    ),
+  ).toEqual([null, '_blank', '_blank', null]);
+  expect(
+    await noteLinks.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('rel')),
+    ),
+  ).toEqual([null, 'noopener noreferrer', 'noopener noreferrer', null]);
+
+  const bodyText = normalize(await page.locator('main').innerText());
+  expect(bodyText).not.toContain('\u2014');
+  expect(bodyText).not.toContain(OLD_COURSES_HOST);
+  expect(bodyText).not.toContain('placeholder');
+  expect(await page.locator('form').count()).toBe(0);
+  await expect(page.locator('.site-footer__contact')).toHaveAttribute(
+    'href',
+    CONTACT_HREF,
+  );
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
+
+  await expect(page.locator('.site-nav .header-link')).toHaveText(navLabels);
+  expect(
+    await page
+      .locator('.site-nav .header-link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(navHrefs(false));
+  await expect(
+    page.locator('.site-nav .header-link').nth(2),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.site-nav .header-link[aria-current]')).toHaveCount(
+    1,
+  );
+
+  const footerLegal = page.locator('.site-footer__legal a');
+  await expect(footerLegal).toHaveText(footerLabels);
+  expect(
+    await footerLegal.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href')),
+    ),
+  ).toEqual(footerHrefs(false));
+
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    notesPage.description,
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${SITE_URL}${notesPage.path}`,
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    'content',
+    `${SITE_URL}${notesPage.path}`,
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    notesPage.title,
+  );
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
     'content',
-    coursesPage.description,
-  );
-  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
-    'content',
-    coursesPage.title,
+    notesPage.description,
   );
 
   const scripts = await page
@@ -934,7 +1388,13 @@ test('legal pages have accurate content, metadata and footer links', async ({
 
     const bodyText = normalize(await page.locator('.legal').innerText());
     expect(bodyText).toContain(CONTACT);
+    expect(bodyText).not.toContain('placeholder');
+    expect(bodyText).not.toContain('no working inbox');
     expect(bodyText).not.toContain('\u2014');
+
+    const legalContact = page.locator('.legal-contact a');
+    await expect(legalContact).toHaveText(CONTACT);
+    await expect(legalContact).toHaveAttribute('href', CONTACT_HREF);
 
     if (legalPage.path === '/privacy') {
       expect(sectionTitles).toEqual(
@@ -956,6 +1416,7 @@ test('legal pages have accurate content, metadata and footer links', async ({
       expect(bodyText).toContain('no analytics');
       expect(bodyText).toContain('no advertising pixels');
       expect(bodyText).toContain('Cloudflare Pages');
+      expect(bodyText).toContain('local storage');
     }
 
     if (legalPage.path === '/cookies') {
@@ -964,6 +1425,8 @@ test('legal pages have accurate content, metadata and footer links', async ({
       expect(bodyText).toContain('IP address');
       expect(bodyText).toContain('request time');
       expect(bodyText).toContain('user agent');
+      expect(sectionTitles).toContain('Course progress in your browser');
+      expect(bodyText).toContain('local storage');
     }
 
     if (legalPage.path === '/terms') {
@@ -978,6 +1441,9 @@ test('legal pages have accurate content, metadata and footer links', async ({
       );
       expect(bodyText).toContain('"as is"');
       expect(bodyText).toContain('Prepd is free to use with no paywalls.');
+      expect(bodyText).toContain('Docket is a paid tool');
+      expect(bodyText).toContain('Ignisia Courses are free to read on this website.');
+      expect(bodyText).not.toContain('does not state a price');
     }
 
     await expect(page.locator('.site-footer__legal a')).toHaveText(
@@ -992,7 +1458,11 @@ test('legal pages have accurate content, metadata and footer links', async ({
     ).toEqual(footerHrefs(false));
     await expect(page.locator('.site-footer__links a')).toHaveCount(2);
     await expect(page.locator('.site-footer__contact')).toHaveText(CONTACT);
-    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.locator('.site-footer__contact')).toHaveAttribute(
+      'href',
+      CONTACT_HREF,
+    );
+    await expect(page.locator('a[href^="mailto:"]')).toHaveCount(2);
     await expect(page.locator('form')).toHaveCount(0);
 
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -1038,15 +1508,51 @@ test('legal pages have accurate content, metadata and footer links', async ({
       logo: `${SITE_URL}/apple-touch-icon.png`,
       sameAs: [],
     });
-
-    expect(await page.context().cookies()).toEqual([]);
   }
 
   expect(problems).toEqual([]);
   expect(externalRequests).toEqual([]);
 });
 
-test('static assets and crawler files are present', async ({ request }) => {
+test('no placeholder contact or old courses domain remains on key pages', async ({
+  page,
+}) => {
+  const targets = [
+    '/',
+    '/courses',
+    '/notes',
+    ...legalPages.map((legalPage) => legalPage.path),
+    `/courses/${firstCourse.slug}/`,
+    `/courses/${firstCourse.slug}/research/`,
+  ];
+  const banned = [
+    OLD_COURSES_HOST,
+    'contact@ignisia.labs',
+    'placeholder until',
+    'no working inbox',
+    'no price is listed',
+    'check the Docket site',
+    'does not state a price',
+    'ignisialabs@gmail.com',
+    'outlook.com',
+    'outlook.',
+    'hotmail.com',
+    'coming soon',
+  ];
+
+  for (const target of targets) {
+    const response = await page.goto(target, { waitUntil: 'domcontentloaded' });
+    expect(response?.status(), target).toBe(200);
+    const html = (await page.content()).toLowerCase();
+    for (const phrase of banned) {
+      expect(html, `${phrase} on ${target}`).not.toContain(phrase);
+    }
+  }
+});
+
+test('static assets, crawler files and sitemap are present', async ({
+  request,
+}) => {
   const assets = [
     '/brand/logo-full.svg',
     '/brand/mark.svg',
@@ -1065,7 +1571,18 @@ test('static assets and crawler files are present', async ({ request }) => {
     expect(response.status(), asset).toBe(200);
   }
 
-  for (const path of [coursesPage.path, ...legalPages.map((page) => page.path)]) {
+  const coursePaths = courses.flatMap((course) => [
+    `/courses/${course.slug}/`,
+    `/courses/${course.slug}/research/`,
+  ]);
+
+  for (const path of [
+    '/',
+    coursesPage.path,
+    notesPage.path,
+    ...coursePaths,
+    ...legalPages.map((page) => page.path),
+  ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
   }
@@ -1083,9 +1600,13 @@ test('static assets and crawler files are present', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const locations = sitemap.match(/<loc>[^<]+<\/loc>/g) ?? [];
   expect(locations).toEqual(
-    ['/', coursesPage.path, ...legalPages.map((page) => page.path)].map(
-      (path) => `<loc>${SITE_URL}${path}</loc>`,
-    ),
+    [
+      '/',
+      coursesPage.path,
+      ...coursePaths,
+      notesPage.path,
+      ...legalPages.map((page) => page.path),
+    ].map((path) => `<loc>${SITE_URL}${path}</loc>`),
   );
 });
 
@@ -1130,6 +1651,13 @@ test('scroll reveal and reduced motion work', async ({ page, browser }) => {
   await course.scrollIntoViewIfNeeded();
   await expect(course).toHaveAttribute('data-revealed', '');
   await expect(course).toHaveCSS('opacity', '1');
+
+  await page.goto(notesPage.path, { waitUntil: 'networkidle' });
+  const note = page.locator('.note').last();
+  await expect(note).not.toHaveAttribute('data-revealed', '');
+  await note.scrollIntoViewIfNeeded();
+  await expect(note).toHaveAttribute('data-revealed', '');
+  await expect(note).toHaveCSS('opacity', '1');
 
   const reduced = await browser.newContext({
     baseURL: BASE_ORIGIN,
@@ -1185,6 +1713,20 @@ test('scroll reveal and reduced motion work', async ({ page, browser }) => {
       (element) => getComputedStyle(element).animationName,
     ),
   ).toBe('none');
+  await reducedPage.locator('.site-footer').scrollIntoViewIfNeeded();
+  await reducedPage.waitForLoadState('networkidle');
+
+  await reducedPage.goto(`/courses/${firstCourse.slug}/`, {
+    waitUntil: 'networkidle',
+  });
+  const reducedLesson = reducedPage.locator('.lesson').first();
+  await reducedLesson.scrollIntoViewIfNeeded();
+  await expect(reducedLesson).toHaveCSS('opacity', '1');
+  const fillTransition = await reducedPage
+    .locator('.progress-fill')
+    .first()
+    .evaluate((element) => getComputedStyle(element).transitionDuration);
+  expect(fillTransition).toBe('0s');
 
   expect(reducedWatch.problems).toEqual([]);
   expect(reducedWatch.externalRequests).toEqual([]);

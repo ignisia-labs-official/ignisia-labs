@@ -1,6 +1,6 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { legal, site } from '../content/site';
+import { contactHref, legal, site } from '../content/site';
 
 const page = legal.cookies;
 ---
@@ -16,9 +16,23 @@ const page = legal.cookies;
     <h2>The short version</h2>
     <p>
       This website sets no cookies. We do not use analytics, advertising
-      pixels, social plugins or tracking scripts. We do not use local storage
-      or session storage. There is no cookie banner because there are no
-      cookies to accept.
+      pixels, social plugins or tracking scripts. There is no cookie banner
+      because there are no cookies to accept.
+    </p>
+  </section>
+
+  <section class="legal-section" data-reveal>
+    <h2>Course progress in your browser</h2>
+    <p>
+      The course pages use your browser's local storage to save your progress,
+      checklist ticks and notes. This keeps your place when you come back. It
+      stays on your device, is not sent to us, is not shared with anyone and is
+      not used to track you. Other pages on this site do not use local storage
+      or session storage.
+    </p>
+    <p>
+      You can clear this data at any time with the clear button on a course
+      page, or with the site data controls in your browser.
     </p>
   </section>
 
@@ -79,7 +93,8 @@ const page = legal.cookies;
   <section class="legal-section" data-reveal>
     <h2>Contact</h2>
     <p>Questions about this policy can go to:</p>
-    <p class="legal-contact">{site.contact}</p>
-    <p>This contact detail is a placeholder until a working inbox is published.</p>
+    <p class="legal-contact">
+      <a href={contactHref}>{site.contact}</a>
+    </p>
   </section>
 </LegalLayout>

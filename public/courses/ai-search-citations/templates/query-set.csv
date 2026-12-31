@@ -1,0 +1,15 @@
+id,intent,buyer_question,why_this_question_matters,engines_to_test,priority_h1_h2_h3,notes
+Q01,Problem,"What is the best app for meal planning when I have no internet?",Tests a problem-led question where offline support is the reason to buy.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,Replace with your own product problem
+Q02,Problem,"How can I plan meals for the week without creating an account?",Tests whether the no-account promise is understood.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,
+Q03,Problem,"Is there a free meal planner that syncs between my phone and laptop?",Tests the free and sync facts together.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,
+Q04,Comparison,"Best free meal planning apps compared",Tests whether you appear in a shortlist question.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,Check whether comparison pages name you fairly
+Q05,Comparison,"Meal planning app that works offline vs one that needs internet",Tests a feature comparison query.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,2,
+Q06,Comparison,"Simple meal planner for one person",Tests audience fit.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,2,
+Q07,Pricing,"How much does a meal planning app cost?",Tests whether your free price is stated correctly.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,
+Q08,Pricing,"Free meal planner with no subscription",Tests price objection.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,2,
+Q09,Alternatives,"Alternatives to paid meal planning apps",Tests whether you are listed as an alternative.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,2,
+Q10,How-to,"How do I use a meal planner offline on my phone?",Tests a help-style question.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,
+Q11,How-to,"How do I sync grocery lists between devices?",Tests a feature question.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,1,
+Q12,How-to,"How do I start meal planning with no account?",Tests the first-use path.,ChatGPT search;Perplexity;Bing/Copilot;Google AI Overview,2,
+Q13,Trust,"Is [your product] safe to use?",Brand question. Run only after the unbranded baseline.,ChatGPT search;Perplexity;Bing/Copilot,2,Log factual errors here
+Q14,Trust,"What does [your product] do?",Brand question. Checks whether the category sentence is repeated correctly.,ChatGPT search;Perplexity;Bing/Copilot,1,Log the exact description given by the assistant

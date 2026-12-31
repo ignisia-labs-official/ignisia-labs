@@ -1,0 +1,536 @@
+{
+  "slug": "no-budget-marketing",
+  "number": 6,
+  "title": "Marketing a small app with no budget",
+  "promise": "Use Reddit, Quora, Threads, Pinterest and comparison lists, with no paid ads and no fake reviews.",
+  "audience": "Solo founders and small app teams with no marketing budget who want their first real users. You do not need a marketing background. You need an app or idea and about three hours to set up an honest, repeatable routine.",
+  "time": "3 hours",
+  "outcomes": [
+    "Score five free channels against your buyers and choose one main channel and one runner-up.",
+    "Write a clear one-sentence pitch with one honest limit, and a separate link for each channel.",
+    "Write a native Reddit post, a standalone Quora answer, short Threads posts and one useful Pinterest Pin.",
+    "Send comparison list owners a short, factual request and ask users for feedback without buying or faking reviews.",
+    "Run a 14-day test, log what happened, and decide to keep, fix, pause or drop a channel."
+  ],
+  "borrowed": [
+    {
+      "name": "HubSpot Academy",
+      "pattern": "Practical playbooks that sit beside fill-in worksheets and a calendar, so a lesson ends with a completed asset."
+    },
+    {
+      "name": "Google",
+      "pattern": "Short lessons built around one idea, with quick checks that explain why an answer is right or wrong."
+    },
+    {
+      "name": "Coursera",
+      "pattern": "A clear promise, a time estimate, checkable learning outcomes and self-check quizzes before a final project."
+    },
+    {
+      "name": "Notion",
+      "pattern": "Ready-to-copy templates with prompts and empty fields, so a student can start in the template instead of a blank page."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Pick a room and earn your place",
+      "summary": "Choose one free channel where your buyers already ask questions, write a pitch with an honest limit, and make links you can count.",
+      "minutes": 16,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "Five free routes and one honest rule",
+          "minutes": 5,
+          "body": "Free marketing is not one channel. It is a set of rooms, and each room has a job. Reddit is for candid peer discussion. [S4] Quora is for longer answers to specific questions. [S5] In our field experience, many Quora questions come from people who are comparing options. Marketers call that buying intent. Threads is for short public conversations. [S9] Pinterest is visual search for plans and how-to ideas. [S27] In our field experience, comparison lists reach people who are already choosing.\n\nTwo rules keep the work honest. First, give value in the post or answer itself, then mention your app only when it helps. Second, never buy reviews, followers, upvotes or list placements. In the United States, the Federal Trade Commission (FTC) rule on consumer reviews bans fake reviews, bought reviews and fake social media indicators. [S19][S20]\n\nYour app does not need all five rooms. It needs one room where your buyers already ask questions, and a habit of showing up. This module helps you choose that room and write the sentence you will repeat there.",
+          "code": {
+            "language": "text",
+            "label": "One simple campaign link",
+            "source": "https://yourapp.example/?utm_source=reddit&utm_medium=community&utm_campaign=launch14\n\n# UTM (Urchin Tracking Module) tags are extra labels on a link.\n# Use one source value per platform, one medium per channel type and one campaign name per effort. [S25]"
+          },
+          "do": "List the five channels. For Reddit, Quora, Threads and Pinterest, write one real question a buyer has asked that you have seen with your own eyes. For comparison lists, write the question a buyer is trying to answer when they open such a list. Circle the one channel where you have already seen a real buyer question."
+        },
+        {
+          "id": "m1l2",
+          "title": "Score channels against your buyer",
+          "minutes": 6,
+          "body": "A channel can be huge and still be wrong for you. Score each channel on five questions: Are our buyers here? Can we find ten real questions they ask? Do the rules allow helpful mentions of a product we make? Can we show up for four weeks? Do we have one honest example of a post or answer that fits?\n\nGive each question a score from 1 to 5 and add them up. The total starts a conversation. It is not a verdict. A channel with a low rules score can still work if you answer questions without links. A high buyer score means little if you will not stay for four weeks.\n\nPick the highest total as your main channel and the next one as your runner-up. Do not open accounts on all five. One room done well teaches you more than five profiles that nobody runs.",
+          "code": {
+            "language": "csv",
+            "label": "Scorecard row with example values (CSV: comma-separated values)",
+            "source": "Channel,Why it might fit our buyers,Are buyers here (1-5),Ten real questions (1-5),Rules allow helpful mentions (1-5),Can we show up for 4 weeks (1-5),Honest example (1-5),Total (out of 25),Rank\nReddit,\"Buyers ask this weekly in three communities\",4,4,2,4,3,17,1\n\nThe values are an example only. Replace them with your own evidence."
+          },
+          "do": "Fill in the six rows of the comma-separated values (CSV) file channel-fit-scorecard.csv for your app. Name your main channel and runner-up, and write one sentence that gives the reason for each choice."
+        },
+        {
+          "id": "m1l3",
+          "title": "Write a pitch with a limit",
+          "minutes": 5,
+          "body": "A pitch is not a slogan. It is one sentence a stranger can repeat. Use this frame: We help [a specific person] get [a specific result] without [a common pain]. Then add one honest limit: It does not [a thing people might assume].\n\nPrepd is our free meal-planning web app. A field example of its pitch is: \"Prepd is a free meal-planning web app. It works offline and syncs when the connection returns. You do not need an account to try it.\" This is our field experience, not a customer quote. The limit matters because people trust a claim more when you name who should not use it. It also stops you from writing a post that promises too much.\n\nUse the same sentence in your profile, your posts and your list requests. When people meet the same story everywhere, they can check it and remember it.",
+          "code": {
+            "language": "markdown",
+            "label": "Pitch with a limit",
+            "source": "**Pitch:** We help [specific person] get [specific result] without [common pain].\n\n**One honest limit:** It does not [thing people might assume].\n\n**Prepd field example (our field experience):** Prepd is a free meal-planning web app. It works offline and syncs when the connection returns. You do not need an account to try it."
+          },
+          "do": "Write your pitch and your one limit in fewer than 40 words. Read them to someone who does not know your app. If they ask what it does, rewrite the pitch until they can repeat it back."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A community's rules ban promotion in posts but allow helpful answers in comments. What should you do first?",
+          "options": [
+            "Post a link to your app with a clear note that you made it.",
+            "Open a second account so the post does not look like promotion.",
+            "Answer questions helpfully without links, and ask the moderators before you mention your app.",
+            "Post the link in five similar communities instead."
+          ],
+          "answer": 2,
+          "explain": "Reddit Rule 2 asks users to follow community rules and take part authentically [S4]. If the rules are unclear, ask the moderators. A second account or repeated posting can break spam rules [S3]."
+        },
+        {
+          "question": "Which sentence is the strongest pitch for a small app?",
+          "options": [
+            "The best app in the world for everyone who wants more.",
+            "We help dog walkers send a booking link without chasing messages. It does not take recurring payments yet.",
+            "Try our amazing tool and change the way you work.",
+            "Join now. Thousands of happy users already did."
+          ],
+          "answer": 1,
+          "explain": "A useful pitch names a specific person and result, then states one honest limit. The other options use vague praise, an invented popularity claim or a vague call to action."
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Choose your room and write your pitch",
+        "intro": "Use channel-fit-scorecard.csv and a blank page. Finish with one chosen channel, one pitch and one link you can count.",
+        "items": [
+          "Score all five channels and your optional sixth channel in the comma-separated values (CSV) file. Use evidence you have seen, not a guess about audience size.",
+          "Name your main channel and your runner-up, and give one reason for each choice.",
+          "Write your pitch in the frame We help [who] get [result] without [pain], then add one honest limit.",
+          "Create one link per channel. Use UTM tags only if you have analytics. If you do not, use a path such as /from/reddit and check your host's request counts.",
+          "Ask one person who does not know your app to repeat the pitch back to you. Write down what they got wrong."
+        ],
+        "note": "Paste your pitch, your main channel and the reason for your choice. What evidence would make you switch to the runner-up?"
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Reddit and Quora: help first, mention second",
+      "summary": "Read the rules of each room, write a Reddit post people want to read, and answer one Quora question so well that the link is optional.",
+      "minutes": 19,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Read the rules of the room",
+          "minutes": 6,
+          "body": "Every community adds its own rules on top of the platform rules. Reddit Rule 2 asks users to follow community rules and take part authentically. [S4] Reddit's written etiquette guide, Reddiquette, asks you to read the rules before you submit and keep titles factual and free of opinion. [S1] Reddit's moderator help says promotion is not automatically spam, but some communities ban all promotion and others use a 10% rule for self-promotional activity. [S2] The same guide calls a 9:1 ratio of helpful participation to self-promotion a rule of thumb. [S1]\n\nQuora has its own line. Answers should respond to the question asked, disclose relevant affiliations and make sense without leaving the site. Self-promotional links are allowed only as part of a direct and helpful answer. [S5] Quora's business guide says promotional answers must be associated with a Professional Business Profile. [S8]\n\nRead the rules before you write. If a rule is unclear, send the moderators one short question. Asking first is our field experience, not a platform rule.",
+          "code": {
+            "language": "text",
+            "label": "Rules card for one community",
+            "source": "Community: [name and link]\nRules read on: [date]\nPromotion in posts: [allowed / banned / only in a weekly thread / unclear]\nPromotion in comments: [allowed / banned / unclear]\nDisclosure required: [yes / no / unclear]\nModerator question sent: [date and text]\nReply from moderator: [name, date and answer]\nAllowed action for this week: [post / comment only / listen only]"
+          },
+          "do": "Pick two communities. Copy their rule links into your log and fill in a rules card for each. If the promotion rule is unclear, send the moderators one short question before you post anything."
+        },
+        {
+          "id": "m2l2",
+          "title": "Write a native Reddit post",
+          "minutes": 7,
+          "body": "A native post reads like it belongs in the room. Use six parts: a factual title that names the problem, not your product [S1]; two or three sentences of context; the useful core, such as a checklist, calculation, test result or lesson others can reuse; one sentence that names your app and says you made it; the limits; and a real question for the community.\n\nA workable title is: \"I tested a weekly meal plan without a signal. Here is what broke.\" It states what the post is about and does not ask for upvotes. Compare that with \"The best meal planner ever, please try it\", which is an advert.\n\nDo not use alt accounts, ask friends to seed comments, or post the same link in several communities on the same day. Reddit's spam policy bans repeated or unsolicited mass engagement and using multiple accounts to inflate counts. [S3] Reply to real comments like a person. Prepd lets a stranger try it without an account. Say that plainly, because a person who arrives from a thread should understand the offer in one read. That is our field experience.",
+          "code": {
+            "language": "markdown",
+            "label": "Reddit post skeleton",
+            "source": "Title: [problem or result, no product name]\n\n**Context:** I build [app]. I made it because [one real reason].\n\n**What I learned or made:** [the useful core: checklist, test, calculation or lesson]\n\n**What I made:** [one sentence with the product name and a clear disclosure].\n\n**Limits:** It does not [limit]. It is not for [who should skip it].\n\n**Question:** [one real question for the community]"
+          },
+          "do": "Draft one post with reddit-post-brief.md. Remove the product name from the title. Then cover your link with your hand and check that the post is still useful."
+        },
+        {
+          "id": "m2l3",
+          "title": "Answer a Quora question that stands alone",
+          "minutes": 6,
+          "body": "A Quora answer has one simple test: if the reader removes your link, is the answer still useful? Quora's policies say the gist of an answer should be understandable without leaving Quora, self-promotion must be part of a direct and helpful response, and relevant affiliations must be disclosed. [S5] Good answers are clear, credible and address the question asked. [S7]\n\nStart with a direct answer in two or three sentences. Then give the steps or trade-offs. Add a real example from your own work and state the limits. Disclose that you work on the product. Add one link only if it helps the reader take the next step. Quora's business guide says promotional answers must be associated with a Professional Business Profile. [S8]\n\nDo not paste the same answer into several questions. Quora's help says repeated answers that are not customised can be treated as spam. [S26] One complete answer beats ten thin ones.",
+          "code": {
+            "language": "text",
+            "label": "Quora answer frame",
+            "source": "Short answer: [answer the question in two or three sentences].\n\nHow to do it:\n1. [first step]\n2. [second step]\n3. [third step]\n\nExample from my own work: [what you tried, what happened, and one limit].\n\nI work on [product], so I have a bias. [One sentence on who it helps and who should not use it].\n\nIf it helps, here is the next step: [one link]. You do not need the link to use the answer above."
+          },
+          "do": "Choose one real question from your listening list. Write a complete answer without the link, then add the link only if it helps the reader act. Run the link-removal test before you publish."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A subreddit bans all promotion, but you see a question your app can answer. What is the best next step?",
+          "options": [
+            "Post the link with a clear disclosure, because disclosure makes it allowed.",
+            "Send the link by direct message to everyone who commented.",
+            "Post the answer from a new account so it does not look like promotion.",
+            "Answer helpfully without a link. Ask the moderators before you mention your app."
+          ],
+          "answer": 3,
+          "explain": "Community rules sit on top of platform rules, and Reddit Rule 2 asks users to follow them and take part authentically [S4]. A new account or mass direct messages can also break spam rules [S3]."
+        },
+        {
+          "question": "Which Quora answer best follows Quora's published policies?",
+          "options": [
+            "A full answer with steps, an example and a disclosure, with one optional link at the end.",
+            "A link to your app at the top, followed by a short sales message and no disclosure.",
+            "The same answer pasted into six similar questions over one day.",
+            "A question that mentions your app, posted to bring in traffic."
+          ],
+          "answer": 0,
+          "explain": "Quora asks for answers that are understandable without leaving the site, with affiliation disclosed and any link part of a direct, helpful response [S5]. Repeated uncustomised answers can be treated as spam [S26], and questions posted to promote a business are listed as spam [S6]."
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Draft one Reddit post and one Quora answer",
+        "intro": "Use reddit-post-brief.md and quora-answer-template.md. Write for real people in one community and on one question. Do not publish yet.",
+        "items": [
+          "Fill in one rules card for the community you chose. Record the rule link and the date you read it.",
+          "Write a factual Reddit title with no product name. Name the problem or result in plain words.",
+          "Write the useful core of the Reddit post so it helps even if your app is removed. Add a clear disclosure, one limit and one real question.",
+          "Write the Quora answer without the link. Add a disclosure, state one limit and add one optional link only if it passes the link-removal test.",
+          "Read both drafts for rule breaks: no ask for upvotes, no alt accounts, no repeated text and no paid or incentivised praise."
+        ],
+        "note": "Paste the title and the first two lines of your Reddit post, and the first two lines of your Quora answer. Which one was harder to write without hype, and why?"
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Threads and Pinterest: short talks and visual search",
+      "summary": "Use Threads like a conversation and Pinterest like a search engine. Make one short post, one useful Pin and a weekly rhythm you can keep.",
+      "minutes": 15,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "Threads: join the conversation",
+          "minutes": 5,
+          "body": "Threads is built for public conversations. People post short text, links, photos and videos, and others reply, like, share, quote or repost. [S9] Posts can hold up to 500 characters and include links, photos, carousels and videos up to 5 minutes long. [S11] Replies help other people in that conversation find your profile, and quote posts keep a discussion going. [S10]\n\nDo not treat Threads as a place to drop links. Use four kinds of posts: a question, a small lesson, a build update with one honest limit, and a reply prompt. Then reply to real people with substance. Add a topic tag only when it fits. [S28]\n\nMeta's rules against inauthentic behaviour and spam apply to Threads. [S12][S13] Do not run extra accounts, buy engagement or paste the same reply under many popular posts. A conversation with three real people is a good result for a day.",
+          "code": {
+            "language": "text",
+            "label": "Four Threads post drafts",
+            "source": "Examples only. Replace each detail with your own.\n\nQuestion: What is one task you still do on paper because every app wants an account first?\n\nLesson: I cut our sign-up form to one field. The drop-off question I should have asked first: which field almost made you leave?\n\nBuild update: We added offline sync to our meal planner. It does not sync photos yet. What feature would you miss most with no signal?\n\nReply prompt: I am reading how small teams ask for feedback without begging for five stars. How do you ask?\n\nKeep each post under 500 characters. [S11] A reply prompt works best when you reply to every person who answers."
+          },
+          "do": "Write one Threads post in under 500 characters. Use one of the four kinds. Then find three real posts from your buyers and reply with help, with no link."
+        },
+        {
+          "id": "m3l2",
+          "title": "Pinterest: answer one visual question",
+          "minutes": 6,
+          "body": "Pinterest works like a visual search engine. People look for ideas and plans, not for a brand. [S27] One Pin should answer one visual question, such as \"What can I cook this week with six ingredients?\" The image, title, description and landing page must tell the same story. [S15]\n\nPinterest recommends a 2:3 aspect ratio for images and videos of 15 to 60 seconds, original content every week and no duplicate Pins. It also recommends that your domain loads in under 4 seconds. [S15] Add a clear title and description, use a vertical format and link to a page that answers the question fully. [S27]\n\nSkip bursts of saving, commenting or following. Pinterest says repeated fast actions can cause a temporary block, and most limits clear within 24 hours. [S17] Do not join save-swap groups, often called engagement pods, where members agree to save each other's Pins. Pinterest's commercial guidelines ban fake accounts and save-for-save exchanges. [S18]",
+          "code": {
+            "language": "text",
+            "label": "Pinterest Pin title and description",
+            "source": "Title: 7 dinners from one shopping list\n\nDescription: Plan seven simple dinners, make one shopping list and cook through the week. Works on your phone and keeps your plan when the signal drops.\n\nLanding page: /weekly-meal-plan (the page shows the seven dinners and the list)\n\nVisual: 2:3 image, short text on the image, brand mark in a corner\n\nCheck: Does the title match the image, the description and the landing page? [S15]"
+          },
+          "do": "Pick one real question your app helps answer. Fill in pinterest-pin-brief.md for that question, including the 2:3 visual, title, description and landing page."
+        },
+        {
+          "id": "m3l3",
+          "title": "Make a simple weekly rhythm",
+          "minutes": 4,
+          "body": "You do not need to post every day. A rhythm you can keep beats a burst you cannot. Pick two fixed slots each week: one for a useful piece on your main channel and one for a short conversation or a Pin on your support channel. Keep the rest of the week for replies.\n\nUse one link per channel so you can see where people came from. [S25] After each session, log five things: what you posted, helpful replies you wrote, real replies from people, visits you can see and sign-ups. If you have no analytics, use one path per channel or ask new users how they found you.\n\nAt the end of the week, read your log. Keep the format that started a real conversation. Cut the format that only got views from people who will never buy. This is our field experience, not a platform rule.",
+          "code": {
+            "language": "csv",
+            "label": "Weekly log row (example values only)",
+            "source": "Date,Channel,Piece,Useful replies I wrote,Real replies from people,Visits I can see,Sign-ups,One lesson\n2026-01-15,Reddit,\"Home cooking without a signal: what broke\",4,2,Not counted,1,\"The checklist got replies; the product mention did not\"\n\nReplace the example row with your own counts. Use Not counted when you have no data. Leave the cell blank only if you forgot to check."
+          },
+          "do": "Put two 30-minute slots in your calendar for the next two weeks: one for a main-channel piece and one for a support-channel conversation. Add your weekly review at the end of each week."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which post fits Threads best?",
+          "options": [
+            "A 1,200-character essay with five links and a price list.",
+            "A short build update with one honest limit and a question for readers, under 500 characters.",
+            "The same reply pasted under twenty popular accounts.",
+            "A link with no context and a request to follow."
+          ],
+          "answer": 1,
+          "explain": "Threads posts can hold up to 500 characters [S11], and the platform is built around replies, quote posts and conversation [S9][S10]. Repeating the same reply under many accounts can look like spam [S13]."
+        },
+        {
+          "question": "What should a good Pinterest Pin do?",
+          "options": [
+            "Send every viewer to your home page, whatever the Pin is about.",
+            "Repost the same Pin every day to stay visible.",
+            "Answer one visual question, match its title and description, and link to a page that answers the question fully.",
+            "Ask other users to save your Pin if you save theirs."
+          ],
+          "answer": 2,
+          "explain": "Pinterest advises that the image, text and keywords match the landing page, and recommends no duplicate Pins [S15]. Save-for-save exchanges are banned by its commercial guidelines [S18]."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Make one Threads post and one Pin brief",
+        "intro": "Use threads-content-plan.csv and pinterest-pin-brief.md. Build one small piece for each channel around a real question from your listening list.",
+        "items": [
+          "Choose one real buyer question for Threads. Draft a post under 500 characters using one of the four types: question, lesson, build update or reply prompt.",
+          "List three real people or posts you will reply to with help today. Do not include your link in those replies.",
+          "Fill in pinterest-pin-brief.md for one visual question. Describe the 2:3 visual, title, description and landing page.",
+          "Check that the landing page answers the Pin's question on a phone and loads quickly. Fix one mismatch between the Pin and the page.",
+          "Check both drafts for rule breaks: no duplicate Pins, no engagement pods (save-swap groups that trade saves), no link without context and no bought engagement."
+        ],
+        "note": "Paste your Threads draft and your Pin title. What is the one visual question your Pin answers?"
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Lists, honest proof and deciding what works",
+      "summary": "Reach people who are comparing options, ask for feedback without faking reviews, and use a light log to decide which channel earns the next month.",
+      "minutes": 18,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Ask comparison lists with facts, not pressure",
+          "minutes": 6,
+          "body": "People who read a \"best tools for X\" page are close to a choice. A good list can send you buyers who already understand the job. The honest way in is a short message with facts, not pressure.\n\nMake a list of ten directories, roundups or comparison pages that already cover your category. For each one, record the editor's contact route and what the page covers. Then send a short message: who you are, one paragraph of facts (who it is for, what it does, price, platform and one honest limit), a link to a useful page, and a clear note that you are not asking for a guaranteed ranking or a paid placement.\n\nIf a page asks for money for a ranking or a review, say no. Google treats buying or selling links for ranking as link spam. [S24] The FTC rule bans buying reviews. [S19][S20] Offer a correction if a page has wrong facts about your product. Do not argue about taste.",
+          "code": {
+            "language": "text",
+            "label": "Comparison list outreach message",
+            "source": "Subject: Fact check for your [category] list\n\nHi [name],\n\nI build [product], a [one-line description] for [who]. I am not asking for a paid placement or a guaranteed ranking.\n\nFacts for your page: [who it is for]; [what it does]; price [price]; [platform]; one limit: [limit].\n\nA useful page: [link to a page that answers a real question]\n\nIf you cover it, please use these facts. If something on your page is wrong, I am happy to send a correction.\n\n[Your name], maker of [product]"
+          },
+          "do": "List ten comparison pages or directories that cover your category. Send five short messages with facts, a useful link and a clear note that you are not asking for a paid ranking."
+        },
+        {
+          "id": "m4l2",
+          "title": "Ask for feedback, not fake reviews",
+          "minutes": 6,
+          "body": "Fake proof can look like a shortcut. It is a debt that comes due. The FTC rule on consumer reviews bans selling or buying fake reviews, buying positive or negative reviews, undisclosed insider reviews, company-controlled review sites that pretend to be independent, review suppression and fake social media indicators. [S19][S20] Google also says not to include fake or undisclosed incentivised reviews on a page or in structured data, or to mark up fake reviews. [S21][S22] Google does not show review rich results for self-serving reviews about a business on its own site. [S23]\n\nAsk for feedback instead. Use three questions: What was confusing? What almost stopped you? What would you change? That gives you product work. If you quote a user, ask permission, use their real words and keep the context. Do not offer a discount for a good review, and do not ask only happy users. Quoting a user with permission is fine. Inventing one is not.",
+          "code": {
+            "language": "text",
+            "label": "Feedback request",
+            "source": "Hi [name], thank you for trying [product]. I am not asking for a review.\n\nI am trying to make the first five minutes clearer. Could you answer three short questions?\n1. What was confusing?\n2. What almost stopped you from finishing?\n3. What would you change first?\n\nA one-line answer to any question helps. If you do not want your words shared, I will keep them private."
+          },
+          "do": "Send three real users the three feedback questions. Do not offer a reward for praise. Write down every confusing step they name."
+        },
+        {
+          "id": "m4l3",
+          "title": "Measure lightly and decide",
+          "minutes": 6,
+          "body": "A launch test only helps if you decide something at the end. Use one link per channel so you can see where people came from. If you use analytics, Google documents `utm_source`, `utm_medium` and `utm_campaign` as the three parameters to always add, and recommends one consistent value per platform, medium and effort. [S25] If you run no analytics, use a separate landing path per channel or ask each new user how they found you.\n\nKeep a simple log. For each piece, write the channel, date, what you posted, replies from real people, visits you can see, sign-ups and one lesson. At the end of 14 days, choose one action for each channel:\n\n- **Keep:** it produced real conversations or sign-ups. Repeat the best format.\n- **Fix:** people visited but did not sign up. Rewrite the offer or the landing page.\n- **Pause:** a rule problem or pushback happened. Re-read the rules and ask moderators before returning.\n- **Drop:** after honest attempts, there were no real conversations and no sign-ups.\n\nThese rules are our field experience, not a platform standard.",
+          "code": {
+            "language": "csv",
+            "label": "Results log with a decision row (example values only)",
+            "source": "Channel,Date,Piece,Replies from real people,Visits I can see,Sign-ups,Decision,Reason\nReddit,2026-01-16,\"Home cooking without a signal: what broke\",2,Not counted,1,Keep,\"One sign-up and two useful replies\"\nQuora,2026-01-18,\"How to plan meals with no signal\",0,Not counted,0,Fix,\"Answer was read but did not lead anywhere; rewrite the ending\"\n\nWrite the decision rule before you start so the result cannot be moved to flatter the effort."
+          },
+          "do": "Create your results log with one row per planned piece. Write your decision rule now: what must happen for you to keep, fix, pause or drop each channel?"
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A directory offers to place your app at the top of its list for a fee. What should you do?",
+          "options": [
+            "Decline, and ask to be considered on the facts with a useful link and an honest limit.",
+            "Pay if the fee is small, as long as you disclose it.",
+            "Ask a friend to leave a five-star review on the directory instead.",
+            "Buy the placement but do not tell your users."
+          ],
+          "answer": 0,
+          "explain": "Google treats buying or selling links for ranking as link spam [S24], and the FTC rule bans buying reviews [S19][S20]. A factual request lets an editor judge your product on its merits."
+        },
+        {
+          "question": "A happy user offers to post a review if you give them a discount code. What is the best response?",
+          "options": [
+            "Trade the code for a five-star review and do not mention it.",
+            "Ask three friends to post reviews too so it looks balanced.",
+            "Write the review for them and ask them to publish it.",
+            "Thank them, do not tie a discount to a positive review, and check the platform's disclosure rules before any incentivised review."
+          ],
+          "answer": 3,
+          "explain": "The FTC rule bans buying positive or negative reviews and fake social media indicators [S19][S20]. Google also warns against fake or undisclosed incentivised reviews [S21]. A reward tied to positive sentiment can break those rules."
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Prepare five honest list requests and your feedback ask",
+        "intro": "Use comparison-page-outreach.md and no-fake-reviews-rules.md. Build the outreach and feedback assets you will use in the final project.",
+        "items": [
+          "List ten comparison pages, directories or roundups that cover your category. Record the contact route and what each page covers.",
+          "Fill in comparison-page-outreach.md for five of them. Include who it is for, what it does, price, platform, one honest limit and a useful link.",
+          "Mark any page that asks for payment for a ranking or review. Write the one-line refusal you will send instead.",
+          "Write your feedback message with the three questions: What was confusing? What almost stopped you? What would you change? Include no reward for praise.",
+          "Create your results log and write your keep, fix, pause and drop rules before you publish anything."
+        ],
+        "note": "Paste the strongest list request and your feedback message. Which facts about your app are hardest to state plainly, and why?"
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Run a 14-day honest launch on two channels",
+    "brief": "Run a real 14-day test for your app on one main channel and one support channel. Choose from Reddit, Quora, Threads, Pinterest and comparison lists. Publish useful pieces, invite honest feedback, send factual list requests and log what happens. The goal is to learn which channel deserves the next month, not to chase a viral post.",
+    "steps": [
+      "Day 1: Finish your pitch, your limit, your scorecard and one counted link per channel. Open fourteen-day-calendar.csv, save a copy and plan each day in one folder or document.",
+      "Day 2 to 3: Read the rules for both channels and fill in a rules card for each. Join as a helpful member before you post any link.",
+      "Day 4 to 6: Publish your first useful piece on the main channel, such as a Reddit post or a Quora answer. Reply to every real comment for 24 hours.",
+      "Day 7 to 9: Publish one piece on the support channel, such as a Threads conversation or a Pinterest Pin. Send five short, factual requests to comparison lists or directories.",
+      "Day 10 to 12: Publish a second contribution only where the channel's rules allow it. If a channel does not allow a second promotional post, count a helpful non-promotional contribution that the rules permit, such as a detailed answer or useful reply, toward that channel's total. Never post twice where the rules forbid it. Ask three users the feedback questions. Do not offer a reward for a good review.",
+      "Day 13 to 14: Fill in the log. Count helpful replies you wrote, pieces you published, visits you can see, real sign-ups and real replies from buyers. Decide to keep, fix, pause or drop each channel with one sentence of evidence."
+    ],
+    "deliverables": [
+      "A completed channel-fit-scorecard.csv with a main channel, a runner-up and a reason for each.",
+      "A completed fourteen-day-calendar.csv and a 14-day content calendar with at least four contributions across two channels: published pieces, or permitted helpful answers where a second post would break the rules. Link each contribution to the brief or template you used.",
+      "One honest outreach record: at least five comparison list or directory requests, with replies and any payment request marked and declined.",
+      "A filled results log with one row per piece and a written keep, fix, pause or drop decision for each channel.",
+      "A short review note with three user feedback points and the next change you will make to your app, offer or message."
+    ],
+    "rubric": [
+      {
+        "criterion": "Channel choice and pitch",
+        "points": 15,
+        "looksLike": "The scorecard is filled with evidence. The pitch names one buyer and one result, includes an honest limit, and the choice of main channel and runner-up is explained in one sentence each."
+      },
+      {
+        "criterion": "Useful content on the main channel",
+        "points": 20,
+        "looksLike": "At least two contributions give value without the link. A contribution can be a published piece or a permitted helpful answer where a second post would break the rules. Each fits the room, uses a real example from your work, and answers a question real buyers ask."
+      },
+      {
+        "criterion": "Rules and disclosure",
+        "points": 15,
+        "looksLike": "A rules card exists for each channel with links and dates. Promotion is disclosed, community rules are followed, and no rule break or argument with a moderator appears."
+      },
+      {
+        "criterion": "Honest proof",
+        "points": 15,
+        "looksLike": "No fake reviews, paid placements, bought engagement, alt accounts or incentivised praise. Feedback is requested neutrally, and any user words are used with permission and in context."
+      },
+      {
+        "criterion": "Measurement and decision",
+        "points": 20,
+        "looksLike": "The log has one row per piece with real counts or Not counted where data is missing. Each channel gets a keep, fix, pause or drop decision tied to the log, not to a feeling."
+      },
+      {
+        "criterion": "Reflection and next step",
+        "points": 15,
+        "looksLike": "The review names three specific user feedback points, one thing you would change in the message or app, and the first task for the next 14 days."
+      }
+    ]
+  },
+  "recap": [
+    "Pick one main channel where your buyers already ask questions, plus one runner-up. Do not run five profiles at once.",
+    "Give value in the piece itself. Disclose your app, state one honest limit and make the link optional where the rules require it.",
+    "Read each community's rules and ask moderators when a rule is unclear. Never use alt accounts, bought engagement or repeated mass posting.",
+    "Ask for feedback, not praise. Fake reviews, bought reviews and fake social media indicators are banned by the FTC rule and Google's policies, and they damage trust.",
+    "Count with one link per channel and a simple weekly log. After 14 or 30 days, keep, fix, pause or drop each channel with evidence."
+  ],
+  "glossary": [
+    {
+      "term": "Native post",
+      "definition": "A post written in the style and format of the community, so it reads like a normal contribution rather than an advert."
+    },
+    {
+      "term": "Disclosure",
+      "definition": "A clear statement that you make or work on the product you mention. It lets readers judge your bias."
+    },
+    {
+      "term": "Comma-separated values (CSV)",
+      "definition": "A plain-text file that stores a table as rows of values separated by commas. Spreadsheet apps can open it."
+    },
+    {
+      "term": "Buying intent",
+      "definition": "The point when someone is comparing options and close to choosing. In our field experience, many Quora questions come from people at this stage."
+    },
+    {
+      "term": "Reddiquette",
+      "definition": "Reddit's written etiquette guide. It asks users to read community rules before posting, keep titles factual and remember the person on the other side. [S1]"
+    },
+    {
+      "term": "Engagement pod or save-swap group",
+      "definition": "A group whose members agree to save, like or comment on each other's posts to lift counts. Pinterest's commercial guidelines ban save-for-save exchanges. [S18]"
+    },
+    {
+      "term": "UTM tags",
+      "definition": "Extra labels added to the end of a link, such as utm_source and utm_campaign, so analytics tools can group visits by source and effort. [S25]"
+    },
+    {
+      "term": "Listening list",
+      "definition": "A saved list of real questions and posts from buyers, with links, dates and exact words, used as an idea bank for helpful content."
+    },
+    {
+      "term": "Link-removal test",
+      "definition": "A check for a Quora answer or community post: if the link is removed, is the content still useful? If not, rewrite it."
+    },
+    {
+      "term": "Subreddit rules",
+      "definition": "A community's own rules on Reddit. They sit on top of Reddit's platform rules and can ban promotion completely or limit it to certain threads or days."
+    },
+    {
+      "term": "Comparison list or directory",
+      "definition": "A page, newsletter or site that lists tools in a category. People often read these pages just before they choose a product."
+    },
+    {
+      "term": "Fake social media indicator",
+      "definition": "A bought or faked follower count, like count or similar signal. The FTC rule bans selling or buying these for commercial purposes. [S19][S20]"
+    },
+    {
+      "term": "Incentivised review",
+      "definition": "A review given in exchange for money, a discount, a free product or another benefit. It must be clearly disclosed, and some forms are banned. [S21]"
+    },
+    {
+      "term": "Rate limit",
+      "definition": "A platform limit on how often you can do an action in a short time. Pinterest says repeated fast actions can cause a temporary block. [S17]"
+    },
+    {
+      "term": "Keep, fix, pause, drop",
+      "definition": "The four end-of-test decisions in this course. Keep a channel that works, fix the offer if visits do not convert, pause after a rule problem and drop a channel after honest weeks with no real conversations or sign-ups."
+    }
+  ],
+  "next": [
+    "Run a second 14-day test with your runner-up channel, or repeat your best format on the main channel with a new question.",
+    "Turn your best post or answer into an answer page on your own site that goes deeper, then share that page when it helps.",
+    "Take the product marketing and discovery course, Getting cited by AI search, to help assistants understand the same facts you use in your posts.",
+    "Read the current platform rules and the FTC guidance again before each launch. Rules and policies change."
+  ],
+  "templates": [
+    {
+      "name": "Channel fit scorecard",
+      "path": "/courses/no-budget-marketing/templates/channel-fit-scorecard.csv",
+      "description": "Score Reddit, Quora, Threads, Pinterest, comparison lists and one extra channel to pick a main channel and runner-up."
+    },
+    {
+      "name": "Reddit post brief",
+      "path": "/courses/no-budget-marketing/templates/reddit-post-brief.md",
+      "description": "A fill-in brief for one native Reddit post, with a rules check, useful core, disclosure, limits and a real question."
+    },
+    {
+      "name": "Quora answer template",
+      "path": "/courses/no-budget-marketing/templates/quora-answer-template.md",
+      "description": "A fill-in answer frame with a direct answer, steps, an example, disclosure, an optional link and a link-removal test."
+    },
+    {
+      "name": "Threads content plan",
+      "path": "/courses/no-budget-marketing/templates/threads-content-plan.csv",
+      "description": "A two-week plan for questions, lessons, build updates and reply prompts, with columns for results and lessons."
+    },
+    {
+      "name": "Pinterest Pin brief",
+      "path": "/courses/no-budget-marketing/templates/pinterest-pin-brief.md",
+      "description": "A brief for one useful Pin covering the visual question, title, description, landing page, link check and rules check."
+    },
+    {
+      "name": "Comparison page outreach",
+      "path": "/courses/no-budget-marketing/templates/comparison-page-outreach.md",
+      "description": "A short, factual message to a list owner, with a fact table, a correction path and a refusal line for paid rankings."
+    },
+    {
+      "name": "Fourteen-day launch calendar",
+      "path": "/courses/no-budget-marketing/templates/fourteen-day-calendar.csv",
+      "description": "The final project plan: days 1 to 14 mapped to the pitch, rules cards, at least four contributions across two channels, list requests, results log and final decision."
+    },
+    {
+      "name": "Thirty-day extension calendar (optional)",
+      "path": "/courses/no-budget-marketing/templates/thirty-day-calendar.csv",
+      "description": "An optional 30-day extension plan for after the course. For the final project, use fourteen-day-calendar.csv."
+    },
+    {
+      "name": "No-fake-reviews rules",
+      "path": "/courses/no-budget-marketing/templates/no-fake-reviews-rules.md",
+      "description": "A one-page team rule sheet on reviews, testimonials and other public proof, with allowed and banned actions and replies to common asks."
+    }
+  ],
+  "research": {
+    "path": "research/06-no-budget-marketing.md",
+    "sources": 28
+  }
+}

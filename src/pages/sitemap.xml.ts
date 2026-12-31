@@ -1,7 +1,24 @@
 import type { APIRoute } from 'astro';
-import { coursesPage, legalPages, SITE_URL } from '../content/site';
+import {
+  coursesPage,
+  legalPages,
+  notesPage,
+  SITE_URL,
+} from '../content/site';
+import { courses } from '../lib/courses';
 
-const paths = ['/', coursesPage.path, ...legalPages.map((page) => page.path)];
+const coursePaths = courses.flatMap((course) => [
+  `${coursesPage.path}/${course.slug}/`,
+  `${coursesPage.path}/${course.slug}/research/`,
+]);
+
+const paths = [
+  '/',
+  coursesPage.path,
+  ...coursePaths,
+  notesPage.path,
+  ...legalPages.map((page) => page.path),
+];
 
 export const GET: APIRoute = () =>
   new Response(

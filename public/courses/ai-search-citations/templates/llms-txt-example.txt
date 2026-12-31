@@ -1,0 +1,26 @@
+# Example App
+
+> Example App is a free web app that helps one-person businesses track invoices offline and sync them when a connection returns. Replace this sentence with one true sentence about your product.
+
+This file is an optional llms.txt example based on the llms.txt proposal at https://llmstxt.org/. It is not a standard required by Google Search, OpenAI or Perplexity. Google says Google Search ignores llms.txt. Use this file only after your public HTML pages are crawlable, accurate and useful. Keep every link below working.
+
+Key pages:
+
+- [Home](https://example.com/): what the app is, who it is for and how to start.
+- [Pricing](https://example.com/pricing/): price, free limits and what is included.
+- [How offline sync works](https://example.com/help/offline-sync/): what happens with no signal and when data syncs.
+- [Compare options](https://example.com/compare/): a fair comparison with alternatives.
+- [About](https://example.com/about/): who makes the app and how to contact them.
+
+Optional:
+
+- [Markdown version of the home page](https://example.com/index.md)
+- [Markdown version of the pricing page](https://example.com/pricing.md)
+
+Rules for this file:
+
+1. Link to real public pages that a person can read without signing in.
+2. Use the same product name, category and price as your website.
+3. Do not list pages you do not want cited.
+4. Update the file when a linked URL or core fact changes.
+5. Do not treat this file as a replacement for robots.txt, sitemaps, clear pages or first-hand evidence.

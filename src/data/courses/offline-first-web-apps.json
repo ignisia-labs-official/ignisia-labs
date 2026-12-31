@@ -1,0 +1,530 @@
+{
+  "slug": "offline-first-web-apps",
+  "number": 1,
+  "title": "Offline-first web apps",
+  "promise": "Build a web app that still works with no signal, then syncs when the phone returns.",
+  "audience": "Solo builders and small product teams who know basic JavaScript and want an app that opens, reads and saves work without a connection. You do not need prior service worker or IndexedDB experience.",
+  "time": "3 to 4 hours",
+  "outcomes": [
+    "Separate the read path and the write path for one core job in your app.",
+    "Choose a caching strategy for each kind of request and explain why it fits.",
+    "Store records and a write queue in IndexedDB, then send that queue safely with idempotency keys.",
+    "Write a conflict policy and show it in the interface when two copies disagree.",
+    "Test offline launch, offline write, restart, retry and update on a desktop browser and a real phone."
+  ],
+  "borrowed": [
+    {
+      "name": "MDN Web Docs",
+      "pattern": "Concept-first lessons with short, runnable code samples and links to the exact browser API."
+    },
+    {
+      "name": "Google web.dev",
+      "pattern": "The Offline Cookbook approach: pick a caching strategy per request and test on real devices, not only desktop tools."
+    },
+    {
+      "name": "Microsoft Learn",
+      "pattern": "Short module units, each with one idea, a knowledge check and a small task before moving on."
+    },
+    {
+      "name": "Coursera",
+      "pattern": "A clear promise, time estimate, checkable outcomes and a final project scored with a public rubric."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "See both paths: read and write",
+      "summary": "Learn what offline-first really promises, what a service worker can do, and how to pick a cache strategy for each request.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "Offline-first means two promises",
+          "minutes": 5,
+          "body": "An offline-first web app treats the network as an improvement, not a requirement. It opens from files on the device, shows saved data, accepts new input and keeps that input safe. When a connection returns, it sends the waiting changes to the server.\n\nThat promise has two paths. The **read path** gets the screen and its data in front of the user without the network. The **write path** accepts a change while offline and sends it later. The change waits in a local queue called an **outbox**, and the app **flushes** the outbox when it sends those waiting changes. Many offline attempts fix only the read path. The app opens, then loses the user's work on the first form submit.\n\nIn our field experience building Prepd, a free meal-planning web app that works offline and syncs, users do not separate these paths. If the meal plan opens but a cooked meal cannot be ticked off, the app feels broken. Treat both paths as one feature.\n\nStart small. Pick one core job, such as adding a note or marking a task done, and write down what it reads, what it writes and where the write waits. Every later decision in this course hangs on that sentence.",
+          "code": {
+            "language": "json",
+            "label": "One offline job written as a contract",
+            "source": "{\n  \"job\": \"mark a task done\",\n  \"read\": \"show tasks from IndexedDB first\",\n  \"write\": \"save the task change and an outbox entry in one transaction\",\n  \"pendingLabel\": \"Saved here. Waiting to sync.\",\n  \"whenOnline\": \"flush the outbox, then show Synced\"\n}"
+          },
+          "do": "Open a blank note and write one core job for your app. Under it, list what the read path shows and what the write path saves. If you cannot name one job, make the job smaller."
+        },
+        {
+          "id": "m1l2",
+          "title": "A service worker is a network proxy",
+          "minutes": 6,
+          "body": "A **service worker** is a JavaScript file that runs in its own thread between your page and the network. It has no access to the page DOM (Document Object Model), so it cannot change buttons or read your page state. It can intercept requests and return a cached file, a network response or a new response of its own. [S1][S3]\n\nThe worker has a lifecycle. The first load runs `install`, then `activate`. On an update, the new worker installs while the old worker still controls open pages. It waits until those pages close unless the page asks it to skip waiting. `activate` is the safe place to remove old caches. [S2]\n\nName every cache with a version, such as `shell-v3`. Put that version in the worker source, so a new worker file also creates a fresh cache. During `activate`, delete caches that are not in your keep list. [S2][S4]\n\nThe worker needs a secure context: HTTPS (Hypertext Transfer Protocol Secure) in production, or `localhost` for development. Its default scope is its own folder, so put it at the site root if it must control every page. [S2]",
+          "code": {
+            "language": "javascript",
+            "label": "Register the worker and log its scope",
+            "source": "if ('serviceWorker' in navigator) {\n  window.addEventListener('load', async () => {\n    try {\n      const registration = await navigator.serviceWorker.register('/sw.js');\n      console.log('Worker scope:', registration.scope);\n    } catch (error) {\n      console.error('Worker did not register:', error);\n    }\n  });\n}"
+          },
+          "do": "Register a worker in your app and log its scope. Load the page once online, then open DevTools, go to Application, and confirm the worker is activated and controls the page. If it fails, the page must still work online."
+        },
+        {
+          "id": "m1l3",
+          "title": "Match the cache strategy to the request",
+          "minutes": 6,
+          "body": "There is no single best caching strategy. Choose by how fresh a response must be and whether the request must work offline. [S1][S11]\n\n- **Cache first:** return the cached copy, or fetch and cache it. Good for versioned scripts, styles, fonts and icons. The cost is that it can serve a stale copy.\n- **Network first:** fetch and cache, then fall back to cache if the network fails. Good for pages and data where freshness matters. It can feel slow on a poor connection.\n- **Stale-while-revalidate:** return the cached copy now and fetch an update for the next request. Good for content where slight staleness is fine.\n- **Network only:** skip the cache. Use it for non-GET requests and analytics pings.\n\nThe Cache API (Application Programming Interface) is separate from the browser's HTTP (Hypertext Transfer Protocol) cache. Response headers do not decide what your worker stores. Your code decides. Keep a cache write inside the fetch event's lifetime by awaiting it before you return the response, as the sample does, or pass it to `event.waitUntil()`. Check that a response is successful and has the right content type before you cache it, and clone it because a response can be read only once. [S4][S11]",
+          "code": {
+            "language": "javascript",
+            "label": "Network-first page load with a cache fallback",
+            "source": "self.addEventListener('fetch', (event) => {\n  const request = event.request;\n  if (request.method !== 'GET') return;\n  event.respondWith((async () => {\n    try {\n      const response = await fetch(request);\n      if (response.ok) {\n        const copy = response.clone();\n        const cache = await caches.open('pages-v1');\n        await cache.put(request, copy);\n      }\n      return response;\n    } catch {\n      const cached = await caches.match(request);\n      return cached || Response.error();\n    }\n  })());\n});"
+          },
+          "do": "List the requests your first screen makes. Mark each one as cache first, network first, stale-while-revalidate or network only. Write one sentence for each choice that names the cost you accept."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A user opens your app offline, sees a saved list, adds a new item and closes the tab. Which path failed if the item is gone when they return online?",
+          "options": [
+            "The read path, because the saved list did not load.",
+            "The write path, because the change was not saved on the device for later sending.",
+            "Neither path, because browsers keep form input automatically.",
+            "The cache path, because the service worker must store form data in the Cache API."
+          ],
+          "answer": 1,
+          "explain": "The list loaded, so the read path worked. The new item needed a local save and a queue entry. If that did not happen, the write path failed. The Cache API is for request and response pairs, not queued user actions. [S4][S10]"
+        },
+        {
+          "question": "Your app has a versioned file at /assets/app.3f9c.js. Which strategy fits best?",
+          "options": [
+            "Cache first, because the file name changes when the content changes.",
+            "Network only, because scripts must always be fresh.",
+            "Stale-while-revalidate, because the file changes every few seconds.",
+            "Never cache scripts, only HTML pages."
+          ],
+          "answer": 0,
+          "explain": "A content-versioned file can be served from cache safely because a new version gets a new URL. Cache first gives fast repeat loads and offline access. [S11]"
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Map one job end to end",
+        "intro": "Use the offline audit and sync decision worksheet from the templates section. Fill this in for one job you will build in your app. Keep it to one screen and one action.",
+        "items": [
+          "I named one core job in one sentence, such as 'mark a task done'.",
+          "I listed what the screen reads, where that data is stored locally and which cache strategy each read request uses.",
+          "I listed what the action writes, what the pending label says and what the user sees if sync never succeeds.",
+          "I wrote one sentence that explains the whole behaviour to a user, without technical words."
+        ],
+        "note": "Write your one-sentence job contract here. Example: A task tick is saved on this phone first, sends when signal returns, and never creates two copies."
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Store local data and accept writes offline",
+      "summary": "Put records and a write queue in IndexedDB, save both in one transaction, and make every retry safe with an idempotency key.",
+      "minutes": 40,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Use IndexedDB for records and the outbox",
+          "minutes": 6,
+          "body": "Use the right local store for each job. The Cache API stores request and response pairs. It is for files and HTTP responses, not a list of to-do items. **IndexedDB** is a transactional object database for structured records. Both the page and the service worker can read it. [S4][S5]\n\n`localStorage` is small, synchronous and unavailable in service workers. It is a poor fit for a write queue. [S2][S8]\n\nA practical split is:\n\n- Cache API: the app shell and versioned static files.\n- IndexedDB: domain records, drafts, the outbox and sync metadata.\n- `localStorage`: small interface preferences only, if you use it at all.\n\nCreate two object stores in one database: `records` for what the user sees and `outbox` for actions waiting to send. A queue row can be a plain JSON (JavaScript Object Notation) object stored in the outbox. Give the outbox a unique key and a unique index on the idempotency key. A single store for everything usually mixes display state with send state, which makes retries harder to reason about.",
+          "code": {
+            "language": "javascript",
+            "label": "Open one database with records and an outbox",
+            "source": "function openDb() {\n  return new Promise((resolve, reject) => {\n    const request = indexedDB.open('offline-app', 1);\n    request.onupgradeneeded = () => {\n      const db = request.result;\n      db.createObjectStore('records', { keyPath: 'id' });\n      const outbox = db.createObjectStore('outbox', { keyPath: 'actionId' });\n      outbox.createIndex('byIdempotencyKey', 'idempotencyKey', { unique: true });\n    };\n    request.onsuccess = () => resolve(request.result);\n    request.onerror = () => reject(request.error);\n  });\n}"
+          },
+          "do": "Open your browser's Application panel, create the two stores for your app, and add one test record and one test outbox entry by hand. Confirm that the unique index rejects a second entry with the same idempotency key."
+        },
+        {
+          "id": "m2l2",
+          "title": "Save the record and queue entry together",
+          "minutes": 6,
+          "body": "When a user submits a form, save the change on the device before you call the network. Show the record at once with a clear state such as 'Saved on this device' or 'Waiting to sync'. This is **optimistic user interface**: the screen shows the intended result before the server confirms it. [S10][S20]\n\nThe local record and its queue entry must commit in the same IndexedDB transaction. If the screen updates and the tab closes before the queue entry is stored, the change is lost. A transaction is all or nothing, so one `readwrite` transaction over both stores gives you that guarantee. [S5]\n\nQueue user actions, not the whole database. One outbox row should say what happened, for example 'set task 42 to done', with the record identifier and the fields the server needs. That is easier to debug than copying all state after every click. In our field experience with Prepd, a small outbox with one action per record made sync failures much easier to trace.",
+          "code": {
+            "language": "javascript",
+            "label": "Write the record and outbox row in one transaction",
+            "source": "async function saveTask(db, task) {\n  const action = {\n    actionId: crypto.randomUUID(),\n    idempotencyKey: crypto.randomUUID(),\n    type: 'task.setDone',\n    recordId: task.id,\n    payload: { done: task.done },\n    createdAt: Date.now(),\n    attempts: 0,\n    state: 'pending'\n  };\n  const tx = db.transaction(['records', 'outbox'], 'readwrite');\n  tx.objectStore('records').put({ ...task, syncState: 'pending' });\n  tx.objectStore('outbox').add(action);\n  await new Promise((resolve, reject) => {\n    tx.oncomplete = resolve;\n    tx.onerror = () => reject(tx.error);\n    tx.onabort = () => reject(tx.error);\n  });\n}"
+          },
+          "do": "Write your first offline action: one transaction that saves the visible record and one outbox row. Then test it with the network panel set to offline and confirm both rows appear in IndexedDB."
+        },
+        {
+          "id": "m2l3",
+          "title": "Make retries safe with idempotency keys",
+          "minutes": 6,
+          "body": "A retry can happen after the server saved a request but before the client saw the response. The client cannot tell whether the write succeeded. If it repeats a plain `POST`, it can create a duplicate booking, order or note. HTTP (Hypertext Transfer Protocol) calls methods such as `GET` and `PUT` idempotent because repeating them has the same intended effect as one request. `POST` is not idempotent, and the HTTP specification says a client should not retry it automatically unless the retry is known to be safe. [S13]\n\nThe common fix is an **idempotency key**: a random value created once for each user action. Store it with the outbox row and send it on every retry. The server keeps a unique record of each key. When it sees a key again, it returns the saved result instead of creating a second row. Payment APIs use this pattern. Stripe recommends a random value such as a version 4 UUID (Universally Unique Identifier), limits keys to 255 characters and says API v1 keys are kept for at least 24 hours. [S15]\n\nDo not put private data such as an email address in the key. A random identifier is enough. [S15]",
+          "code": {
+            "language": "javascript",
+            "label": "Send an outbox action with its saved key",
+            "source": "async function sendAction(action) {\n  const response = await fetch('/api/sync', {\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      'Idempotency-Key': action.idempotencyKey\n    },\n    body: JSON.stringify({ type: action.type, recordId: action.recordId, payload: action.payload })\n  });\n  if (!response.ok) throw new Error('Sync failed with status ' + response.status);\n  return response.json();\n}"
+          },
+          "do": "Give each outbox row a random idempotency key at the moment the user acts. Send it as an `Idempotency-Key` header. On your server, add a unique column for the key and return the saved result when that key repeats."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Why should the local record and its outbox entry be saved in one IndexedDB transaction?",
+          "options": [
+            "Because IndexedDB cannot store two kinds of object in separate stores.",
+            "Because service workers cannot read IndexedDB.",
+            "To make the network request finish faster.",
+            "So the tab cannot close after the record is saved but before the queue entry is stored."
+          ],
+          "answer": 3,
+          "explain": "A transaction over both stores commits all or nothing. That prevents a visible change with no queued action behind it. [S5]"
+        },
+        {
+          "question": "A sync request times out. The client retries with the same idempotency key. What should a correct server do when it sees that key again?",
+          "options": [
+            "Create a second record because the client sent a second request.",
+            "Delete the first record and ask the user to start again.",
+            "Return the saved result from the first successful request and create nothing new.",
+            "Ignore the key and ask for a new one on every retry."
+          ],
+          "answer": 2,
+          "explain": "The key lets the server match a retry to the first attempt. It returns the saved result, so one user action produces one record. [S13][S15]"
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Design your outbox",
+        "intro": "Use the queue schema template as a reference. Fill in this checklist for the action you mapped in Module 1. Write in the note box what a retry of that action would do on your server.",
+        "items": [
+          "My outbox row has an action identifier, a random idempotency key, a type, a record identifier, a payload, a created time, an attempt count and a state.",
+          "The idempotency key is created once when the user acts and is never regenerated on retry.",
+          "My server has a unique store for idempotency keys and returns the saved result when a key repeats.",
+          "I can describe what the user sees before the server answers and what they see if the server never answers."
+        ],
+        "note": "Describe one retry on your server: first request, lost response, second request with the same key. What ends up in the database?"
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Build one flush loop and handle failure",
+      "summary": "Drain the outbox from one place, retry the right failures with limits, and choose a conflict policy before two copies disagree.",
+      "minutes": 40,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "One flush loop, many triggers",
+          "minutes": 6,
+          "body": "A **flush** is the function that reads the outbox in order, sends each entry and removes the ones the server confirms. It can start when the app opens, when the browser fires `online`, when the page becomes visible, after a new local write, and when the user presses a Sync now button. Each trigger calls the same function. [S1][S20]\n\nBackground Sync can also wake the worker after the user leaves the page. It is useful, but it is not universal. It needs a secure context, support is uneven across major browsers, and `SyncManager.register()` can fail when the worker is not active or background sync is disabled. Catch those errors and rely on the page-level flush. [S7][S17][S19]\n\nSeveral registrations of the same sync tag merge into one event, so the handler should drain the whole outbox, not one item. [S20] Always guard the flush with a **single-flight lock** so two runs do not overlap. A simple `flushing` boolean only guards one JavaScript context, which is one page. Each tab and the service worker has its own variables, so two tabs can still flush at once. For a cross-tab guard, use `navigator.locks.request()` where the browser supports it, or a short lease row in IndexedDB, and keep the idempotency key as the final server-side guard. The cross-tab lock pattern is our field experience, not a browser requirement. [S15]\n\n`navigator.onLine` is only a hint. A device can be on a local network with no internet access, so let real requests decide what works and use the flag only for a status message. [S16]",
+          "code": {
+            "language": "javascript",
+            "label": "One requestFlush function with a page guard and a cross-tab lock",
+            "source": "let flushing = false;\n\nasync function requestFlush() {\n  if (flushing) return;\n  flushing = true;\n  try {\n    if (navigator.locks && navigator.locks.request) {\n      // Cross-tab lock where supported: only one tab drains at a time.\n      await navigator.locks.request('outbox-flush', { ifAvailable: true }, async (lock) => {\n        if (lock) await drainOutbox();\n      });\n    } else {\n      // No Locks API: this flag guards one page only.\n      // Add an IndexedDB lease row so other tabs and workers cannot flush at once.\n      await drainOutbox();\n    }\n  } catch (error) {\n    console.warn('Flush stopped:', error);\n  } finally {\n    flushing = false;\n  }\n}\n\nwindow.addEventListener('online', requestFlush);\ndocument.addEventListener('visibilitychange', () => {\n  if (document.visibilityState === 'visible') requestFlush();\n});\n\nasync function registerBackgroundSync() {\n  try {\n    const registration = await navigator.serviceWorker.ready;\n    if ('sync' in registration) await registration.sync.register('outbox');\n  } catch (error) {\n    console.warn('Background sync unavailable. Page flush still works.', error);\n  }\n}"
+          },
+          "do": "Move every sync trigger in your app into calls to one flush function. Add a same-page guard and, where supported, a cross-tab lock or an IndexedDB lease. Then press Sync now twice fast and confirm the second call does not start a second sender. Open two tabs, reconnect, and confirm the server still holds one copy of each change."
+        },
+        {
+          "id": "m3l2",
+          "title": "Retry, back off, and stop on bad data",
+          "minutes": 6,
+          "body": "Not every failure deserves a retry. Sort failures into four groups before you write the loop.\n\n- **Network error, timeout, 408 Request Timeout or 429 Too Many Requests:** the request may succeed later. Keep the row, wait, and try again with a growing delay. For 429, wait longer and honour a `Retry-After` header when one is present. Treating 408 and 429 as retryable is our field experience, not a rule from the sources in this course.\n- **Conflict, 409 or 412:** the record changed or the version is stale. Send the row to the conflict policy from the next lesson instead of retrying it or sending it to review.\n- **Other client 4xx such as 400 or 422:** the server rejected the data itself. Sending the same bytes again will fail again. Mark the row `needs_review`, show the user why, and continue with the next valid row.\n- **Auth 401 or 403:** pause the queue and ask the user to sign in again. Do not burn retries on a missing session.\n\nSet three limits: first retry delay, maximum delay and maximum age or attempt count. Without limits, a dead item can retry forever and drain the battery. [S1][S20]\n\nKeep order where it matters. If one row fails with a retryable error, stop that run so the next action does not overtake it. If a row fails with a permanent error, set it aside so one bad item does not block every valid item behind it. In our field experience, this one rule prevents most stuck queues.",
+          "code": {
+            "language": "javascript",
+            "label": "Sort responses into confirm, retry and review",
+            "source": "const RETRY = { baseMs: 2000, maxMs: 60000, maxAttempts: 6, maxAgeMs: 24 * 60 * 60 * 1000 };\n\nfunction classify(status) {\n  if (status >= 200 && status < 300) return 'done';\n  if (status >= 500) return 'retry';\n  if (status === 408 || status === 429) return 'retry'; // our field experience\n  if (status === 401 || status === 403) return 'pause';\n  if (status === 409 || status === 412) return 'conflict';\n  if (status >= 400) return 'review';\n  return 'retry';\n}\n\nfunction nextDelay(attempts) {\n  return Math.min(RETRY.maxMs, RETRY.baseMs * 2 ** attempts);\n}"
+          },
+          "do": "Add a response classifier to your flush loop. Make a test endpoint return 500 twice, then check that the row retries with a growing delay. Make it return 422 once, then check that the row moves to review and the next row still syncs."
+        },
+        {
+          "id": "m3l3",
+          "title": "Resolve conflicts with a written policy",
+          "minutes": 6,
+          "body": "A **conflict** happens when the same record changes in two places before both changes reach the server. 'Last write wins' is easy to build, but a late sync from an old device can overwrite newer data. Pick a policy per record type before launch. [S14]\n\n- **Version check:** send the version or entity tag (ETag) the client last saw. The server compares it with the current one. HTTP `If-Match` does this, and a mismatch returns `412 Precondition Failed`. This fits whole-record edits. [S14]\n- **Field merge:** keep changes to different fields and ask only when the same field changed twice.\n- **Show both copies:** save the local copy as a draft and let the user choose. This fits notes and plans.\n- **Append only:** add a new row and never overwrite old rows. This fits comments and events.\n\nAdditive records such as a new booking or a new note rarely conflict. An idempotency key is usually enough to stop a retry from making a second copy. Shared edits need more. Send the version the client last saw, and choose what happens when it is stale.\n\nWrite the policy in one place and show the same message in the interface, the help page and support replies. In our field experience with Prepd, a conflict rule is not only a server setting. It is a promise that the app will never silently throw away the only copy of something a user typed.",
+          "code": {
+            "language": "javascript",
+            "label": "Send a version with If-Match and handle 412",
+            "source": "async function updateRecord(record, version) {\n  const response = await fetch('/api/records/' + record.id, {\n    method: 'PUT',\n    headers: { 'Content-Type': 'application/json', 'If-Match': version },\n    body: JSON.stringify(record)\n  });\n  if (response.status === 412) {\n    return { conflict: true, message: 'This changed on another device. Reload before you save.' };\n  }\n  if (!response.ok) throw new Error('Update failed: ' + response.status);\n  return response.json();\n}"
+          },
+          "do": "Open the conflict policy canvas and pick one policy for your record type. Write the exact sentence a user will see when the policy runs. Then make the server return 412 in a test and confirm that sentence appears."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Background Sync is supported in your browser and registration succeeds. Why should the page still keep its own flush triggers?",
+          "options": [
+            "Because support is uneven and registration can fail, so the page-level flush must remain the reliable path.",
+            "Because Background Sync never sends more than one item.",
+            "Because service workers cannot read IndexedDB.",
+            "Because the online event only fires on desktop."
+          ],
+          "answer": 0,
+          "explain": "Background Sync is an enhancement. It is not available in every major browser and registration can throw. The page-level flush on open, online, visible and button press keeps sync working without it. [S7][S17][S19]"
+        },
+        {
+          "question": "Your sync endpoint returns 422 for one outbox row about a task that no longer exists. What should the client do?",
+          "options": [
+            "Retry it forever with a growing delay until the server changes its mind.",
+            "Delete the whole outbox and tell the user everything synced.",
+            "Mark that row for review, keep the valid rows moving, and show the user why.",
+            "Turn off the service worker."
+          ],
+          "answer": 2,
+          "explain": "A 4xx response is a client or data problem. Retrying the same bytes will fail again. Set the row aside for review so one bad item does not block valid items or loop forever."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Run the failure cases",
+        "intro": "Use the sync decision worksheet and your test build. Work through these four checks, then write in the note box what happens after the last retry.",
+        "items": [
+          "Only one flush runs at a time in a page, and a cross-tab lock or lease plus idempotency keys prevent two tabs or a worker from creating duplicates.",
+          "A network error or 500 retries with a growing delay and stops at my written attempt or age limit.",
+          "A 400 or 422 row moves to review, shows a clear reason and does not block valid rows behind it.",
+          "My conflict policy is written down, the server returns a conflict for a stale edit, and the user sees the planned message with a way to recover their copy."
+        ],
+        "note": "What happens after the final failed retry? Where is the row kept, and what can the user do next?"
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Test, update, and set limits",
+      "summary": "Prove the feature on a real phone, update the worker without losing work, and tell users the truth about local storage.",
+      "minutes": 35,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Test offline on desktop and a real phone",
+          "minutes": 6,
+          "body": "Developer tools offline mode is useful for quick checks. It does not reproduce every mobile browser behavior. Test on desktop first, then repeat the core checks on a real phone in airplane mode. [S10]\n\nOn desktop, run eight rows from the sync test plan: T01 first online load, T02 offline relaunch, T03 offline write, T04 restart with pending work, T05 return online, T06 duplicate send, T08 server 500, and T11 worker update with a tab open. Then repeat T02, T03, T04 and T05 on a real phone in airplane mode. Record the browser, device, expected result and actual result. A row passes only when you saw it pass.\n\nFor the duplicate test, send the same action twice with the same idempotency key and compare the server rows. For the conflict test, change the same record on a second device before the first device syncs. For the update test, deploy a new worker while an old tab stays open, then close and reopen it. [S2]\n\nIn our field experience with Prepd, the phone is the real test. Desktop tools help, but airplane mode on a phone shows the delays, refreshes and input behaviour people actually meet.",
+          "code": {
+            "language": "bash",
+            "label": "Send one action twice with the same key",
+            "source": "curl -X POST https://your-app.example/api/sync -H 'Content-Type: application/json' -H 'Idempotency-Key: test-key-001' -d '{\"type\":\"task.setDone\",\"recordId\":\"t1\",\"payload\":{\"done\":true}}'\n# Run the same command again. The server must hold one row, not two."
+          },
+          "do": "Run T01, T02, T03, T04, T05, T06, T08 and T11 from the sync test plan on desktop. Then repeat T02, T03, T04 and T05 on a real phone in airplane mode. Fill in the actual result and keep any failed row open."
+        },
+        {
+          "id": "m4l2",
+          "title": "Update the worker without losing work",
+          "minutes": 6,
+          "body": "When you deploy a new worker, it installs and then waits while the old worker still controls open tabs. Do not force it to take over in the middle of a form. Pages may still be using old files, and a sudden takeover can mix old and new code. [S2]\n\nShow a clear 'new version ready' notice when a waiting worker exists. When the user chooses to reload, ask the worker to skip waiting, let the new worker activate, then reload the page once. Guard the reload so it does not loop. [S2] The sample below shows both sides: the worker cleanup, and the page code that detects a waiting worker, asks the user, sends `SKIP_WAITING`, and reloads once behind a loop guard.\n\nIn `activate`, delete caches that are not in your current keep list. Keep the list beside the version names so a change to one is easy to check. Do not delete caches while old pages still depend on them; cleanup belongs after the new worker takes control. [S2][S4]\n\nTest this with a tab open during deploy. A worker update that you only tested on a fresh tab can still break the session of a user who left the app open.",
+          "code": {
+            "language": "javascript",
+            "label": "Clean old caches, then offer a reload when a new worker is waiting (sw.js and page.js)",
+            "source": "// sw.js\nconst KEEP = new Set(['shell-v2', 'pages-v1']);\n\nself.addEventListener('activate', (event) => {\n  event.waitUntil((async () => {\n    const names = await caches.keys();\n    const stale = names.filter((name) => !KEEP.has(name));\n    await Promise.all(stale.map((name) => caches.delete(name)));\n    await self.clients.claim();\n  })());\n});\n\nself.addEventListener('message', (event) => {\n  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();\n});\n\n// page.js\nconst hadController = Boolean(navigator.serviceWorker.controller);\nlet reloading = false;\n\nnavigator.serviceWorker.addEventListener('controllerchange', () => {\n  if (!hadController || reloading) return; // first install: do not reload\n  reloading = true;\n  window.location.reload(); // reload once, never in a loop\n});\n\nasync function watchForUpdates() {\n  const registration = await navigator.serviceWorker.register('/sw.js');\n  const offer = (worker) => {\n    if (worker && window.confirm('A new version is ready. Reload now?')) {\n      worker.postMessage({ type: 'SKIP_WAITING' });\n    }\n  };\n  if (registration.waiting) offer(registration.waiting);\n  registration.addEventListener('updatefound', () => {\n    const worker = registration.installing;\n    if (!worker) return;\n    worker.addEventListener('statechange', () => {\n      if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);\n    });\n  });\n}\n\nwatchForUpdates();"
+          },
+          "do": "Add a waiting-worker notice to your page that asks the worker to skip waiting only after the user agrees. Deploy a new cache version with a tab open, reload, and confirm the old cache is gone."
+        },
+        {
+          "id": "m4l3",
+          "title": "Respect storage limits and be honest with users",
+          "minutes": 6,
+          "body": "Browser storage is best effort by default. `localStorage` is limited to about 5 MiB (mebibytes) per origin and throws `QuotaExceededError` when full. A browser can evict all data for an origin when the device is low on space, and Safari can remove script-written data for sites without user interaction in the last seven days of browser use. [S8]\n\nYou can ask for persistent storage with `navigator.storage.persist()`, but the browser decides whether to grant it. `navigator.storage.estimate()` gives an estimate of use and quota, not an exact total. [S8][S9]\n\nBe honest in the interface. Show a count of waiting changes and a last-synced time. Never call local data a backup. If a local write fails, tell the user the change was not saved on this device. [S8]\n\nIn our field experience with Prepd, local data is a working copy, not a backup. Users can clear browser storage, switch devices or lose a phone. Sync early and say when changes are still waiting.",
+          "code": {
+            "language": "javascript",
+            "label": "Report storage use and request persistence",
+            "source": "async function describeStorage() {\n  if (!navigator.storage || !navigator.storage.estimate) return 'Storage status unknown';\n  const { usage = 0, quota = 0 } = await navigator.storage.estimate();\n  const mb = (bytes) => Math.round(bytes / 1024 / 1024);\n  return 'Using about ' + mb(usage) + ' MB of about ' + mb(quota) + ' MB available';\n}\n\nasync function requestPersistence() {\n  if (!navigator.storage || !navigator.storage.persist) return false;\n  if (await navigator.storage.persisted()) return true;\n  return navigator.storage.persist();\n}"
+          },
+          "do": "Add a visible pending count and a last-synced label to your app. Wrap local saves in a try and catch block so a quota error shows a plain message instead of failing silently."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A user has not opened your app for eight days. Which statement about Safari storage is correct?",
+          "options": [
+            "Safari guarantees that IndexedDB data stays until the user deletes the app.",
+            "Safari stores all data in the Cache API, so IndexedDB is never evicted.",
+            "Persistent storage makes eviction impossible in every browser.",
+            "Safari can remove script-written data for sites without user interaction in the last seven days of browser use."
+          ],
+          "answer": 3,
+          "explain": "MDN documents Safari's seven-day eviction rule for script-written data when there has been no user interaction with the site. Local data is a working copy, not a guarantee. [S8]"
+        },
+        {
+          "question": "A new worker is installed and waiting while the user is halfway through a form. What is the safest action?",
+          "options": [
+            "Force the new worker to take over at once without telling the user.",
+            "Show a new version ready notice and let the user choose when to reload.",
+            "Delete every cache immediately, then reload in a loop.",
+            "Disable the service worker for all users."
+          ],
+          "answer": 1,
+          "explain": "A waiting worker protects open pages that still use old files. Notify the user, skip waiting only after they agree, then reload once. That avoids mixing old and new code. [S2]"
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Prove it works",
+        "intro": "Use the sync test plan. Complete at least eight rows, including one real phone test. Write in the note box which test failed first and what you changed.",
+        "items": [
+          "I recorded at least eight test rows with browser, device, expected result, actual result and pass or fail.",
+          "I recorded T01, T02, T03, T04, T05, T06, T08 and T11 on desktop, then repeated T02, T03, T04 and T05 on a real phone in airplane mode.",
+          "I sent the same action twice with one key and checked that the server holds one record.",
+          "I deployed a new worker with a tab open and confirmed the update notice, the reload and the old cache cleanup."
+        ],
+        "note": "Which test failed first? What did you change, and which test proved the fix?"
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Ship one offline-capable job",
+    "brief": "Pick one real job in your app. Make it work offline from first load to confirmed sync. You do not need a full product. You need one job a user can complete with no signal, close the app, reopen it, and trust when the connection returns.",
+    "steps": [
+      "Write the job contract and fill in the offline audit and sync decision worksheet for that one job.",
+      "Build the app shell with a versioned service worker cache. Use cache first for versioned assets and network first with a cached fallback for the page.",
+      "Save the visible record and one outbox row in a single IndexedDB transaction. Show a pending label and a count of waiting changes.",
+      "Add one flush function with triggers on app start, the online event, page visibility and a manual Sync now button. Add a same-page single-flight guard, a cross-context lock or lease, safe retries and a stop rule for permanent 4xx errors.",
+      "Make the server write idempotent with a unique key. Pick a conflict policy and show the planned message when a stale version or second copy appears.",
+      "Run the sync test plan on desktop (at least T01, T02, T03, T04, T05, T06, T08 and T11) and repeat T02, T03, T04 and T05 on a real phone in airplane mode. Record actual results and keep failed rows open until you fix them."
+    ],
+    "deliverables": [
+      "A working app or feature that opens offline, shows saved data, accepts one offline write and syncs it when the connection returns.",
+      "A filled-out test record with at least eight rows, including offline launch, offline write, restart with pending work, duplicate send and one real phone test.",
+      "Your written conflict policy and the exact message a user sees when it runs.",
+      "A short note that names your cache strategies, retry limits, idempotency key lifetime and known limits of local storage."
+    ],
+    "rubric": [
+      {
+        "criterion": "Read path works offline",
+        "points": 15,
+        "looksLike": "After one online load, the app opens with no signal from the cache, shows local data and has a clear fallback if a page is missing."
+      },
+      {
+        "criterion": "Write path survives a restart",
+        "points": 20,
+        "looksLike": "A change made offline appears at once with a pending label, and it is still there after the tab closes and reopens offline."
+      },
+      {
+        "criterion": "Sync sends each action once",
+        "points": 20,
+        "looksLike": "The outbox drains on reconnect. A forced duplicate send or retry leaves exactly one record on the server because the idempotency key is stable."
+      },
+      {
+        "criterion": "Failures are handled on purpose",
+        "points": 15,
+        "looksLike": "Network and 5xx errors retry with limits. A 400 or 422 error stops and asks for review. One bad item does not loop forever or block every valid item."
+      },
+      {
+        "criterion": "Conflict policy is written and visible",
+        "points": 15,
+        "looksLike": "The policy is recorded, a stale or duplicate edit triggers it, and the user sees a plain message with a way to recover their copy."
+      },
+      {
+        "criterion": "Evidence from desktop and phone",
+        "points": 15,
+        "looksLike": "The test record names the browser and device, shows expected and actual results, and includes a real phone test in airplane mode."
+      }
+    ]
+  },
+  "recap": [
+    "Offline-first has two paths. The read path serves the screen and data. The write path saves the change and sends it later.",
+    "A service worker is a separate network proxy with a lifecycle. Version its caches and clean old ones in `activate`.",
+    "Choose a cache strategy per request: cache first for versioned assets, network first for pages and data, network only for non-GET requests.",
+    "Keep records and the outbox in IndexedDB. Save both in one transaction, and give each action one random idempotency key.",
+    "Use one flush function with a single-flight guard. A page flag guards one tab. A cross-tab lock or lease plus idempotency keys protect the server. Retry network, 408 and 429 failures with limits, send 409 and 412 to the conflict policy, and stop on other client errors.",
+    "Pick a conflict policy before launch, show it to the user, and test on a real phone in airplane mode."
+  ],
+  "glossary": [
+    {
+      "term": "Offline-first",
+      "definition": "A design where the app reads and saves on the device first, and the network is used to sync when it is available."
+    },
+    {
+      "term": "Read path",
+      "definition": "Everything needed to show a screen and its data without a connection, usually the app shell plus local records."
+    },
+    {
+      "term": "Write path",
+      "definition": "Everything that happens after a user changes data: local save, queue entry, send, retry and confirmation."
+    },
+    {
+      "term": "Service worker",
+      "definition": "A script that runs in its own thread and can intercept network requests, serve cached files and receive background events."
+    },
+    {
+      "term": "Cache API",
+      "definition": "A browser storage API for request and response pairs, used by service workers for files and HTTP responses."
+    },
+    {
+      "term": "IndexedDB",
+      "definition": "A transactional object database in the browser that stores structured records and can be read from pages and service workers."
+    },
+    {
+      "term": "JavaScript Object Notation (JSON)",
+      "definition": "A text format for structured data, used here for API payloads, the queue schema and local test records."
+    },
+    {
+      "term": "Outbox",
+      "definition": "A local list of user actions waiting to be sent to the server, each with enough data to retry safely."
+    },
+    {
+      "term": "Idempotency key",
+      "definition": "A random value created once per user action and sent with every retry, so the server can recognise a repeat."
+    },
+    {
+      "term": "Optimistic user interface",
+      "definition": "A screen that shows the expected result at once, before the server confirms it, with a clear state if sync is still pending."
+    },
+    {
+      "term": "Stale-while-revalidate",
+      "definition": "A caching strategy that returns the cached copy now and fetches an update in the background for the next request."
+    },
+    {
+      "term": "Conflict",
+      "definition": "A situation where the same record changed in two places before both changes reached the server."
+    },
+    {
+      "term": "Entity tag (ETag)",
+      "definition": "A version marker for a resource, used with the `If-Match` header so a server can reject a stale update with `412 Precondition Failed`."
+    },
+    {
+      "term": "QuotaExceededError",
+      "definition": "The error a browser throws when a storage write would go over the allowed space for the origin."
+    },
+    {
+      "term": "Background Sync",
+      "definition": "A browser feature that lets a service worker retry work after connectivity returns. Support is uneven, so use it as an improvement, not a dependency."
+    },
+    {
+      "term": "HTTPS (Hypertext Transfer Protocol Secure)",
+      "definition": "The encrypted version of HTTP used by service workers in production. Localhost is also treated as a secure context for development."
+    },
+    {
+      "term": "Single-flight lock",
+      "definition": "A guard that stops two flushes from running at the same time. A page flag covers one tab. A cross-tab lock or lease covers tabs and workers, with idempotency keys as the final server-side guard."
+    }
+  ],
+  "next": [
+    "Add a real server endpoint with a unique idempotency key and a version check. Test it with the duplicate-send row in your sync test plan.",
+    "Try the second course in this library, The zero-cost stack for a solo builder, to host your sync endpoint and database on free tiers.",
+    "Read the MDN guides on Background Synchronization and the Cache API. Add background sync only where it is supported, and keep the page-level flush as the main path.",
+    "Measure a large outbox. Queue at least 20 actions, reconnect on a slow connection, and check ordering, duplicates and final state."
+  ],
+  "templates": [
+    {
+      "name": "Offline audit",
+      "path": "/courses/offline-first-web-apps/templates/offline-audit.md",
+      "description": "A screen-by-screen audit of reads, writes and network needs. Fill it in before you write code."
+    },
+    {
+      "name": "Sync decision worksheet",
+      "path": "/courses/offline-first-web-apps/templates/sync-decision-worksheet.md",
+      "description": "Questions that lead to a cache strategy, a write path, a retry rule and one plain sentence for users."
+    },
+    {
+      "name": "Conflict policy canvas",
+      "path": "/courses/offline-first-web-apps/templates/conflict-policy-canvas.md",
+      "description": "A one-page record of how each record type handles edits from two places, including the user message."
+    },
+    {
+      "name": "Service worker checklist",
+      "path": "/courses/offline-first-web-apps/templates/service-worker-checklist.md",
+      "description": "A build and test checklist for install, activate, fetch routing, updates and storage."
+    },
+    {
+      "name": "Queue schema (JSON)",
+      "path": "/courses/offline-first-web-apps/templates/queue-schema.json",
+      "description": "A fillable schema for an IndexedDB outbox with idempotency, retry and state fields."
+    },
+    {
+      "name": "Sync test plan",
+      "path": "/courses/offline-first-web-apps/templates/sync-test-plan.md",
+      "description": "A test matrix for offline, slow, failing, duplicate and conflicting syncs, with space for evidence."
+    },
+    {
+      "name": "Offline test script (JavaScript)",
+      "path": "/courses/offline-first-web-apps/templates/offline-test-script.js",
+      "description": "Browser-console helpers for inspecting caches, local data and connectivity on a test build."
+    }
+  ],
+  "research": {
+    "path": "research/01-offline-first-web-apps.md",
+    "sources": 22
+  }
+}

@@ -16,7 +16,8 @@
     "test": "npm run build && playwright test"
   },
   "dependencies": {
-    "astro": "7.5.5"
+    "astro": "7.5.5",
+    "marked": "16.1.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

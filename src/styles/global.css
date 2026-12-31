@@ -532,7 +532,12 @@ html:not(.js-reveal) .product .status__dot::after {
 .contact__address {
   padding-bottom: 0.06em;
   border-bottom: 0.055em solid var(--flame);
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.contact__address:hover {
+  border-bottom-color: var(--ink);
 }
 
 /* Courses teaser (home) */
@@ -670,6 +675,154 @@ html:not(.js-reveal) .product .status__dot::after {
   line-height: 1.65;
 }
 
+.course__body {
+  min-width: 0;
+}
+
+.course__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.course__name a {
+  text-decoration: none;
+}
+
+.course__name a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--flame);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.course__time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.course__meta {
+  max-width: 56ch;
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.course .text-link {
+  margin-top: 0.85rem;
+}
+
+.courses-page__lead--after {
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+}
+
+/* How a course works (library index) */
+
+.course-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-step {
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+
+.course-step__num {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.course-step__title {
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.course-step__copy {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* Notes page */
+
+.notes {
+  border-top: 0;
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.note-list {
+  max-width: 58rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding-block: clamp(1.75rem, 3.2vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.note:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.note__date {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.note__date::before {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 1px;
+  background: var(--flame);
+}
+
+.note__title {
+  margin: 0.7rem 0 0;
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.note__body p {
+  max-width: 62ch;
+  margin: 0.85rem 0 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.note .text-link {
+  margin-top: 1.1rem;
+}
+
 .news-panel {
   position: relative;
   padding: clamp(1.5rem, 3.8vw, 3.25rem);
@@ -704,6 +857,10 @@ html:not(.js-reveal) .product .status__dot::after {
   color: var(--ink);
   font-weight: 600;
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--flame);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
 .text-link {
@@ -1052,6 +1209,16 @@ html:not(.js-reveal) .product .status__dot::after {
 
 .site-footer__contact {
   overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 160ms ease;
+}
+
+.site-footer__contact:hover,
+.site-footer__contact:focus-visible {
+  text-decoration-color: var(--flame);
 }
 
 /* Hover states only where a real pointer is present. */
@@ -1132,6 +1299,29 @@ html:not(.js-reveal) .product .status__dot::after {
 
   .values__head {
     padding-top: 0;
+  }
+
+  .course-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 430px) {
+  .brand img {
+    height: 1.5rem;
+  }
+
+  .site-header__inner {
+    gap: 0.5rem;
+  }
+
+  .site-nav {
+    gap: 0.55rem;
+  }
+
+  .header-link {
+    font-size: 0.8125rem;
+    padding-inline: 0.12rem;
   }
 }
 

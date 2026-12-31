@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { notes, notesPage } from '../content/site';
+---
+
+<BaseLayout
+  title={notesPage.title}
+  description={notesPage.description}
+  path={notesPage.path}
+>
+  <SiteHeader current="notes" />
+
+  <main id="main">
+    <header class="page-hero wrap" data-reveal>
+      <h1 class="page-hero__title">{notesPage.heading}</h1>
+      <p class="page-hero__lede">Short notes from the studio.</p>
+      <p class="page-hero__copy">
+        A plain log of what we ship and how. No schedule and no filler: a note
+        goes up when there is something real to say.
+      </p>
+    </header>
+
+    <section class="section notes wrap" aria-label="Studio notes">
+      <ol class="note-list" role="list">
+        {
+          notes.map((note, index) => (
+            <li
+              class="note"
+              data-reveal
+              style={`--reveal-delay: ${Math.min(index, 3) * 40}ms`}
+            >
+              <article>
+                <time class="note__date" datetime={note.date}>
+                  {note.dateLabel}
+                </time>
+                <h2 class="note__title">{note.title}</h2>
+                <div class="note__body">
+                  {note.paragraphs.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+                </div>
+                {note.links.map((link) => (
+                  <a
+                    class="text-link"
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                  >
+                    <span>
+                      {link.label}
+                      {link.external && (
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      )}
+                    </span>
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      {link.external ? (
+                        <path
+                          d="M4 12L12 4M5.5 4H12V10.5"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      ) : (
+                        <path
+                          d="M3 8h10M9 4l4 4-4 4"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      )}
+                    </svg>
+                  </a>
+                ))}
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

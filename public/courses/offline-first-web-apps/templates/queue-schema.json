@@ -1,0 +1,76 @@
+{
+  "$comment": "Fillable outbox design for an offline-first web app. This is a schema and record example, not a runtime library. Copy the field names into your IndexedDB design and replace the example values.",
+  "database": {
+    "name": "replace-with-your-app-db",
+    "version": 1,
+    "objectStores": [
+      {
+        "name": "records",
+        "keyPath": "id",
+        "indexes": [
+          { "name": "bySyncState", "keyPath": "syncState", "unique": false },
+          { "name": "byUpdatedAt", "keyPath": "updatedAt", "unique": false }
+        ]
+      },
+      {
+        "name": "outbox",
+        "keyPath": "actionId",
+        "indexes": [
+          { "name": "byCreatedAt", "keyPath": "createdAt", "unique": false },
+          { "name": "byState", "keyPath": "state", "unique": false },
+          { "name": "byIdempotencyKey", "keyPath": "idempotencyKey", "unique": true },
+          { "name": "byRecordId", "keyPath": "recordId", "unique": false }
+        ]
+      }
+    ]
+  },
+  "outboxEntryExample": {
+    "actionId": "act_01J00000000000000000000000",
+    "idempotencyKey": "3f6c1a8e-2b1d-4f4e-9f7f-0d1d6e2c8a11",
+    "recordType": "note",
+    "recordId": "note_42",
+    "operation": "update",
+    "payload": {
+      "id": "note_42",
+      "title": "Call the plumber",
+      "body": "Ask about the kitchen tap",
+      "baseVersion": 7,
+      "updatedAtClient": "2026-12-31T09:15:00.000Z"
+    },
+    "state": "pending",
+    "attempts": 0,
+    "createdAt": "2026-12-31T09:15:00.000Z",
+    "lastAttemptAt": null,
+    "nextAttemptAt": "2026-12-31T09:15:00.000Z",
+    "lastError": null
+  },
+  "fieldGuide": {
+    "actionId": "Unique key for this queued action. Generate once when the user acts.",
+    "idempotencyKey": "Random UUID generated once per action. Send unchanged on every retry. Never put an email address or personal identifier in it.",
+    "operation": "One of create, update or delete.",
+    "payload.baseVersion": "The record version the user last saw. The server compares it to detect a conflict.",
+    "state": "pending, sending, retry or needs_review. Never leave an item in sending after a crash; reset stale sending items on startup.",
+    "attempts": "Increment only when a send is actually attempted.",
+    "nextAttemptAt": "Earliest time the flush loop may try this entry again.",
+    "lastError": "Short safe message for debugging. Do not store tokens or private data here."
+  },
+  "serverContractExample": {
+    "endpoint": "PUT /api/notes/:id",
+    "headers": {
+      "Idempotency-Key": "same value as outboxEntryExample.idempotencyKey",
+      "If-Match": "server version or ETag (entity tag) the client last saw"
+    },
+    "onFirstRequest": "Validate, save the record and key in one transaction, return 200 with the new version.",
+    "onRepeatedKey": "Return the saved status and body. Do not apply the change again.",
+    "onStaleVersion": "Return 409 or 412 with the current server record so the client can show the conflict policy.",
+    "onValidationError": "Return 400 or 422. The client marks the item needs_review and stops retrying."
+  },
+  "retryDefaults": {
+    "firstDelaySeconds": 5,
+    "maxDelaySeconds": 300,
+    "maxAttempts": 6,
+    "maxAgeHours": 72,
+    "onLimitReached": "Set state to needs_review and show a manual retry or edit action."
+  },
+  "transactionRule": "When the user saves a change, put the record and its outbox entry in the same IndexedDB readwrite transaction. If the app closes before both commit, neither is saved. If both commit, the change survives a restart."
+}

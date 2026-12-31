@@ -1,0 +1,537 @@
+{
+  "slug": "zero-cost-stack",
+  "number": 2,
+  "title": "The zero-cost stack for a solo builder",
+  "promise": "Ship a real app on free tiers (Cloudflare Workers and D1, Pages, Vercel) with no server bill.",
+  "audience": "Solo builders and small product teams who have a web app idea and little or no budget. You know basic JavaScript and are ready to create a few free accounts and deploy a small app. No prior cloud experience is needed. Plan for 4 to 5 hours in total: about 70 minutes of reading, about 90 minutes of exercises, and 2 to 3 hours for the final project and first deploy.",
+  "time": "4 to 5 hours",
+  "outcomes": [
+    "Read a free-tier pricing page and turn it into a list of meters with allowances, reset periods and failure modes.",
+    "Choose between Cloudflare Workers, D1, Pages and Vercel for each part of a small app, and record the reason.",
+    "Cut request and database costs with static-first pages, small queries and indexes that earn their writes.",
+    "Write a cost model, a bill-cliff trigger and an exit plan, then review real usage every month."
+  ],
+  "borrowed": [
+    {
+      "name": "Stripe docs",
+      "pattern": "Task-focused steps: each idea sits next to the command, snippet or checklist you need to act on it."
+    },
+    {
+      "name": "Microsoft Learn",
+      "pattern": "Short units with one concept each, a quick knowledge check after every module and a clear list of what you can do at the end."
+    },
+    {
+      "name": "Atlassian",
+      "pattern": "Playbook style: worked examples, a reusable decision record and checklists that a small team can copy and fill in."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Read the meters before you build",
+      "summary": "A free tier is a set of limits. Learn to see every meter, its reset period and what happens when it runs out.",
+      "minutes": 40,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "A free tier is a set of meters",
+          "minutes": 5,
+          "body": "Free does not describe a resource. It describes the price you pay at your current use. Each service has meters: requests per day, central processing unit (CPU) time per request, rows read, gigabytes stored, builds per month and so on [S1][S3].\n\nTake Cloudflare Workers. The free plan allows 100,000 requests per day and 10 milliseconds of CPU time per invocation (each run of your Worker) [S1][S2]. Cloudflare D1, its managed SQLite database, allows 5 million rows read and 100,000 rows written per day on the free plan [S3]. Those are four separate meters with two reset periods.\n\nWrite one meter per line. Add the allowance, your expected use, where to check real use and the action you will take at 70 percent. This turns a vague worry about a bill into a small list you can review. Use `free-tier-limits-tracker.csv` from the templates.\n\nAll prices and limits in this course were read from the linked official pages on 2026-12-31. Recheck them before you launch. If you add a cache to cut requests, check that the cache does not add a per-request charge (see m2l1).",
+          "code": {
+            "language": "javascript",
+            "label": "A meter list you can keep beside your app",
+            "source": "const meters = [\n  { service: 'Workers', meter: 'requests', limit: 100000, per: 'day', at70: 'cache public reads without a per-request cache fee' },\n  { service: 'Workers', meter: 'CPU time', limit: 10, per: 'invocation (ms)', at70: 'move heavy work offline' },\n  { service: 'D1', meter: 'rows read', limit: 5000000, per: 'day', at70: 'check indexes on slow queries' },\n  { service: 'D1', meter: 'rows written', limit: 100000, per: 'day', at70: 'batch writes and remove unused indexes' },\n];\n\n// Figures read from official docs on 2026-12-31. Check them again before launch."
+          },
+          "do": "List the services your app already uses or plans to use. For each one, write every meter it has on its own line in `free-tier-limits-tracker.csv`."
+        },
+        {
+          "id": "m1l2",
+          "title": "Daily limits and monthly limits fail differently",
+          "minutes": 5,
+          "body": "Read the reset period on every pricing page. Workers Free gives 100,000 requests per day [S1]. Workers Paid includes 10 million requests per month [S1]. A small app can stay under 10 million requests in a month and still cross the free daily limit on one busy day.\n\nD1 Free also resets rows read and rows written daily at 00:00 Coordinated Universal Time (UTC) [S3]. Pages build limits and Vercel Hobby included usage are monthly [S8][S13]. One launch post can create a daily spike that a monthly forecast hides.\n\nFor each meter, write two numbers: a normal day and a launch day. Then check both against the free allowance. If the launch day crosses the line, pick a response now: slow down writes, queue work, cache a result, or accept a paid plan for that month.",
+          "code": {
+            "language": "javascript",
+            "label": "Compare a launch day with a free daily limit",
+            "source": "const launchDayRequests = 140000; // replace with your own estimate\nconst workersFreeDaily = 100000;\n\nif (launchDayRequests > workersFreeDaily) {\n  console.log('Free daily request limit would be crossed on launch day.');\n  console.log('Plan: cache public responses, or budget for Workers Paid.');\n}"
+          },
+          "do": "Write your normal-day and launch-day estimate for each daily meter. Mark every meter where the launch day is above the free allowance."
+        },
+        {
+          "id": "m1l3",
+          "title": "The bill cliff: five ways free ends",
+          "minutes": 6,
+          "body": "The bill cliff is what happens at the edge of the free plan. There are five common shapes, and each needs a different plan [S1][S3][S10][S14][S17].\n\n1. **Hard stop.** When D1 Free reaches its daily read or write limit, queries fail. When storage is full, you must delete data or move to a paid plan before you can write more [S3].\n2. **Feature pause.** Vercel can pause a Hobby team that exceeds included usage. In most cases the team waits 30 days before it can use that feature again, and a pause does not end by itself [S14].\n3. **Minimum monthly charge.** Workers Paid has a 5 US dollars (USD) minimum per month for the account [S1].\n4. **Plan jump.** Pages Pro is listed at 20 USD per month billed annually or 25 USD billed monthly. Vercel Pro is 20 USD per user per month [S10][S13].\n5. **Blocked when the meter runs out.** On GitHub Free, Actions usage is blocked after the included compute amount if there is no valid payment method [S17].\n\nPrices and pause rules were read on 2026-12-31. Check the official pages again before launch.",
+          "code": {
+            "language": "javascript",
+            "label": "Name the failure mode and the action for each meter",
+            "source": "const billCliff = {\n  'D1 rows read': { whenFull: 'queries fail', action: 'restore service after 00:00 UTC, then add indexes' },\n  'Vercel Hobby usage': { whenFull: 'feature may pause', action: 'keep headroom or plan the Pro upgrade' },\n  'Workers requests': { whenFull: 'errors or paid plan', action: 'cache public responses before launch' },\n};\n\nfor (const [meter, rule] of Object.entries(billCliff)) {\n  console.log(`${meter}: ${rule.whenFull} -> ${rule.action}`);\n}"
+          },
+          "do": "For each meter in your tracker, label the bill cliff as hard stop, feature pause, minimum charge, plan jump or blocked. Then write the action you will take before it happens."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Your app uses about 2 million Worker requests in a month, spread over 30 days. Why might Workers Free still fail on one day?",
+          "options": [
+            "Workers Free counts only monthly requests, so it will not fail.",
+            "Workers Free does not allow more than 10,000 requests in a month.",
+            "Workers Free limits requests per day, so a single day above 100,000 can hit the cap even when the monthly total looks small.",
+            "The monthly total is irrelevant because static assets count as Worker requests."
+          ],
+          "answer": 2,
+          "explain": "2 million requests in a month is about 67,000 per day on average. A launch day above 100,000 would still hit the free daily cap even though the monthly total looks small [S1]. Compare a normal day and a launch day with the daily allowance."
+        },
+        {
+          "question": "What happens when a Cloudflare D1 Free database reaches its daily rows-read limit?",
+          "options": [
+            "Queries fail until the limit resets, so the app must handle errors.",
+            "Cloudflare automatically charges 5 USD for that month.",
+            "Queries keep working but at half speed until the next month.",
+            "The database is deleted and restored from Time Travel."
+          ],
+          "answer": 0,
+          "explain": "When the D1 Free daily read or write limit is reached, queries fail with errors [S3]. That is a hard stop, not a quiet upgrade to a paid plan. Plan the response before launch."
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Map the meters for your app",
+        "intro": "Open `free-tier-limits-tracker.csv` and fill in the services and meters for one small app you want to ship. Use only figures from official pricing or limits pages that you open today. Put the read date beside each figure.",
+        "items": [
+          "I listed every service my app needs (hosting, functions, database, file storage, builds or automation).",
+          "For each meter I wrote the free allowance, the unit and the reset period.",
+          "I wrote a normal-day and launch-day estimate for every daily meter.",
+          "I labelled the bill cliff for each meter and wrote one action I will take at 70 percent.",
+          "I added the official source link and the date I read it for every figure."
+        ],
+        "note": "Which meter is most likely to bite first, and what will you do when it reaches 70 percent?"
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Choose a stack that stays cheap",
+      "summary": "Fit Workers, D1, Pages and Vercel to real jobs. Put static files first and keep per-request work small.",
+      "minutes": 38,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Static first: the request your code never handles",
+          "minutes": 6,
+          "body": "A request to a static file does not invoke your Worker or Function. Cloudflare says static asset requests are free and unlimited on both Pages plans, and Workers pricing says the same for static assets, within file-count limits [S1][S2][S9][S10]. One exception: if Workers Caching is enabled, requests served from the Worker's cache are billed at the per-request rate, including requests to static assets [S1, footnote 4]. The free static-asset rule applies when that cache is not used. The cheapest request is one your code never handles.\n\nBuild pages at deploy time when the content is the same for every visitor. Put images, fonts and scripts on the static host or R2. Call the application programming interface (API) only when a visitor reads or changes private data.\n\nCloudflare's Pages overview now points new static and full-stack projects to Workers Static Assets [S15]. Pages still works and still has its own build limits. Compare both, then write down why you picked one. The architecture does not need to be clever. It needs to make the request path obvious.",
+          "code": {
+            "language": "javascript",
+            "label": "Classify every route before you build it",
+            "source": "const routes = {\n  '/': 'static',              // built at deploy time, no Worker request\n  '/pricing': 'static',       // same for every visitor\n  '/blog/offline-first': 'static',\n  '/api/meals': 'worker',     // private data, needs D1\n  '/api/share/:id': 'worker', // reads shared data from D1\n};\n\n// Only routes marked 'worker' use the request and database meters, unless Workers Caching is enabled. Its cache hits are billed per request, including static assets."
+          },
+          "do": "List every route in your app and mark it static or worker. Move any route that is the same for every visitor to the static list."
+        },
+        {
+          "id": "m2l2",
+          "title": "Fit Workers, D1, Pages and Vercel to the job",
+          "minutes": 6,
+          "body": "Each service in this stack has a clear job. Cloudflare Workers runs small JavaScript programs on Cloudflare's network. Workers Free allows 100,000 requests per day and 10 milliseconds of CPU time per invocation [S1][S2]. D1 is a managed SQLite database that bills rows read, rows written and storage [S3]. Pages hosts static sites and its Functions share the Workers request quota [S8][S9]. Vercel Hobby hosts frontends and Functions with monthly included usage such as 100 gigabytes (GB) of Fast Data Transfer and 1,000,000 Function invocations [S13]. These figures were read on 2026-12-31; check the linked page before you rely on them.\n\nA simple default for a solo builder is static pages, one small Worker API for private data and one D1 database. Add R2, Cloudflare's object storage for files, only when users upload files. Add Vercel when its preview workflow or framework support helps more than a second host adds work.\n\nCloudflare's own note says new projects should start with Workers Static Assets [S15]. If you choose Pages, record the reason. If you run a commercial app, check Vercel's current terms and fair-use guidelines [S13][S14].",
+          "code": {
+            "language": "json",
+            "label": "A stack decision you can paste into your record",
+            "source": "{\n  \"staticSite\": \"Cloudflare Workers Static Assets or Pages\",\n  \"privateApi\": \"Cloudflare Worker\",\n  \"database\": \"Cloudflare D1\",\n  \"fileStorage\": \"none yet; add R2 (Cloudflare object storage for files) only for uploads\",\n  \"secondaryHost\": \"none yet; add Vercel only for a clear workflow gain\",\n  \"reason\": \"Keep public traffic on static files and private data in one small API.\"\n}"
+          },
+          "do": "Write your own stack decision in `architecture-decision-record.md`: chosen services, rejected options and one reason for each choice."
+        },
+        {
+          "id": "m2l3",
+          "title": "CPU time and requests are separate meters",
+          "minutes": 6,
+          "body": "Workers Free allows 10 milliseconds of CPU time per invocation [S1][S2]. CPU time is the time your code spends using the processor. It does not count time spent waiting for a network response. Workers Paid raises the maximum to 5 minutes per invocation, with a default of 30 seconds [S1].\n\nSo a Worker that waits on a slow outside service can run for a long time without using much CPU. A Worker that parses a large JSON (JavaScript Object Notation) file, runs heavy regular expressions or hashes passwords in a loop can pass 10 milliseconds quickly.\n\nVercel Hobby also separates Function invocations from 4 CPU-hours and 360 GB-hours of provisioned memory per month [S13]. Its Functions can use up to 2 GB of memory and run for up to 300 seconds [S16]. Measure CPU time, not only response time. Keep parsing and loops small, and move heavy work out of the request path. These figures were read on 2026-12-31; check the linked pages before you rely on them.",
+          "code": {
+            "language": "javascript",
+            "label": "Waiting is not the same as computing",
+            "source": "export default {\n  async fetch() {\n    const upstream = await fetch('https://example.com/small.json'); // waiting, not CPU\n    if (!upstream.ok) return new Response('Upstream failed', { status: 502 });\n    const data = await upstream.json(); // parsing uses CPU, so keep the payload small\n    return Response.json({ count: data.items.length, cache: 'set a public cache header if safe' });\n  },\n};"
+          },
+          "do": "Find one request in your app that does extra work in the request path. Write down what it parses, loops over or hashes, and one way to make that work smaller."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Which request is least likely to use your Cloudflare Worker request quota?",
+          "options": [
+            "A request that reads a private row from D1.",
+            "A request that writes a new booking to D1.",
+            "A request that calls an external API and returns JSON.",
+            "A request for a pre-built HTML page served as a static asset."
+          ],
+          "answer": 3,
+          "explain": "Static asset requests are free and unlimited on Cloudflare Pages and Workers static assets, within file limits [S1][S2][S9][S10]. One exception: when Workers Caching is enabled, requests served from the Worker's cache are billed at the per-request rate, including static assets [S1]. The free rule applies when that cache is not used. Private reads, writes and API calls use the Worker."
+        },
+        {
+          "question": "A Worker waits 800 milliseconds for a slow outside API and uses 3 milliseconds of CPU. What does Workers Free count against the 10 millisecond CPU limit?",
+          "options": [
+            "The full 803 milliseconds, because wall-clock time and CPU time are the same.",
+            "About 3 milliseconds of CPU time, because waiting for a network response is not CPU time.",
+            "Only the time spent waiting on the network.",
+            "Nothing, because external API calls are free."
+          ],
+          "answer": 1,
+          "explain": "CPU time is the processor time your code uses. Waiting for a network response is not CPU time [S1][S2]. The request still counts against the request meter, and the response time is still slow for the user."
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Write a one-page architecture decision record",
+        "intro": "Copy `architecture-decision-record.md`. Fill it in for your app before you create any accounts. The goal is a choice you can defend in one page, plus a clear exit path.",
+        "items": [
+          "I described the app in one sentence and listed whether it stores private data, accepts uploads or renders per user.",
+          "I wrote my route table and marked each route as static or worker.",
+          "I chose a host for static files, a runtime for the API and a database, with one reason for each.",
+          "I named at least one option I rejected and why.",
+          "I wrote the build command, the data export command and how I would move to another host."
+        ],
+        "note": "Which service did you reject, and what would make you change that decision?"
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Keep database and storage costs near zero",
+      "summary": "D1 counts rows scanned, not rows returned. Shape queries, indexes, files and backups around that rule.",
+      "minutes": 38,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "D1 bills rows it scans, not rows it returns",
+          "minutes": 6,
+          "body": "D1 counts rows read when it scans them. A query that scans a 5,000-row table counts 5,000 rows read, even if the filter returns two rows. A 1 kilobyte row and a 100 kilobyte row each count as one row [S3].\n\nWith 5 million rows read per day on the free plan, 1,000 full scans of a 5,000-row table would use the whole daily allowance [S3]. That is a worked example from the official rule and limit, not a measured workload.\n\nChange how you write SQL (Structured Query Language). Select only the columns the page uses. Add an index for columns you filter or sort by. Add `LIMIT` to lists. Avoid fetching every row and filtering in JavaScript. Each query should read what the screen needs and little else.",
+          "code": {
+            "language": "sql",
+            "label": "Ask only for the rows the page shows",
+            "source": "-- Risky on a growing table: selecting columns you do not need invites full scans.\n-- SELECT * FROM items WHERE list_id = ? AND deleted_at IS NULL;\n\n-- Better: name the columns, filter on indexed columns and cap the list.\nSELECT id, title, done, position\nFROM items\nWHERE list_id = ? AND deleted_at IS NULL\nORDER BY position\nLIMIT 100;\n-- Requires an index that starts with (list_id, deleted_at). See the next lesson."
+          },
+          "do": "Open your slowest or most frequent query. Replace `SELECT *` with the exact columns your page uses, and write down which columns the filter reads."
+        },
+        {
+          "id": "m3l2",
+          "title": "Indexes cut reads and add writes",
+          "minutes": 6,
+          "body": "An index lets D1 find rows without scanning the whole table. It also adds work on writes. D1's pricing page says that changing an indexed column produces at least one extra row written, because the table and the index both change [S3].\n\nAn index on `(list_id, deleted_at, position)` helps a query that filters one list, hides deleted rows and sorts by position. Use `EXPLAIN QUERY PLAN` while developing to see whether the query uses that index. The plan shows index use, not row counts. To measure rows read, run the real query and read `meta.rows_read` in its result, or check the D1 dashboard row metrics [S3]. A full scan on a small table may be fine. A full scan on a table that grows is a meter you will meet again.\n\nIndexes usually cut reads more than they add writes on read-heavy apps, but the cost is real [S3]. Add an index because a real query needs it. Remove indexes that no query uses. Check the trade-off with your own read and write mix. The example schema in `d1-schema-example.sql` includes the index and a query-plan check.",
+          "code": {
+            "language": "sql",
+            "label": "Add an index, then check the query plan",
+            "source": "CREATE INDEX IF NOT EXISTS idx_items_list_active\n  ON items (list_id, deleted_at, position);\n\nEXPLAIN QUERY PLAN\nSELECT id, title, done, position\nFROM items\nWHERE list_id = 'demo-list' AND deleted_at IS NULL\nORDER BY position\nLIMIT 100;\n-- The plan shows index use (SEARCH ... USING INDEX), not a row count.\n-- After the index exists, run the SELECT as a real query and read meta.rows_read, or use the D1 dashboard row metrics, to see rows actually read [S3]."
+          },
+          "do": "Add one index for your main lookup query. Run `EXPLAIN QUERY PLAN` before and after to confirm the query changes from a table scan to an index search. Then run the query itself before and after and write down `meta.rows_read` (or the D1 dashboard row count) for each version."
+        },
+        {
+          "id": "m3l3",
+          "title": "Storage, uploads and backups",
+          "minutes": 6,
+          "body": "Storage has separate caps. Limits and prices in this lesson were read on 2026-12-31. D1 Free includes 5 GB of total storage, a 500 megabyte (MB) maximum size for one database and 10 databases per account [S3][S4]. Time Travel, D1's point-in-time recovery feature, keeps 7 days on Free and 30 days on Paid [S4][S7]. R2 Standard storage has a free monthly allowance of 10 GB-month, 1 million Class A operations (actions that upload or list stored data) and 10 million Class B operations (reads), with no charge for data transfer out [S11]. That free allowance applies to R2 Standard storage, not Infrequent Access.\n\nPut large files in object storage (a service that holds files as whole objects, such as R2), not in a database or a static build. Keep the database for rows you query. Export D1 to a SQL file, then import it into a local or preview database and check row counts [S6]. An export that has never been restored is not a tested backup.\n\nR2 Standard storage is listed at 0.0185 USD per GB-month from 2027-01-01 for new pay-as-you-go subscriptions, and from 2027-03-15 for existing ones [S12]. Recheck that page before you model a 2027 bill.",
+          "code": {
+            "language": "bash",
+            "label": "Export D1 and test the restore locally",
+            "source": "# Export the remote database to a SQL file (run from your project root).\nnpx wrangler d1 export <database-name> --remote --output=./backup.sql\n\n# Import into a fresh local database, or delete seed rows first so primary keys do not clash, then check row counts.\nnpx wrangler d1 execute <database-name> --local --file=./backup.sql\nnpx wrangler d1 execute <database-name> --local --command=\"SELECT COUNT(*) AS items FROM items;\""
+          },
+          "do": "Decide where uploads will live if your app accepts files. Then export your current or sample database, restore it locally and record the row counts."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A query filters a 5,000-row table and returns 2 rows. How many rows does D1 count as read if it scans the whole table?",
+          "options": [
+            "5,000 rows, because D1 counts scanned rows even when the filter returns fewer.",
+            "2 rows, because only 2 rows are returned.",
+            "0 rows, because the result is small.",
+            "It depends only on the size of the returned rows."
+          ],
+          "answer": 0,
+          "explain": "D1 charges on rows scanned, not rows returned [S3]. A full scan of a 5,000-row table counts 5,000 rows read even if the filter returns two. An index can cut the scanned set."
+        },
+        {
+          "question": "What is the trade-off when you add an index to a D1 table?",
+          "options": [
+            "It makes every write free but slows down every read.",
+            "It removes the need to back up the database.",
+            "It only affects static asset requests.",
+            "It reduces reads for matching queries but adds at least one extra row written when an indexed column changes."
+          ],
+          "answer": 3,
+          "explain": "An index helps D1 find rows without a full scan. D1 also says an indexed column adds at least one extra row written when it changes, because the table and index both change [S3]. Add indexes for real queries, not for every column."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Audit one query and one backup",
+        "intro": "Use your own schema (the tables and indexes your database uses) or the sample in `d1-schema-example.sql`. The aim is to see the cost of one real query, add only the index it needs and prove that a backup can be restored.",
+        "items": [
+          "I ran my main query with `EXPLAIN QUERY PLAN` to see whether it scans the table or uses an index, and recorded `meta.rows_read` for the query with and without the index.",
+          "I selected only the columns my page uses and put a sensible `LIMIT` on list queries.",
+          "I added one index for a real query and wrote down the extra write cost it creates.",
+          "I exported a database and restored it into a local database, then checked row counts.",
+          "I wrote down where large files will live if my app accepts uploads."
+        ],
+        "note": "Paste the query plan summary and the backup restore date here."
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Launch, watch and know when to pay",
+      "summary": "Protect production with local development, set a bill-cliff trigger and run a short cost review every month.",
+      "minutes": 41,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Local development protects the production bill",
+          "minutes": 6,
+          "body": "Wrangler, Cloudflare's command-line tool for Workers and D1, runs a local D1 database for `wrangler dev` by default, separate from production data [S5]. Schema changes, seed rows and test queries in local mode cost nothing and cannot touch real users. Running queries from the dashboard or Wrangler against the remote database counts as usage, and so do remote writes [S3].\n\nUse local mode for everyday work. Use the remote database only when you mean to change production or check a migration on a preview. Before you run a remote command, read it twice and check the database name.\n\nA small app does not need a complex environment setup. One local database, one preview database and one production database are enough. The rule is simple: test locally, prove on preview, then touch production.\n\nWhen the app works locally, ship it from the project folder. Create a free Cloudflare account, sign in with `npx wrangler login`, create the database with `npx wrangler d1 create <database-name>`, copy the printed `database_id` into your Wrangler config, apply the schema to the remote database, then deploy. Replace every placeholder. The config file name (TOML or JSONC) depends on your setup. For a static-first site, follow the [Workers Static Assets get started guide](https://developers.cloudflare.com/workers/static-assets/get-started/) [S19]. Command details are on the [Wrangler commands page](https://developers.cloudflare.com/workers/wrangler/commands/) [S20].",
+          "code": {
+            "language": "bash",
+            "label": "Run locally, then ship to Cloudflare",
+            "source": "# Apply your schema to the local database used by wrangler dev.\nnpx wrangler d1 execute <database-name> --local --file=./schema.sql\n\n# Start the Worker with its local database. No remote rows are touched.\nnpx wrangler dev\n\n# Ship it. Replace every placeholder. The config file may be TOML or JSONC, depending on your setup.\nnpx wrangler login\nnpx wrangler d1 create <database-name>   # copy the printed database_id into your Wrangler config\nnpx wrangler d1 execute <database-name> --remote --file=./schema.sql\nnpx wrangler deploy\n\n# Static-first site instead? Start here: https://developers.cloudflare.com/workers/static-assets/get-started/"
+          },
+          "do": "Create a local database, apply your schema and run one query. Then use the ship-it commands to put the Worker online in a free Cloudflare account and open its URL (Uniform Resource Locator, the web address where the app is live). Write down the exact remote command so you do not run it by accident."
+        },
+        {
+          "id": "m4l2",
+          "title": "Launch with a bill-cliff trigger",
+          "minutes": 6,
+          "body": "A cost model is useful only when it changes a decision. Before launch, pick the meter that will move first and set a trigger. For example: when D1 rows read pass 70 percent of the free daily allowance on three days in a week, add an index or cache the query. When Workers requests pass 70 percent of the daily allowance, review cache headers.\n\nDo not wait for the hard stop. D1 queries fail at the limit [S3]. Vercel can pause a Hobby feature and, in most cases, the team waits 30 days before it can use that feature again [S14]. Workers Paid starts at a 5 USD monthly minimum [S1]. Each response should be written before you are under pressure.\n\nSet a calendar reminder to check usage every week for the first month and every month after that. A trigger is a promise to yourself, not a monitoring product.",
+          "code": {
+            "language": "javascript",
+            "label": "Turn a usage number into a clear next action",
+            "source": "const REVIEW_AT = 0.7;\n\nfunction meterStatus(used, limit) {\n  const share = used / limit;\n  if (share >= 1) return 'LIMIT HIT: run the bill-cliff action now';\n  if (share >= REVIEW_AT) return 'REVIEW: check the trend and act today';\n  return 'OK: keep watching';\n}\n\nconsole.log(meterStatus(3600000, 5000000)); // REVIEW: check the trend and act today"
+          },
+          "do": "Choose your first trigger meter. Write the exact threshold, where you will check it and the action you will take."
+        },
+        {
+          "id": "m4l3",
+          "title": "Review every month and keep an exit plan",
+          "minutes": 6,
+          "body": "Free tiers change. Prices move, products change direction and usage grows. A short monthly review keeps the cost model honest. Open the billing or usage page for every service. Record real use beside your forecast. If a meter is above 70 percent, take the action you wrote down.\n\nKeep an exit plan in the same record. Static files built to a folder can move to another host. Standard SQLite SQL is easier to move than a proprietary format. D1 Free Time Travel keeps 7 days of recovery [S4][S7], so keep your own export too. GitHub Free includes 12 USD of Actions compute per month and can block usage after that amount if no payment method is on file [S17][S18]. These figures were read on 2026-12-31; check the linked pages before you rely on them. That hard ceiling is useful to know.\n\nCloudflare now points new projects to Workers Static Assets over Pages [S15], and R2 storage prices change in 2027 [S12]. A review is where you catch those changes before they catch you.",
+          "code": {
+            "language": "json",
+            "label": "A monthly review record",
+            "source": "{\n  \"reviewDate\": \"2026-12-31\",\n  \"period\": \"2026-12\",\n  \"billUsd\": 0,\n  \"metersAbove70Percent\": [],\n  \"forecastError\": \"No usage data yet; first review after launch week.\",\n  \"actionThisMonth\": \"Export D1 and test the restore.\",\n  \"nextReview\": \"2027-01-31\"\n}"
+          },
+          "do": "Put a monthly review on your calendar. Copy `monthly-cost-review.md` and fill in the first review date, even if your app has no users yet."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "Why use `wrangler dev` with a local D1 database while building?",
+          "options": [
+            "Local queries are faster, so they do not count toward any limit at all, even in production.",
+            "Local mode keeps test writes away from production data and does not add remote usage.",
+            "Local mode automatically upgrades D1 to a paid plan when needed.",
+            "Local mode replaces the need for backups."
+          ],
+          "answer": 1,
+          "explain": "Wrangler runs a local D1 database by default, separate from production [S5]. Remote queries and remote writes count as usage [S3], so local testing protects both your data and your bill."
+        },
+        {
+          "question": "What should a good bill-cliff trigger include?",
+          "options": [
+            "Only the monthly bill amount.",
+            "A promise to upgrade to the most expensive plan on day one.",
+            "A threshold, where to check the meter and a specific action to take before the limit is hit.",
+            "A note to ignore usage until the first failed payment."
+          ],
+          "answer": 2,
+          "explain": "A trigger is useful when it leads to an action. Set a threshold such as 70 percent, name where to check it and decide the response before the hard stop or pause arrives [S3][S14]."
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Set your launch trigger and exit plan",
+        "intro": "Finish `deploy-checklist.md`, then write a short launch and exit plan you could hand to a friend who takes over the app for a week.",
+        "items": [
+          "I created and tested the database locally before touching the remote one.",
+          "I wrote one trigger with a threshold, a place to check it and a specific action.",
+          "I put a recurring review reminder in my calendar for the next three months.",
+          "I tested an export and wrote down the command to move static files to another host.",
+          "I know what happens if each main meter runs out: error, pause, minimum charge, plan jump or blocked usage."
+        ],
+        "note": "Write your first trigger in one sentence. A friend should be able to follow it without asking you a question."
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Ship a small app on a free tier with a costed plan",
+    "brief": "Deploy a working minimal app that uses at least one metered service, then wrap it in the numbers and rules that keep the bill at 0 USD while it is small. The app can be a shared list, a booking request page, a small public tool or any product you already want to build. It must make real use of static delivery and at least one server-side or database operation. The result is not just a URL. It is a URL plus a cost model, a limits tracker, a bill-cliff trigger, a tested backup and an exit plan.",
+    "steps": [
+      "Write the app in one sentence. List every route as static or worker and mark where private data is read or written.",
+      "Fill in `free-tier-cost-model.csv` and `free-tier-limits-tracker.csv` using figures from official pages that you open on the day. Record the read date.",
+      "Fill in `architecture-decision-record.md`: chosen host, runtime, database, rejected options, cost ceiling and exit plan.",
+      "Build the smallest working version. Keep public pages static. Put the database schema in a file and add only the indexes your real queries need.",
+      "Test locally, then ship it from your project folder. Create a free Cloudflare account and run `npx wrangler login`. Run `npx wrangler d1 create <database-name>` and copy the printed `database_id` into your Wrangler config. Apply the schema with `npx wrangler d1 execute <database-name> --remote --file=./schema.sql`, then run `npx wrangler deploy`. Replace every placeholder, and check that the config file name (TOML or JSONC) matches your setup. For a static-first site, follow the Workers Static Assets get started guide [S19]; command details are on the Wrangler commands page [S20]. Then open the live URL, check one real request from the browser and one real database write. Confirm static requests do not invoke the API, or explain why they do. If you add Workers Caching, remember that cache hits are billed per request [S1, footnote 4].",
+      "Run the backup export, restore it into a local database and compare row counts. Complete `deploy-checklist.md`.",
+      "Write your bill-cliff trigger and first monthly review date. Run the rubric below and fix any row that scores zero."
+    ],
+    "deliverables": [
+      "A live URL on a free tier, plus the repo or folder with the build command and schema.",
+      "A filled cost model and limits tracker with official source links and the date each figure was read.",
+      "A one-page architecture decision record that includes the bill-cliff trigger, backup test result and exit plan.",
+      "A short note describing one thing you would change at 70 percent of your first meter."
+    ],
+    "rubric": [
+      {
+        "criterion": "Working app on a free tier",
+        "points": 20,
+        "looksLike": "The URL loads, one static route and one dynamic or database-backed action work, and the app is reachable without a paid plan."
+      },
+      {
+        "criterion": "Cost model with sources and dates",
+        "points": 20,
+        "looksLike": "Every meter has an official link, an allowance, a unit, a reset period and a read date. Forecasts show month 1, 6 and 12 use."
+      },
+      {
+        "criterion": "Bill-cliff and trigger plan",
+        "points": 20,
+        "looksLike": "Each main meter has the correct failure shape and a named threshold, a place to check it and a concrete action before the limit is reached."
+      },
+      {
+        "criterion": "Static-first and data design",
+        "points": 15,
+        "looksLike": "Public pages are static where possible, queries select only the columns they use, lists have limits and each index serves a real query."
+      },
+      {
+        "criterion": "Backup and exit plan",
+        "points": 15,
+        "looksLike": "A D1 export was restored and checked, and the record names the build command, the export command and how static files would move to another host."
+      },
+      {
+        "criterion": "Review habit",
+        "points": 10,
+        "looksLike": "The next review date is in the calendar and the first review uses real usage numbers, not guesses."
+      }
+    ]
+  },
+  "recap": [
+    "A free tier is a set of meters with allowances, units and reset periods. Read each one before you build on it.",
+    "Daily and monthly limits fail in different ways. Forecast a normal day and a launch day, not only a monthly total.",
+    "Name the bill cliff for each meter: hard stop, feature pause, minimum charge, plan jump or blocked usage.",
+    "Keep public pages static. Every request your code never handles is free of request and database meters.",
+    "D1 bills scanned rows. Select only the columns you need, add indexes for real queries and limit list sizes.",
+    "Test locally, prove on preview and export backups you have restored. Then set a 70 percent trigger and review every month."
+  ],
+  "glossary": [
+    {
+      "term": "Free tier",
+      "definition": "The amount of a paid service you can use each period without paying. It has limits and can change."
+    },
+    {
+      "term": "Meter",
+      "definition": "One thing a service counts, such as requests per day, CPU time per request or rows read per day."
+    },
+    {
+      "term": "Reset period",
+      "definition": "How often a meter starts again, for example daily at 00:00 UTC or monthly."
+    },
+    {
+      "term": "Bill cliff",
+      "definition": "What happens when a meter reaches or crosses its free allowance: a hard stop, a feature pause, a minimum charge, a plan jump or blocked usage."
+    },
+    {
+      "term": "Cloudflare Workers",
+      "definition": "A platform for running small JavaScript programs on Cloudflare's network in response to requests or schedules."
+    },
+    {
+      "term": "Cloudflare D1",
+      "definition": "Cloudflare's managed SQLite database. It counts rows read, rows written and storage."
+    },
+    {
+      "term": "Cloudflare Pages",
+      "definition": "A host for static sites with a build pipeline. Its Functions share the Workers request quota."
+    },
+    {
+      "term": "Static asset",
+      "definition": "A file such as a page in HyperText Markup Language (HTML), an image, a font or a script that is served without running your application code."
+    },
+    {
+      "term": "CPU time",
+      "definition": "The time your code spends using the processor. It does not include time spent waiting for a network response."
+    },
+    {
+      "term": "Rows read",
+      "definition": "The number of database rows D1 scans while running a query, whether or not those rows appear in the result."
+    },
+    {
+      "term": "Index",
+      "definition": "A database structure that helps find rows without scanning the whole table. It adds work when indexed columns change."
+    },
+    {
+      "term": "Time Travel",
+      "definition": "D1's built-in recovery feature. It keeps 7 days of history on Free and 30 days on Paid."
+    },
+    {
+      "term": "Architecture decision record (ADR)",
+      "definition": "A short page that states a technical choice, the options rejected, the consequences and the exit plan."
+    },
+    {
+      "term": "Invocation",
+      "definition": "One run of a Worker, Function or scheduled job. Workers Free allows 10 milliseconds of CPU time in each invocation."
+    },
+    {
+      "term": "Wrangler",
+      "definition": "Cloudflare's command-line tool for creating, running and deploying Workers and D1 databases."
+    },
+    {
+      "term": "R2",
+      "definition": "Cloudflare's object storage service for files. It has a free monthly allowance for Standard storage and charges for use above it."
+    },
+    {
+      "term": "Object storage",
+      "definition": "A service that stores files as whole objects, such as R2, instead of storing them as rows in a database or as files in a code build."
+    },
+    {
+      "term": "Class A and Class B operations",
+      "definition": "R2 billing groups. Class A operations change stored data or list it, such as uploads. Class B operations read stored data."
+    },
+    {
+      "term": "Schema",
+      "definition": "The tables, columns and indexes a database uses. A schema file is the SQL that creates or changes them."
+    }
+  ],
+  "next": [
+    "Take **Offline-first web apps** to make your free-tier app keep working when the connection drops, then sync queued changes to D1.",
+    "Take **Shipping a real product safely** to add tests, rate limits, security headers and a bot check before real users arrive.",
+    "After 30 days of real usage, re-open the official pricing pages and update your cost model. Then decide whether the first paid upgrade is worth it."
+  ],
+  "templates": [
+    {
+      "name": "Free-tier cost model",
+      "path": "/courses/zero-cost-stack/templates/free-tier-cost-model.csv",
+      "description": "Spreadsheet-ready list of meters, free allowances, official source links and month 1, 6 and 12 forecast columns."
+    },
+    {
+      "name": "Free-tier limits tracker",
+      "path": "/courses/zero-cost-stack/templates/free-tier-limits-tracker.csv",
+      "description": "Monthly tracker for allowances, current use, percent used, where to check and the action at 70 percent."
+    },
+    {
+      "name": "Architecture decision record",
+      "path": "/courses/zero-cost-stack/templates/architecture-decision-record.md",
+      "description": "One-page record of the problem, options, decision, cost ceiling and exit plan."
+    },
+    {
+      "name": "D1 schema example",
+      "path": "/courses/zero-cost-stack/templates/d1-schema-example.sql",
+      "description": "Small SQLite schema with tables, indexes, seed rows and query-plan checks."
+    },
+    {
+      "name": "Worker API example",
+      "path": "/courses/zero-cost-stack/templates/worker-api-example.js",
+      "description": "Cloudflare Worker with a D1 binding, health check, validation and parameterised queries."
+    },
+    {
+      "name": "Deploy checklist",
+      "path": "/courses/zero-cost-stack/templates/deploy-checklist.md",
+      "description": "Pre-launch checklist for cost, build, Worker, database, files and monitoring."
+    },
+    {
+      "name": "Monthly cost review",
+      "path": "/courses/zero-cost-stack/templates/monthly-cost-review.md",
+      "description": "Short monthly review with a bill table, usage questions and one change to commit to."
+    }
+  ],
+  "research": {
+    "path": "research/02-zero-cost-stack.md",
+    "sources": 20
+  }
+}

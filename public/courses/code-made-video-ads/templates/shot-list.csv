@@ -1,0 +1,7 @@
+shot_no,start_s,end_s,beat,visual,on_screen_text,source_file,licence_or_permission,safe_zone_note,status
+1,0.0,2.5,Hook,"Phone screen recording: weekly meal plan opens, one meal is already planned","Still planning every meal by hand?",footage/plan_open.mp4,Own recording of Prepd demo data,Text sits at 36 percent from top; keep bottom 25 percent clear,To record
+2,2.5,5.0,Proof,"Finger taps one meal and adds it to Tuesday","One screen. One week.",footage/add_meal.mp4,Own recording of Prepd demo data,No text over the bottom button,To record
+3,5.0,9.0,Demo,"Phone switches to airplane mode; the plan still opens and edits","Works without a signal",footage/offline_edit.mp4,Own recording of Prepd demo data,Hook text stays above 60 percent height,To record
+4,9.0,13.0,Demo,"Airplane mode turns off; the new meal syncs and shows a saved state","Syncs when you are back",footage/sync.mp4,Own recording of Prepd demo data,Keep status message visible above the caption,To record
+5,13.0,17.0,Demo,"Close-up of the finished weekly plan","No account needed to try",footage/week_done.mp4,Own recording of Prepd demo data,Product name stays in the upper middle,To record
+6,17.0,20.0,Call to action,"End card: product name, one line of action, synthetic voice note","Try Prepd free. Link in bio. Voice: synthetic narration.",assets/end_card.png,Own design; Manrope font under its open licence,All text inside the middle 60 percent of the frame,To design

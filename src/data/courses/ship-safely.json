@@ -1,0 +1,544 @@
+{
+  "slug": "ship-safely",
+  "number": 8,
+  "title": "Shipping a real product safely",
+  "promise": "Tests, a security audit, rate limits, headers and a bot check that does not break sign-up.",
+  "audience": "Solo builders and small teams who are about to open a web app to real users. You should be able to read JavaScript and know basic HTTP (Hypertext Transfer Protocol). No security background is needed.",
+  "time": "5 to 6 hours",
+  "outcomes": [
+    "Write a one-page threat model that names your trust boundaries and the five journeys that must not break.",
+    "Choose and run unit, integration, end-to-end and manual tests that prove those journeys still work.",
+    "Audit your own app for broken access control, unsafe input, weak session settings, exposed secrets and risky dependencies.",
+    "Add rate limits, security headers and an accessible bot check without locking out real users or shared networks.",
+    "Run a go-live gate with written evidence, a rollback card and a clear go or hold decision."
+  ],
+  "borrowed": [
+    {
+      "name": "Microsoft Learn",
+      "pattern": "Short units with one idea, a clear time estimate and a knowledge check at the end of each module."
+    },
+    {
+      "name": "OWASP Cheat Sheet Series and Google web.dev",
+      "pattern": "Explain one control, give the exact header or rule, then show how to test it and what can break."
+    },
+    {
+      "name": "Atlassian",
+      "pattern": "Downloadable checklists, worksheets and an incident card that a team fills in and keeps with the release."
+    },
+    {
+      "name": "MDN Web Docs",
+      "pattern": "Short concept lessons with copyable code samples and links to the primary source."
+    }
+  ],
+  "modules": [
+    {
+      "id": "m1",
+      "title": "See the risks before you ship",
+      "summary": "Write a one-page scope, map your trust boundaries and pick the journeys that must not break.",
+      "minutes": 25,
+      "lessons": [
+        {
+          "id": "m1l1",
+          "title": "Safety is a gate, not a feature",
+          "minutes": 5,
+          "body": "A safe launch has a decision point. Before you share the link or open sign-up, someone checks a short list and writes down the result. That is a go-live gate. It is not a 200-item audit. It is the smallest set of checks that would make you stop: can a stranger read another user's data, can a script create free accounts, can a duplicate request charge twice, and can you roll back in minutes?\n\nThe National Institute of Standards and Technology (NIST) publishes the Secure Software Development Framework (SSDF). It treats security as a set of practices across the whole software lifecycle, not as a task you do once at the end [S18]. For a one-person team, that means a small routine you repeat every release.\n\nTreat the gate as a habit. Run it before launch. Run a shorter version before each change that touches sign-in, payments or personal data. Record the result, including the checks you skipped and why. A written decision helps you more than a passed memory test.",
+          "code": {
+            "language": "yaml",
+            "label": "A filled go-live decision record",
+            "source": "# Go-live decision record\napp: docket\ndate: 2026-12-31\ndecision: HOLD\nblockers:\n  - \"P0 fail: user B can read user A's booking at /api/bookings/123\"\n  - \"Secret found in client bundle: payment API key (revoke first)\"\nrollback: \"Redeploy the previous known-good build\"\nowner: \"founder\"\nreview_date: \"2027-01-02\"\n"
+          },
+          "do": "Open `pre-launch-test-matrix.csv` and write the five journeys you would stop the launch for. Mark each one P0. Keep the list to one page."
+        },
+        {
+          "id": "m1l2",
+          "title": "Draw the trust boundaries in 30 minutes",
+          "minutes": 6,
+          "body": "A threat model is a short list of what you protect, who can reach it and where the doors are. You do not need a security team to draw one. Answer four questions for a small app:\n\n1. What data would hurt you or your users if it leaked or changed? Examples are account access, booking notes and payment status.\n2. Who can reach each door? An anonymous visitor, a signed-in user, an admin, or a payment provider sending a webhook (an automatic call from one system to another).\n3. What can each door do today without a check?\n4. Which abuse cases fit that door?\n\nA trust boundary is any line where data or control crosses from one level of trust to another. The main lines are browser to server, server to database, server to payment provider, provider webhook back to server, and one user's account to another user's record. Write down what crosses each line. Then ask what goes wrong if the caller lies.\n\nThe Open Worldwide Application Security Project (OWASP) Top 10:2025 lists ten common risk areas. Use the names as prompts, not as a test score: broken access control, security misconfiguration, software supply chain failures, cryptographic failures, injection, insecure design, authentication failures, software or data integrity failures, security logging and alerting failures, and mishandling of exceptional conditions [S1].",
+          "code": {
+            "language": "json",
+            "label": "A small trust-boundary inventory",
+            "source": "{\n  \"protected\": [\"account email\", \"booking notes\", \"payment status\"],\n  \"boundaries\": [\n    { \"line\": \"browser -> server\", \"door\": \"POST /api/bookings\", \"caller\": \"signed-in user\" },\n    { \"line\": \"server -> database\", \"door\": \"D1 query for one booking\", \"caller\": \"server\" },\n    { \"line\": \"provider -> server\", \"door\": \"POST /webhooks/payment\", \"caller\": \"payment provider\" },\n    { \"line\": \"user A -> user B record\", \"door\": \"GET /api/bookings/:id\", \"caller\": \"signed-in user\" }\n  ],\n  \"first_tests\": [\"As user B, request user A's booking id\", \"Replay a webhook\", \"Post an unknown service name\"]\n}"
+          },
+          "do": "List three trust boundaries in your own app. For each one, write the door, who can call it, and one request that would prove the check is missing."
+        },
+        {
+          "id": "m1l3",
+          "title": "Pick the five journeys that must not break",
+          "minutes": 5,
+          "body": "You cannot test everything before launch. Pick the journeys that would stop the release if they broke. Write each as one sentence a user would understand. Mark it P0 (priority zero, a launch blocker) or P1 (fix soon, but not a reason to hold).\n\nFor a booking and payment tool such as Docket, a useful P0 list is: sign up and verify email, sign in and sign out, create a booking, pay a deposit, and cancel or refund. For an app with no account such as Prepd, a useful list is: open the app cold, use the main feature offline, sync changes, recover from a conflict, and delete local data.\n\nEach journey needs a way to prove it works. That proof can be an automated test or a manual check with a note and a screenshot. Link it to the row. A journey with no evidence is a wish, not a check.\n\nKeep the list short on purpose. Every extra P0 row makes the gate slower and easier to ignore. If a journey does not risk data, money, access or the core task, it is probably P1.",
+          "code": {
+            "language": "csv",
+            "label": "P0 rows from the test matrix",
+            "source": "id,journey,priority,level,evidence\nJ1,New user signs up and verifies email,P0,E2E,ci/run-1042\nJ2,User signs in and signs out,P0,E2E,ci/run-1042\nJ3,User creates a booking for an available slot,P0,Integration,ci/run-1042\nJ4,User pays a deposit once,P0,Integration + manual,test-mode receipt 8821\nJ5,User cancels and sees the refund policy,P0,Manual,note 2026-12-31"
+          },
+          "do": "Open `pre-launch-test-matrix.csv` and mark at least five journeys as P0. For each one, write the evidence you will attach before launch."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A team adds a CAPTCHA to sign-up but leaves `GET /api/bookings/:id` open to any signed-in user. Which OWASP Top 10:2025 category does the open route fit best?",
+          "options": [
+            "A01 Broken Access Control",
+            "A05 Injection",
+            "A07 Authentication Failures",
+            "A09 Security Logging and Alerting Failures"
+          ],
+          "answer": 0,
+          "explain": "The caller is signed in, so authentication worked. The app fails to check whether this user may read this exact booking. OWASP ranks broken access control first because it is common and damaging [S1][S3]."
+        },
+        {
+          "question": "What makes a go-live gate useful for a one-person team?",
+          "options": [
+            "A 200-item audit done once at the end",
+            "A promise that no attacker can get in",
+            "A short written decision on the checks that would stop launch, repeated each release",
+            "An automated scanner with no human judgement"
+          ],
+          "answer": 2,
+          "explain": "A gate is a small, repeatable decision with written evidence. No checklist guarantees safety, and no scanner understands your trust boundaries on its own [S1][S18]."
+        }
+      ],
+      "exercise": {
+        "id": "m1x",
+        "title": "Write your one-page safety scope",
+        "intro": "Use your own app. Keep this to one page so you will actually reread it before each launch.",
+        "items": [
+          "List every route or page and mark it public, signed-in or admin.",
+          "Name each sensitive field you store, such as email, phone, notes or payment identifiers, and where it lives.",
+          "List each outside service you call and every webhook you receive.",
+          "Write the five journeys you would stop the launch for, and mark each P0 or P1."
+        ],
+        "note": "Which door are you least sure about? Write it here and bring it to Module 3."
+      }
+    },
+    {
+      "id": "m2",
+      "title": "Tests that buy you time",
+      "summary": "Use a small test suite to prove the journeys that matter, including money and duplicate requests.",
+      "minutes": 28,
+      "lessons": [
+        {
+          "id": "m2l1",
+          "title": "Use the test pyramid on a small app",
+          "minutes": 6,
+          "body": "The test pyramid is a budgeting rule. Put many fast tests at the bottom and fewer broad tests at the top. A manual pass sits alongside the automated layers and checks what code cannot judge.\n\n- **Unit tests** check one function: a price rule, a date check or a validation helper.\n- **Integration tests** check a route with a real database, a real session and a real webhook signature.\n- **End-to-end (E2E) tests** drive the app in a browser like a user. Keep only the journeys that would stop the launch if they broke.\n- **A manual pass** checks keyboard order, screen-reader labels, confusing errors, a slow phone and a real inbox. It is not the top layer of the pyramid.\n\nPlaywright is one free browser test tool. It waits for elements to become actionable instead of sleeping for a fixed time. Tests use user-facing locators such as roles and labels, and each test gets a fresh browser context [S16]. That isolation matters: a test that depends on another test's cookie will fail at the worst time.\n\nDo not try to automate the whole app before launch. Automate your P0 journeys first. Add a manual check where a person must judge the result.\n\nThe sample uses the full local URL so it runs without extra setup. In a real project, set `use.baseURL` in `playwright.config.js` and write `page.goto('/signup')` instead [S21].",
+          "code": {
+            "language": "javascript",
+            "label": "A runnable sign-up journey in Playwright",
+            "source": "import { test, expect } from '@playwright/test';\n\ntest('a new user can sign up and reach the next step', async ({ page }) => {\n  await page.goto('http://localhost:3000/signup');\n  await page.getByLabel('Email').fill(`test+${Date.now()}@example.com`);\n  await page.getByLabel('Password').fill('a-long-test-password-123');\n  await page.getByRole('button', { name: 'Create account' }).click();\n  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();\n});"
+          },
+          "do": "Write one Playwright test for your first P0 journey. Use a role or label locator, not a CSS class. Run it locally and fix any real failure it finds."
+        },
+        {
+          "id": "m2l2",
+          "title": "Test the money and the data",
+          "minutes": 6,
+          "body": "Some bugs cost more than a broken page. Test these first: wrong totals, double charges, duplicate records and a webhook that marks an unpaid booking as paid.\n\nFor money, use whole cents or the smallest currency unit in every calculation. Never compare floating-point amounts for equality. Test the rounding rule with values near a half cent, and reject bad input before any money moves.\n\nFor duplicate requests, test idempotency. That means the same request can arrive twice and still produce one result. A double click on \"Pay deposit\", a retried network call or a webhook sent again should not create two bookings or two charges. Send the same idempotency key twice in an integration test and assert that only one record exists.\n\nFor webhooks, test three cases: a valid signature, a missing signature and a body changed after signing. In every case where verification fails, the booking state must not change. These tests are cheap to run and they protect real money.",
+          "code": {
+            "language": "javascript",
+            "label": "Unit tests for a deposit rule",
+            "source": "import test from 'node:test';\nimport assert from 'node:assert/strict';\n\nexport function depositCents(totalCents, percent = 20) {\n  if (!Number.isInteger(totalCents) || totalCents <= 0) throw new RangeError('total must be a positive integer');\n  if (!Number.isInteger(percent) || percent < 1 || percent > 100) throw new RangeError('percent out of range');\n  return Math.round((totalCents * percent) / 100);\n}\n\ntest('deposit rounds to the nearest cent', () => {\n  assert.equal(depositCents(4500), 900);\n  assert.equal(depositCents(4999), 1000);\n});\n\ntest('bad input fails before money moves', () => {\n  assert.throws(() => depositCents(-1), RangeError);\n  assert.throws(() => depositCents(4500, 0), RangeError);\n});"
+          },
+          "do": "Write an integration test that sends the same booking or checkout request twice with one idempotency key. Assert that the database has one record and the payment provider has one charge."
+        },
+        {
+          "id": "m2l3",
+          "title": "Run tests where they cannot be skipped",
+          "minutes": 5,
+          "body": "A test suite that only runs on your laptop will be skipped under deadline pressure. Run it on every pull request with a continuous integration (CI) service. CI is a server that runs your checks on code you push.\n\nKeep the CI job small and boring. Install dependencies from the lockfile, install one browser, run unit and integration tests, then run the P0 browser tests. If any step fails, the pull request shows a red mark. You cannot merge by accident without seeing it.\n\nUse separate test data and payment test mode. Never put live payment keys or real user records in CI. Store test secrets in the CI provider's protected secret store, not in the workflow file.\n\nA passing run is evidence for your go-live gate. Paste the run link into your test matrix. A manual note is fine for checks that automation cannot judge, but a claim with no link or note is not evidence.",
+          "code": {
+            "language": "yaml",
+            "label": "A minimal pull request test workflow",
+            "source": "name: tests\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: npm ci\n      - run: npx playwright install --with-deps chromium\n      - run: npm test\n      - run: npm run test:e2e"
+          },
+          "do": "Add a CI workflow that runs on pull requests. Open a small pull request, confirm the checks run, and save the passing run link for your final project."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A team orders its automated checks from most numerous and fastest to broadest and slowest. Where does a manual pass belong?",
+          "options": [
+            "At the narrow top of the pyramid, after the end-to-end tests",
+            "In place of unit and integration tests",
+            "Only after launch, when real users report problems",
+            "Alongside the automated layers, for what code cannot judge, such as keyboard order and confusing errors"
+          ],
+          "answer": 3,
+          "explain": "Many fast unit tests sit at the base, with fewer integration and end-to-end tests above them. A manual pass is not the top layer. It sits alongside them and checks what code cannot judge, such as keyboard order and confusing errors."
+        },
+        {
+          "question": "A double click on 'Pay deposit' creates two bookings. What is the best first regression test?",
+          "options": [
+            "A unit test that checks the button colour",
+            "An integration test that sends the same idempotency key twice and asserts one booking",
+            "A manual check once before launch",
+            "An end-to-end test that only checks the page loads"
+          ],
+          "answer": 1,
+          "explain": "The bug lives at the boundary between the route and the database. An integration test that repeats the same key and checks the stored rows proves the fix and fails again if the guard is removed."
+        }
+      ],
+      "exercise": {
+        "id": "m2x",
+        "title": "Turn your P0 journeys into evidence",
+        "intro": "Pick three P0 journeys from Module 1 and build proof that they work today.",
+        "items": [
+          "Write one unit test for a money rule, date rule or validation helper.",
+          "Write one integration test for a signed-in route using real session and database behaviour.",
+          "Write or run one end-to-end browser test for a P0 journey and fix any real failure it finds.",
+          "Make the suite run on a pull request and paste the passing CI run link into your test matrix."
+        ],
+        "note": "What did the tests catch that you would have missed by hand? Write it here."
+      }
+    },
+    {
+      "id": "m3",
+      "title": "Close the common holes",
+      "summary": "Audit trust boundaries, server-side input checks, sessions, secrets and dependencies before launch.",
+      "minutes": 28,
+      "lessons": [
+        {
+          "id": "m3l1",
+          "title": "Authentication is not authorization",
+          "minutes": 6,
+          "body": "Authentication asks who is calling. Authorization asks whether this caller may do this action on this exact object. A signed-in user is authenticated, but that does not mean every record belongs to them.\n\nBroken access control is the first risk on the OWASP Top 10:2025 [S1]. The common small-app bug is a route like `/api/bookings/123` that returns booking 123 to anyone who asks while signed in. The fix is a server-side check on every request, for the specific object, with access denied by default [S3].\n\nDo not hide the check in the browser. A hidden button or a filtered list in the user interface (UI) is not a security control. An attacker can call the route directly.\n\nTest it with two accounts. Sign in as account A and create one record. Sign in as account B and request A's record by its identifier. Expect a 401 (not signed in), 403 (not allowed) or 404 (not found). Never expect a 200 with the record. If you get the data, stop the launch and fix the query.",
+          "code": {
+            "language": "javascript",
+            "label": "Check ownership on the server for one booking",
+            "source": "// Example for a Cloudflare Worker or another Fetch API server.\n// requireUser() is your session helper: it returns the signed-in user or throws a 401.\nexport async function getBooking(request, env, bookingId) {\n  const user = await requireUser(request, env);\n  const row = await env.DB.prepare(\n    'SELECT id, owner_id, slot, status FROM bookings WHERE id = ?'\n  ).bind(bookingId).first();\n\n  if (!row) return Response.json({ error: 'Not found' }, { status: 404 });\n  if (row.owner_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });\n\n  return Response.json({ id: row.id, slot: row.slot, status: row.status });\n}"
+          },
+          "do": "Find one signed-in route that reads or changes a record. Add an ownership check on the server, then prove it with two test accounts and save the failed and passed responses."
+        },
+        {
+          "id": "m3l2",
+          "title": "Validate input on the server",
+          "minutes": 6,
+          "body": "Every value from a browser can be changed before it reaches your server. Validate on the server even when the form already checks it. Browser checks are for quick feedback, not for safety.\n\nValidate two layers. Syntax checks ask whether the value has the right type, length and format: a string, a date such as 2026-12-31, a known service name. Semantic checks ask whether the value makes sense for this action: the end time must be after the start time, the party size must fit the room, the deposit cannot be negative. OWASP calls both layers out and recommends defining what you accept, then rejecting the rest [S2].\n\nApply size limits before parsing large bodies. Do not block characters such as apostrophes to stop injection. That rejects real names and does not make a query safe. Use parameterized queries so data cannot change the query structure, and encode output when you place untrusted text in HTML [S2].\n\nReturn a clear 400 error with no partial write. Log the route and reason, not the full sensitive payload. A rejected request should leave your data exactly as it was.",
+          "code": {
+            "language": "javascript",
+            "label": "Syntax and semantic checks for a booking request",
+            "source": "const ALLOWED_SERVICES = new Set(['cut', 'colour', 'consult']);\n\nexport function validateBooking(body) {\n  if (typeof body !== 'object' || body === null) return { ok: false, error: 'Invalid request' };\n  const { service, startAt, endAt, notes = '' } = body;\n\n  if (!ALLOWED_SERVICES.has(service)) return { ok: false, error: 'Unknown service' };\n  const start = new Date(startAt);\n  const end = new Date(endAt);\n  if (Number.isNaN(start.valueOf()) || Number.isNaN(end.valueOf())) {\n    return { ok: false, error: 'Invalid date' };\n  }\n  if (end <= start) return { ok: false, error: 'End must be after start' };\n  if (typeof notes !== 'string' || notes.length > 500) {\n    return { ok: false, error: 'Notes are too long' };\n  }\n  return { ok: true, value: { service, startAt: start.toISOString(), endAt: end.toISOString(), notes } };\n}"
+          },
+          "do": "Send a request that skips your form. Try an unknown service, a reversed date, a negative amount and a 10,000-character note. Expect a clear 400 and no change in the database."
+        },
+        {
+          "id": "m3l3",
+          "title": "Sessions, secrets and dependencies",
+          "minutes": 6,
+          "body": "In our field experience, three quiet mistakes show up often in small-app reviews. Fix all three before launch.\n\nSessions: store the session token in a cookie with `Secure`, `HttpOnly` and an explicit `SameSite` value. `Secure` sends it only over HTTPS. `HttpOnly` keeps scripts from reading it. `SameSite=Lax` or `Strict` reduces cross-site sending. Do not store login tokens in `localStorage`, where any script on the page can read them. Enforce idle and absolute timeouts on the server [S4].\n\nSecrets: keep keys in your host's secret store, never in client code or the repository. If a key leaks, revoke it first, then replace it, then remove it from code and logs. Deleting the message or commit is not enough [S5].\n\nDependencies: turn on Dependabot alerts or an equivalent scanner, then read the open alerts before launch. Dependabot watches the default branch and reports known advisories, but it does not catch every issue [S17]. A clean alert list is a prompt to keep checking, not proof that your code is safe.",
+          "code": {
+            "language": "http",
+            "label": "A session cookie with explicit flags",
+            "source": "Set-Cookie: __Host-session=<opaque-random-token>; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=3600"
+          },
+          "do": "Search your client bundle and repository history for keys and tokens. Revoke any key you find before you replace it. Then set one session cookie with Secure, HttpOnly and SameSite, and check it in the browser developer tools."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A signed-in user changes `/api/bookings/123` to `/api/bookings/124` and sees another person's booking. What failed?",
+          "options": [
+            "Authentication",
+            "Rate limiting",
+            "Authorization",
+            "Input syntax"
+          ],
+          "answer": 2,
+          "explain": "The user was signed in, so authentication passed. The server did not check whether this user may read this specific booking. That is an authorization failure, and it is the first risk on the OWASP Top 10:2025 [S1][S3]."
+        },
+        {
+          "question": "Where should a browser app keep its session token?",
+          "options": [
+            "In a Secure, HttpOnly cookie with an explicit SameSite value",
+            "In localStorage so JavaScript can read it",
+            "In a hidden form field",
+            "In client-side JavaScript memory only"
+          ],
+          "answer": 0,
+          "explain": "An HttpOnly cookie cannot be read by page scripts, Secure keeps it on HTTPS, and SameSite limits cross-site sending. OWASP advises against storing login tokens in localStorage [S4]."
+        }
+      ],
+      "exercise": {
+        "id": "m3x",
+        "title": "Run the two-account audit",
+        "intro": "Use two test accounts on a test environment. Do not test against real customer records.",
+        "items": [
+          "Create accounts A and B. As A, create one booking or other private record and note its identifier.",
+          "As B, request A's record by identifier with browser checks removed. Expect 401, 403 or 404, never the data.",
+          "Send an unknown option, an oversized note and a reversed date directly to each write route. Expect a clear 400 and no partial write.",
+          "Check cookies, the client bundle and repository history for tokens or secrets. Revoke anything that is exposed."
+        ],
+        "note": "Record one failure you found and the commit that fixed it. If you found none, record the request and the response that proves it."
+      }
+    },
+    {
+      "id": "m4",
+      "title": "Limit abuse without locking people out",
+      "summary": "Add rate limits, security headers, an accessible bot check and a rollback path you can trust on launch day.",
+      "minutes": 32,
+      "lessons": [
+        {
+          "id": "m4l1",
+          "title": "Rate limits that survive shared networks",
+          "minutes": 6,
+          "body": "A rate limit caps how often someone can repeat an action in a time window. It protects your bill and slows attacks on accounts. It is one control among several. OWASP warns that CAPTCHAs (challenges meant to separate people from bots) do not stop denial of service, and that permanent account lockout can be abused to lock out real users [S8].\n\nUse more than one key. An internet protocol (IP) address alone is rough: offices, schools and mobile carriers put many real users behind one address. Add a key per account, session or endpoint. On sign-in, keep two separate buckets, one per username and one per source IP, and check both on every attempt. A single combined bucket lets one IP try many usernames [S7].\n\nA token bucket is a simple model: tokens refill over time, and each request spends one. When the bucket is empty, return HTTP 429 Too Many Requests with a short, coarse `Retry-After` in seconds for normal users [S9]. The body should be generic and reveal no bucket name or exact rule [S7].\n\nOur field experience starting points, not benchmarks: sign-up 5 per IP per hour and 3 per network per hour; sign-in 10 per username and 30 per IP per 15 minutes; checkout 10 per account per hour. Tune from your logs. Sync routes for offline apps need headroom so a burst after a flight is not treated as an attack.",
+          "code": {
+            "language": "javascript",
+            "label": "Two separate sign-in buckets with a generic 429",
+            "source": "// Starting point only. limiter.hit() must be atomic and shared across your instances.\n// clientIp must come from a platform-verified header, never from the request body.\nconst verdicts = await Promise.all([\n  limiter.hit(`signin:user:${username}`, { limit: 10, windowSec: 900 }), // our field experience\n  limiter.hit(`signin:ip:${clientIp}`, { limit: 30, windowSec: 900 }),   // our field experience\n]);\n\nif (verdicts.some((v) => !v.allowed)) {\n  const wait = Math.max(...verdicts.map((v) => v.retryAfter));\n  return new Response('Too many attempts. Try again later.', {\n    status: 429,\n    headers: { 'Retry-After': String(wait) },\n  });\n}"
+          },
+          "do": "Open `rate-limit-worksheet.md` and fill one row for sign-up, sign-in and one expensive route. Include two keys for sign-up and sign-in. Then send requests until you see a 429 and check the body reveals nothing internal."
+        },
+        {
+          "id": "m4l2",
+          "title": "Security headers in two passes",
+          "minutes": 6,
+          "body": "Security headers are HTTP response headers that tell the browser to behave more safely. They do not fix a broken app, but they make several attacks harder, and they are cheap to add at your host or edge network (the servers that sit in front of your app).\n\nPass one adds low-risk headers to every response. `X-Content-Type-Options: nosniff` stops the browser guessing a file type. `X-Frame-Options: DENY` and the Content Security Policy (CSP) directive `frame-ancestors 'none'` stop other sites framing your pages [S12]. `Referrer-Policy: strict-origin-when-cross-origin` limits URL details sent to other sites [S19]. `Permissions-Policy` turns off browser features you do not use [S20].\n\n`Strict-Transport-Security` (HSTS) tells the browser to use HTTPS for future requests. It is hard to undo once a long lifetime is cached, so add it only when every subdomain you include really works over HTTPS, starting with a short `max-age` [S10].\n\nPass two adds CSP in `Content-Security-Policy-Report-Only` mode. The browser enforces nothing, but it reports what a policy would block [S11]. The reports list each origin (the scheme, host and port a browser sees, such as `https://app.example.com`) that the policy would block. `frame-ancestors` is ignored in a Report-Only policy, so keep `X-Frame-Options: DENY` until you enforce the CSP. Read the reports, fix the real issues, then enforce. Prefer one-time random values called nonces for server-rendered pages and file hashes for static pages [S10].",
+          "code": {
+            "language": "text",
+            "label": "A starting _headers file for a static host",
+            "source": "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'\n\n# Report-Only ignores frame-ancestors. X-Frame-Options: DENY keeps framing blocked for now.\n# Add Strict-Transport-Security only after every included subdomain works over HTTPS.\n# After the report-only policy shows no real breakage, rename it to Content-Security-Policy and add frame-ancestors 'none'."
+          },
+          "do": "Add the low-risk headers to a preview deploy. Request the preview URL with `curl -I` and save the response headers as evidence. Start a report-only CSP and list every origin it reports."
+        },
+        {
+          "id": "m4l3",
+          "title": "A bot check that does not break sign-up",
+          "minutes": 6,
+          "body": "A bot check raises the cost of automated abuse while keeping real people and good bots working. Search crawlers, monitoring tools and accessibility software are legitimate. Sign-up abuse is a named automated threat [S6][S7].\n\nVisible image puzzles are a last resort. OWASP calls them accessibility-hostile and notes that they can be solved by machines or human solver farms [S7]. Better options include a managed challenge, a risk score, email verification before an account becomes usable, and velocity limits.\n\nTwo common products show the pattern. Cloudflare Turnstile offers managed, non-interactive and invisible widgets. A visitor's browser receives a token. You must send that token to Cloudflare's Siteverify endpoint from your server and continue only when `success` is true. Tokens expire after 300 seconds, are meant for single use, and can be forged if you skip server verification. Check the hostname and action too [S13][S14]. In the Turnstile widget, set `data-action=\"signup\"`. If you use a different action name, pass it as `expectedAction`. Set `EXPECTED_HOST` to your site's hostname in the host's environment variables. A missing or different action is rejected. Cloudflare's test secret keys always return `hostname: example.com` and no `action` or `cdata`, so test hostname and action checks with a real site key and secret, not dummy keys [S22]. Google's reCAPTCHA returns a risk score from 0.0 (high risk) to 1.0 (very likely legitimate). Verify the action on the server, observe scores first, and use background steps such as email verification for low scores instead of a hard block [S15].\n\nDesign the failure path before launch. If the script fails to load or the check errors, show a clear message, a retry and a support route. Never leave the submit button disabled forever. Never require an unlabeled image task from a keyboard or screen-reader user.",
+          "code": {
+            "language": "javascript",
+            "label": "Verify a Turnstile token on the server before creating an account",
+            "source": "// Call this on the server, before the account is created. Keep TURNSTILE_SECRET in the host's secret store.\n// Widget must send data-action=\"signup\" (or pass your own action here). Set EXPECTED_HOST to your domain.\nexport async function verifyTurnstile(token, request, env, expectedAction = 'signup') {\n  if (!token) return { ok: false, reason: 'missing' };\n\n  const form = new FormData();\n  form.append('secret', env.TURNSTILE_SECRET);\n  form.append('response', token);\n  const ip = request.headers.get('CF-Connecting-IP');\n  if (ip) form.append('remoteip', ip);\n\n  let res;\n  try {\n    res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {\n      method: 'POST',\n      body: form,\n    });\n  } catch {\n    return { ok: false, reason: 'unavailable' };\n  }\n  if (!res.ok) return { ok: false, reason: 'unavailable' };\n\n  const data = await res.json();\n  const hostOk = data.hostname === env.EXPECTED_HOST;\n  if (!data.success || !hostOk || data.action !== expectedAction) {\n    return { ok: false, reason: 'rejected' };\n  }\n  return { ok: true };\n}"
+          },
+          "do": "Add `data-action=\"signup\"` to your Turnstile widget and set `EXPECTED_HOST` to your deployed hostname. Then test four server cases from `bot-check-test-plan.md`: missing, forged, expired and replayed token. Test sign-up with keyboard only, a slow connection and a script blocker. Write the fallback message a real person sees."
+        }
+      ],
+      "quiz": [
+        {
+          "question": "A shared office has 40 real users signing up from one IP address. What keeps limits and a bot check from locking them out?",
+          "options": [
+            "One global IP limit of one sign-up per hour",
+            "Checks on several keys, headroom for shared networks, and a retry or verification path for real people",
+            "Turning off the bot check whenever it fails",
+            "Blocking the whole IP range forever"
+          ],
+          "answer": 1,
+          "explain": "One IP can stand for many real people. Use more than one key, allow normal shared-network volume, and give real users a clear fallback. A server-side gate is still required [S7]."
+        },
+        {
+          "question": "You deploy `Content-Security-Policy-Report-Only`. What happens?",
+          "options": [
+            "The browser blocks scripts and sends reports",
+            "It replaces HSTS",
+            "It hides your response headers from curl",
+            "The browser enforces nothing but sends reports about what the policy would block"
+          ],
+          "answer": 3,
+          "explain": "Report-only mode is a test run. It collects violation reports without blocking content, so you can fix real breakage before you enforce the policy [S11]."
+        }
+      ],
+      "exercise": {
+        "id": "m4x",
+        "title": "Build the last line of defense",
+        "intro": "Use a preview deploy and test data. Record evidence for each step so you can paste it into the final gate.",
+        "items": [
+          "Fill one rate-limit row for sign-up, sign-in and one expensive route, then trigger a 429 and save the response.",
+          "Add the low-risk headers on a preview deploy and check them on a page, an asset and an API response.",
+          "Test missing, forged, expired and replayed bot tokens on the server. Each must stop the action before an account is created.",
+          "Test sign-up with keyboard only, a slow connection and a script blocker. Write down the fallback a real person sees."
+        ],
+        "note": "Which check blocked a real user or failed to stop a bad request, and what did you change?"
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Run a go-live safety gate on your app",
+    "brief": "Take a real app you are about to share and put it through the full safety gate. Your result is an evidence pack and a written decision: **GO**, **HOLD** or **GO WITH NAMED LIMITS**. The goal is not a perfect security score. The goal is to know which risks you checked, which ones remain, and how you will recover if something breaks.\n\nUse test data and payment test mode only. If you find an exposed key, revoke it first. If any P0 test fails, a secret is exposed, or no one can roll back, the decision must be HOLD until the blocker is fixed.",
+    "steps": [
+      "Fill the scope in `launch-security-checklist.md` and list at least five P0 journeys with a named owner for each.",
+      "Run your unit, integration and end-to-end tests. Record pass or fail for each P0 journey in `pre-launch-test-matrix.csv` and attach a CI run link or a dated manual note.",
+      "Attack your own app with `auth-abuse-test-plan.md` using two test accounts. Try another user's record, invalid types, out-of-order dates and requests that skip the form. Fix what fails and retest.",
+      "Fill `rate-limit-worksheet.md`, add limits to at least sign-up and sign-in, and save one 429 response. Add the low-risk headers, check them with `curl -I`, and start a report-only CSP if your app can support one.",
+      "Complete the server and human tests in `bot-check-test-plan.md`. Record the fallback a real person sees when the check fails, is slow or is blocked.",
+      "Fill `incident-response-card.md` with your previous good deploy, rollback step, owner and first three actions. Write the go or hold decision, the open risks and the review date."
+    ],
+    "deliverables": [
+      "An evidence folder or document with the completed checklist, test matrix, rate-limit worksheet, headers output, bot-check test plan and rollback card.",
+      "A short go-live decision note with GO, HOLD or GO WITH NAMED LIMITS, the P0 results, open risks, owners and review date.",
+      "A list of every fix you made during the gate, each linked to a commit or test run."
+    ],
+    "rubric": [
+      {
+        "criterion": "Scope and threat model",
+        "points": 10,
+        "looksLike": "One page lists routes, sensitive data, outside services, webhooks, trust boundaries and at least five P0 journeys with owners."
+      },
+      {
+        "criterion": "P0 tests and evidence",
+        "points": 20,
+        "looksLike": "Each P0 journey has a passing automated test or a dated manual check. CI runs on a pull request. Failures found during the gate were fixed and retested."
+      },
+      {
+        "criterion": "Access, input and secrets audit",
+        "points": 20,
+        "looksLike": "The two-account test proves another user cannot read or change a record. Direct invalid requests get a 400 with no partial write. Cookies use Secure, HttpOnly and SameSite. No key is exposed, or exposed keys were revoked first."
+      },
+      {
+        "criterion": "Rate limits",
+        "points": 15,
+        "looksLike": "At least sign-up and sign-in use two keys, return a generic 429 with a coarse Retry-After, and handle shared networks without a permanent lockout. Evidence shows a real 429 response."
+      },
+      {
+        "criterion": "Security headers and CSP",
+        "points": 15,
+        "looksLike": "Low-risk headers are present on a preview response and saved as evidence. HSTS is used only when HTTPS covers every included subdomain. CSP starts in report-only mode with a plan to enforce."
+      },
+      {
+        "criterion": "Accessible bot check, rollback and decision",
+        "points": 20,
+        "looksLike": "The server rejects missing, forged, expired and replayed tokens before creating an account. Keyboard, screen-reader and script-blocker paths give a clear fallback. The incident card is filled. The decision is honest about open risks."
+      }
+    ]
+  },
+  "recap": [
+    "A safe launch is a short, written gate you repeat, not a one-time audit you hope is complete.",
+    "Start with a one-page scope, trust boundaries and five P0 journeys. Every later check should protect one of them.",
+    "Test the paths that risk data, money and access, then run the tests on every pull request so they cannot be skipped.",
+    "Check authorization, input, sessions, secrets and dependencies at each trust boundary. Authenticated is not authorized.",
+    "Layer rate limits, headers, an accessible bot check, logs and a rollback card. No single control is enough, and no checklist guarantees safety."
+  ],
+  "glossary": [
+    {
+      "term": "Threat model",
+      "definition": "A short list of what you protect, who can reach it and where the weak doors are."
+    },
+    {
+      "term": "Trust boundary",
+      "definition": "A line where data or control crosses from one level of trust to another, such as browser to server or one user's account to another user's record."
+    },
+    {
+      "term": "Go-live gate",
+      "definition": "A written decision point before launch. You record pass or fail for the checks that matter and name anything still open."
+    },
+    {
+      "term": "P0",
+      "definition": "Priority zero. A launch blocker. If a P0 check fails, you hold the launch until it passes or the scope changes."
+    },
+    {
+      "term": "Authentication",
+      "definition": "The check that proves who is calling, such as a valid session or sign-in."
+    },
+    {
+      "term": "Authorization",
+      "definition": "The check that decides whether this caller may do this action on this exact object."
+    },
+    {
+      "term": "Broken access control",
+      "definition": "A failure that lets a user reach data or actions they should not. It is the first risk on the OWASP Top 10:2025."
+    },
+    {
+      "term": "Input validation",
+      "definition": "Checking on the server that a value has the right type, size and format, and that it makes sense for the action."
+    },
+    {
+      "term": "Idempotency",
+      "definition": "A property that lets the same request arrive twice and still produce one result. A double click or a retried webhook should not create two charges or records."
+    },
+    {
+      "term": "Rate limit",
+      "definition": "A cap on how often an action can be repeated in a time window, applied per key such as IP address, account or endpoint."
+    },
+    {
+      "term": "Token bucket",
+      "definition": "A rate-limit model where tokens refill over time and each request spends one. An empty bucket means the request is limited."
+    },
+    {
+      "term": "HSTS",
+      "definition": "HTTP Strict Transport Security. A response header that tells the browser to use HTTPS for future requests to the host."
+    },
+    {
+      "term": "CSP",
+      "definition": "Content Security Policy. A response header that restricts where scripts, styles, images and other resources may load from. It reduces the damage of script injection."
+    },
+    {
+      "term": "Report-only CSP",
+      "definition": "A CSP sent as Content-Security-Policy-Report-Only. The browser enforces nothing, but it reports what the policy would block, so you can test before enforcing."
+    },
+    {
+      "term": "Nonce",
+      "definition": "A one-time random value placed in a CSP and on an allowed script tag. It lets that script run without allowing every inline script."
+    },
+    {
+      "term": "Bot check",
+      "definition": "A control that estimates whether a request comes from a person, a good automated client or abusive automation. It must be verified on the server."
+    },
+    {
+      "term": "CAPTCHA",
+      "definition": "A challenge meant to separate people from bots. Image puzzles can be inaccessible and are best kept as a last-resort step-up."
+    },
+    {
+      "term": "Webhook",
+      "definition": "An automatic HTTP call from one system to another, such as a payment provider telling your app that a charge succeeded."
+    },
+    {
+      "term": "CI",
+      "definition": "Continuous integration. A service that runs your checks, such as tests, when code is pushed or a pull request is opened."
+    },
+    {
+      "term": "Edge network",
+      "definition": "The servers that sit in front of your app and handle requests near the visitor. Many hosts let you add headers and other rules there."
+    },
+    {
+      "term": "Origin",
+      "definition": "The scheme, host and port a browser sees, such as https://app.example.com. Two pages with the same origin can share cookies and browser storage."
+    }
+  ],
+  "next": [
+    "Read the primary pages linked in the research note. Start with the OWASP Authorization, Session Management and Bot Management cheat sheets, then the MDN pages for CSP and HTTP headers.",
+    "Take [Offline-first web apps](/courses/offline-first-web-apps/) if your app keeps working without a signal. Late sync requests need idempotency and rate-limit headroom.",
+    "Take [Payments for small businesses without a merchant account](/courses/payments-without-merchant-account/) to connect a hosted checkout and a verified webhook to this safety baseline.",
+    "Run the incident card as a 30-minute tabletop drill with a teammate or a friend. Pick one leak, one outage and one failed payment, and time how long each first action takes."
+  ],
+  "templates": [
+    {
+      "name": "Launch security checklist",
+      "path": "/courses/ship-safely/templates/launch-security-checklist.md",
+      "description": "A go-live gate with owners, evidence and a stop rule for each area."
+    },
+    {
+      "name": "Auth abuse test plan",
+      "path": "/courses/ship-safely/templates/auth-abuse-test-plan.md",
+      "description": "A test plan for sign-up, sign-in, reset, sessions and object access."
+    },
+    {
+      "name": "Rate limit worksheet",
+      "path": "/courses/ship-safely/templates/rate-limit-worksheet.md",
+      "description": "A table for routes, keys, limits, windows, responses and tests."
+    },
+    {
+      "name": "Security headers worksheet",
+      "path": "/courses/ship-safely/templates/security-headers.md",
+      "description": "Suggested header values, risk notes and a two-pass rollout."
+    },
+    {
+      "name": "Bot check test plan",
+      "path": "/courses/ship-safely/templates/bot-check-test-plan.md",
+      "description": "Server and human tests for a bot check that does not break sign-up."
+    },
+    {
+      "name": "Pre-launch test matrix",
+      "path": "/courses/ship-safely/templates/pre-launch-test-matrix.csv",
+      "description": "A spreadsheet of priority tests across unit, integration, end-to-end and manual checks."
+    },
+    {
+      "name": "Incident response card",
+      "path": "/courses/ship-safely/templates/incident-response-card.md",
+      "description": "A one-page card for the first 15 minutes of a leak, outage or payment failure."
+    }
+  ],
+  "research": {
+    "path": "research/08-ship-safely.md",
+    "sources": 22
+  }
+}

@@ -48,11 +48,27 @@ const applications = [
     operatingSystem: 'Web',
     url: products[1].url,
     description: products[1].summary,
+    license: 'https://opensource.org/license/mit',
     offers: {
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
-      description: 'Free to use with no paywall.',
+      description: 'Free to use with no paywall. Free and open source under the MIT license.',
+    },
+  },
+  {
+    '@type': 'SoftwareApplication',
+    name: products[2].name,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Windows 10, Windows 11',
+    url: products[2].url,
+    description: products[2].summary,
+    license: 'https://opensource.org/license/mit',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      description: 'Free and open source under the MIT license. Early build in development.',
     },
   },
 ];
@@ -110,12 +126,31 @@ const applications = [
                 <h3 id={`product-${index}`} class="product__name">
                   {product.name}
                 </h3>
-                <p class="status status--live">
+                <p
+                  class:list={[
+                    'status',
+                    product.status === 'live'
+                      ? 'status--live'
+                      : 'status--coming',
+                  ]}
+                >
                   <span class="status__dot" aria-hidden="true" />
-                  Live
+                  {product.status === 'live' ? 'Live' : 'In development'}
                 </p>
               </div>
               <p class="product__copy">{product.summary}</p>
+              {product.fossUrl && (
+                <p class="product__foss">
+                  <span>Free and open source (FOSS), MIT license.</span>
+                  <a
+                    href={product.fossUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GitHub<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </p>
+              )}
               <a
                 class="button"
                 href={product.url}

@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { home = false } = Astro.props;
-const [docket, prepd] = products;
+const [docket, prepd, rustpaper] = products;
 const contactSectionHref = home ? '#contact' : '/#contact';
 ---
 
@@ -38,6 +38,9 @@ const contactSectionHref = home ? '#contact' : '/#contact';
         </a>
         <a href={prepd.url} target="_blank" rel="noopener noreferrer">
           Prepd<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a href={rustpaper.url} target="_blank" rel="noopener noreferrer">
+          RustPaper<span class="sr-only"> (opens in a new tab)</span>
         </a>
       </nav>
     </div>

@@ -50,12 +50,24 @@ export const products = [
     summary:
       'Booking and client payments for small businesses. A booking page, a dashboard and a pay-first flow, live at docket.ignisialabs.workers.dev.',
     url: 'https://docket.ignisialabs.workers.dev',
+    status: 'live',
+    fossUrl: null,
   },
   {
     name: 'Prepd',
     summary:
       'A free meal planner. Plan the week, keep count of your pantry and get a grocery list that buys only what is missing. Free to use with no paywalls, at go-prepd.vercel.app.',
     url: 'https://go-prepd.vercel.app',
+    status: 'live',
+    fossUrl: 'https://github.com/ignisia-labs-official/prepd',
+  },
+  {
+    name: 'RustPaper',
+    summary:
+      'Free live wallpapers for Windows 10 and 11, written in Rust. An early build in development: the Windows parts have not been run on Windows yet. Code and releases are on GitHub.',
+    url: 'https://github.com/ignisia-labs-official/RustPaper',
+    status: 'wip',
+    fossUrl: 'https://github.com/ignisia-labs-official/RustPaper',
   },
 ] as const;
 
@@ -63,7 +75,7 @@ export const principles = [
   {
     title: 'Small focused tools that do one job properly.',
     detail:
-      'We make simple web apps and services for small businesses and everyday people: booking and client payments with Docket, meal planning with Prepd, and free courses for people who build software on their own.',
+      'We make simple web apps and services for small businesses and everyday people: booking and client payments with Docket, meal planning with Prepd, live wallpapers with RustPaper, and free courses for people who build software on their own.',
   },
   {
     title: 'Simple pricing and no dark patterns.',
@@ -80,16 +92,16 @@ export const principles = [
 export const about = {
   lead: 'Ignisia Labs is a small software studio with one solo builder. We make sharp, simple tools for small businesses and everyday people.',
   paragraphs: [
-    'Our work covers booking and client payments, meal planning and free courses for people who build software on their own. Docket and Prepd are our own products, and the courses are open to anyone.',
+    'Our work covers booking and client payments, meal planning, live wallpapers and free courses for people who build software on their own. Docket, Prepd and RustPaper are our own products, and the courses are open to anyone. RustPaper is an early build in development.',
     'We build each tool around one job, test it on a phone first and keep the price simple. No dark patterns. No clutter. If a feature does not help the job, it stays out.',
   ],
 } as const;
 
 export const faq = [
   {
-    question: 'How does a small studio run two products at once?',
+    question: 'How does a small studio run several products at once?',
     answer:
-      'Ignisia Labs has one solo builder, and he builds and runs Docket and Prepd himself. Both are kept small and focused on one job each, which makes them easier to build, test and look after. The studio stays small on purpose.',
+      'Ignisia Labs has one solo builder, and he builds and runs Docket and Prepd himself, and works on RustPaper, an early open-source build. Each product is kept small and focused on one job, which makes it easier to build, test and look after. The studio stays small on purpose.',
   },
   {
     question: 'Is Prepd really free, and why?',
